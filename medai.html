@@ -4,24 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050912">
-<title>09 Medical AI & MLOps｜AI 系統學習地圖</title>
+<title>10 Medical AI & MLOps｜AI 系統學習地圖</title>
 <meta name="description" content="模型在自己的資料上表現好只是起點。學會辨識資料洩漏、做外部驗證與校準，並把模型版本化、部署、監測，完成一個站得住腳的研究雛形。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-unit="medai">
 <header class="hero"><div class="in">
 <span class="tag"><i></i>2027 · 6 月 · VALIDATION</span>
-<h1><span>09</span> Medical AI & MLOps</h1>
+<h1><span>10</span> Medical AI & MLOps</h1>
 <p class="lead">模型在自己的資料上表現好只是起點。學會辨識資料洩漏、做外部驗證與校準，並把模型版本化、部署、監測，完成一個站得住腳的研究雛形。</p>
 <div class="meta"><span>資料洩漏 · 外部驗證 · 模型校準</span><span>TRIPOD+AI · MLOps · 部署</span><span>實作：醫療 AI 研究雛形</span></div>
 </div></header>
 <div class="lesson">
 <aside class="toc"></aside>
 <main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>怎麼確認一個預測模型「真的可以信」：沒有偷看答案、換個地方還準、說出來的機率可靠，而且上線後有人持續盯著。</p></div>
+<div><b>生活比喻</b><p>和實驗室導入新檢驗方法一樣：先做方法確效，再和其他實驗室比對，上線後每天跑品管、定期校正。模型也需要同一套程序。</p></div>
+<div><b>需要先會什麼</b><p><a href="ml.html">01 Machine Learning</a> 的訓練、交叉驗證與 AUROC；<a href="math.html">00 數學</a> 的機率與 logit。</p></div>
+<div><b>學完能做到</b><p>替自己的模型做洩漏稽核、外部驗證與校準，並把結果整理成符合報告規範的研究雛形。</p></div>
+</div>
+<h3>用檢驗醫學的語言理解</h3>
+<p>如果你有實驗室品質管理的背景，這一頁的概念幾乎都有對應：</p>
+<table>
+<tr><th>檢驗醫學</th><th>機器學習</th><th>共同的問題</th></tr>
+<tr><td>方法確效（精密度、準確度）</td><td>內部驗證（交叉驗證）</td><td>在自己的條件下表現如何？</td></tr>
+<tr><td>實驗室間比對、能力試驗</td><td>外部驗證</td><td>換一個地方還一樣嗎？</td></tr>
+<tr><td>校正（calibration）</td><td>模型校準</td><td>報出來的數值對得上真實值嗎？</td></tr>
+<tr><td>參考區間因族群而異</td><td>換場域需重新校準</td><td>不同族群能直接套用嗎？</td></tr>
+<tr><td>內部品管（Levey-Jennings、Westgard）</td><td>上線後的監測</td><td>今天的表現和平常一樣嗎？</td></tr>
+<tr><td>試劑批號或儀器更換後的驗證</td><td>資料漂移的檢查</td><td>輸入的條件變了，結果還可信嗎？</td></tr>
+<tr><td>SOP 與文件管制</td><td>版本化、model card</td><td>這個結果是哪個版本產生的？</td></tr>
+</table>
+<div class="gloss">
+<div><b>區辨力<small>discrimination</small></b><p>模型能不能把會發生與不會發生的人排開。用 AUROC 衡量。</p></div>
+<div><b>校準<small>calibration</small></b><p>模型說的機率和實際發生的比例是否一致。</p></div>
+<div><b>資料洩漏<small>leakage</small></b><p>訓練時用到了預測當下不該有的資訊，使表現虛高。</p></div>
+<div><b>內部驗證</b><p>用開發資料本身（交叉驗證等）估計表現。</p></div>
+<div><b>外部驗證</b><p>在另一個時期、地點或族群的資料上，評估已經定型的模型。</p></div>
+<div><b>漂移<small>drift</small></b><p>上線後資料的分布或與結果的關係逐漸改變。</p></div>
+<div><b>Model card</b><p>模型的說明書：用途、資料、表現、限制、版本。</p></div>
+<div><b>MLOps</b><p>讓模型可重現、可部署、可監測的一整套做法。</p></div>
+</div>
 <h2><small>SECTION 1</small>為什麼醫療 AI 需要另一套標準</h2>
 <p>預測模型的文獻長期存在同一個問題：開發時報告的表現很好，換一家醫院就明顯下降。原因通常不在演算法，而在研究設計：資料洩漏、樣本不具代表性、只報區辨力而沒有校準、沒有外部驗證。這個單元把 1–5 月做出的模型，用臨床研究的標準重新檢查一遍。</p>
 
 <h2><small>SECTION 2</small>資料洩漏（Data leakage）</h2>
+<figure class="fig"><svg viewBox="0 0 720 214" role="img" aria-label="檢查洩漏最有效的方法：畫時間軸。預測時間點右邊的任何資訊，都不能當特徵。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="340.0" y="24.0" text-anchor="middle" class="s cw">預測時間點（例：入院後 24 小時）</text><line x1="340.0" y1="34.0" x2="340.0" y2="176.0" class="ln dash"/><line x1="30.0" y1="108.0" x2="700.0" y2="108.0" class="ar"/><text x="700.0" y="98.0" text-anchor="end" class="m">時間</text><rect x="36.0" y="52.0" width="140.0" height="34.0" rx="10" class="bg"/><text x="106.0" y="74.0" text-anchor="middle" class="s">年齡、病史</text><rect x="190.0" y="52.0" width="140.0" height="34.0" rx="10" class="bg"/><text x="260.0" y="74.0" text-anchor="middle" class="s">入院時的檢驗值</text><rect x="100.0" y="126.0" width="180.0" height="34.0" rx="10" class="bg"/><text x="190.0" y="148.0" text-anchor="middle" class="s">先前的用藥紀錄</text><rect x="352.0" y="52.0" width="160.0" height="34.0" rx="10" class="br"/><text x="432.0" y="74.0" text-anchor="middle" class="s">住院中才開立的治療</text><rect x="526.0" y="52.0" width="150.0" height="34.0" rx="10" class="br"/><text x="601.0" y="74.0" text-anchor="middle" class="s">出院診斷碼</text><rect x="372.0" y="126.0" width="170.0" height="34.0" rx="10" class="br"/><text x="457.0" y="148.0" text-anchor="middle" class="s">之後才出來的檢驗</text><rect x="596.0" y="126.0" width="100.0" height="34.0" rx="10" class="bw"/><text x="646.0" y="148.0" text-anchor="middle" class="s">結果發生</text><text x="180.0" y="198.0" text-anchor="middle" class="s cg">✓ 預測當下已存在：可以當特徵</text><text x="530.0" y="198.0" text-anchor="middle" class="s cr">✗ 預測當下還不存在：用了就是洩漏</text></svg><figcaption>檢查洩漏最有效的方法：畫時間軸。預測時間點右邊的任何資訊，都不能當特徵。</figcaption></figure>
 <p>洩漏是指訓練過程用到了「實際預測當下不可能取得」的資訊，或測試資料的資訊流進了訓練。結果是驗證分數虛高，上線後失效。</p>
 <table>
 <tr><th>類型</th><th>例子</th><th>防範</th></tr>
@@ -33,10 +63,38 @@
 <tr><td>捷徑特徵</td><td>影像上的醫院標記、掃描器型號、檢體編號規則與結果相關</td><td>SHAP、Grad-CAM 檢查；用不同來源驗證</td></tr>
 <tr><td>測試集重複使用</td><td>看了 test 分數後回頭調模型，反覆多次</td><td>test 只用一次；調整都在驗證集或 CV 中完成</td></tr>
 </table>
+<figure class="fig"><svg viewBox="0 0 720 246" role="img" aria-label="前處理洩漏：凡是「會從資料學到數值」的步驟（平均值、標準差、要留哪些特徵），都只能看訓練資料。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="20.0" y="24.0" text-anchor="start" class="s cr">✗ 錯誤：先處理全部資料，再切分</text><rect x="20.0" y="36.0" width="110.0" height="44.0" rx="10" class="bx"/><text x="75.0" y="63.0" text-anchor="middle" class="t">全部資料</text><line x1="132.0" y1="58.0" x2="146.0" y2="58.0" class="ar"/><rect x="150.0" y="36.0" width="200.0" height="44.0" rx="10" class="br"/><text x="250.0" y="63.0" text-anchor="middle" class="t">標準化、補值、特徵篩選</text><line x1="352.0" y1="58.0" x2="366.0" y2="58.0" class="ar"/><rect x="370.0" y="36.0" width="80.0" height="44.0" rx="10" class="bx"/><text x="410.0" y="63.0" text-anchor="middle" class="t">切分</text><line x1="452.0" y1="50.0" x2="466.0" y2="44.0" class="ar"/><line x1="452.0" y1="66.0" x2="466.0" y2="74.0" class="ar"/><rect x="470.0" y="28.0" width="110.0" height="28.0" rx="10" class="bb"/><text x="525.0" y="47.0" text-anchor="middle" class="s">訓練</text><rect x="470.0" y="62.0" width="110.0" height="28.0" rx="10" class="bw"/><text x="525.0" y="81.0" text-anchor="middle" class="s">驗證</text><text x="650.0" y="48.0" text-anchor="middle" class="m cr">驗證資料的資訊</text><text x="650.0" y="66.0" text-anchor="middle" class="m cr">已經混進訓練</text><text x="20.0" y="138.0" text-anchor="start" class="s cg">✓ 正確：先切分，處理步驟只從訓練資料學</text><rect x="20.0" y="150.0" width="110.0" height="60.0" rx="10" class="bx"/><text x="75.0" y="185.0" text-anchor="middle" class="t">全部資料</text><line x1="132.0" y1="180.0" x2="146.0" y2="180.0" class="ar"/><rect x="150.0" y="150.0" width="80.0" height="60.0" rx="10" class="bx"/><text x="190.0" y="185.0" text-anchor="middle" class="t">切分</text><line x1="232.0" y1="172.0" x2="256.0" y2="164.0" class="ar"/><line x1="232.0" y1="188.0" x2="256.0" y2="198.0" class="ar"/><rect x="260.0" y="150.0" width="120.0" height="28.0" rx="10" class="bb"/><text x="320.0" y="169.0" text-anchor="middle" class="s">訓練</text><line x1="382.0" y1="164.0" x2="406.0" y2="164.0" class="ar"/><rect x="410.0" y="150.0" width="220.0" height="28.0" rx="10" class="bg"/><text x="520.0" y="169.0" text-anchor="middle" class="s">fit 前處理 + 訓練模型</text><rect x="260.0" y="184.0" width="120.0" height="28.0" rx="10" class="bw"/><text x="320.0" y="203.0" text-anchor="middle" class="s">驗證</text><line x1="382.0" y1="198.0" x2="406.0" y2="198.0" class="ar"/><rect x="410.0" y="184.0" width="220.0" height="28.0" rx="10" class="bg"/><text x="520.0" y="203.0" text-anchor="middle" class="s">只套用（transform）+ 評估</text><text x="360.0" y="236.0" text-anchor="middle" class="m">用 scikit-learn 的 Pipeline 包起來，交叉驗證時每一摺都會自動這樣做</text></svg><figcaption>前處理洩漏：凡是「會從資料學到數值」的步驟（平均值、標準差、要留哪些特徵），都只能看訓練資料。</figcaption></figure>
+<div class="eg"><b class="t">例子：洩漏能讓「純亂數」看起來像有預測力（實際執行結果）</b>
+<p>產生 100 位「病人」、5000 個「基因」，特徵與標籤全部是亂數，彼此毫無關係。正確的 AUROC 應該在 0.5 附近。</p>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> sklearn.feature_selection <span class="k">import</span> SelectKBest, f_classif
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> cross_val_score, StratifiedKFold
+<span class="k">from</span> sklearn.pipeline <span class="k">import</span> make_pipeline
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(100, 5000))        <span class="c"># 全部是亂數</span>
+y = rng.integers(0, 2, size=100)        <span class="c"># 標籤也是亂數</span>
+cv = StratifiedKFold(5, shuffle=<span class="k">True</span>, random_state=0)
+
+<span class="c"># ✗ 先用全部資料挑出 20 個「最相關」的特徵，再做交叉驗證</span>
+X_sel = SelectKBest(f_classif, k=20).fit_transform(X, y)
+wrong = cross_val_score(LogisticRegression(max_iter=1000), X_sel, y, cv=cv, scoring=<span class="s">"roc_auc"</span>)
+
+<span class="c"># ✓ 把特徵篩選放進 Pipeline，每一摺只用訓練資料挑特徵</span>
+pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))
+right = cross_val_score(pipe, X, y, cv=cv, scoring=<span class="s">"roc_auc"</span>)
+
+<span class="k">print</span>(f<span class="s">"先篩選再交叉驗證（洩漏）  AUROC = {wrong.mean():.3f}"</span>)
+<span class="k">print</span>(f<span class="s">"篩選放進 Pipeline（正確） AUROC = {right.mean():.3f}"</span>)</code></pre>
+<pre class="out"><code>先篩選再交叉驗證（洩漏）  AUROC = 0.956
+篩選放進 Pipeline（正確） AUROC = 0.438</code></pre>
+<p>同一份毫無訊號的資料，只因為特徵篩選的位置不同，AUROC 從 0.44 變成 0.96。5000 個亂數特徵中總有幾個「碰巧」和標籤相關，用全部資料去挑，就等於讓驗證資料洩了題。基因表現、蛋白質體這類「特徵遠多於樣本」的資料特別容易犯這個錯。</p></div>
 <div class="box w"><b class="t">警訊</b>
 <p>AUROC 高得不合理（例如 0.99）、單一特徵的重要性遠高於其他、或模型在外部資料上表現大幅下滑，都應先懷疑洩漏。</p></div>
 
 <h2><small>SECTION 3</small>內部驗證與外部驗證</h2>
+<figure class="fig"><svg viewBox="0 0 720 236" role="img" aria-label="內部驗證回答「有沒有過擬合」；外部驗證回答「搬到別的地方還能不能用」。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="20.0" y="40.0" width="236.0" height="130.0" rx="10" class="bb"/><text x="138.0" y="64.0" text-anchor="middle" class="h">開發資料</text><text x="138.0" y="84.0" text-anchor="middle" class="m">醫院 A，2022–2024</text><rect x="34.0" y="100.0" width="100.0" height="52.0" rx="10" class="bx"/><text x="84.0" y="131.0" text-anchor="middle" class="s">訓練</text><rect x="142.0" y="100.0" width="100.0" height="52.0" rx="10" class="bx"/><text x="192.0" y="123.0" text-anchor="middle" class="s">內部驗證</text><text x="192.0" y="140.0" text-anchor="middle" class="m">交叉驗證</text><line x1="258.0" y1="105.0" x2="290.0" y2="105.0" class="ar"/><rect x="294.0" y="78.0" width="130.0" height="54.0" rx="10" class="ba"/><text x="359.0" y="102.0" text-anchor="middle" class="t">凍結的模型</text><text x="359.0" y="119.0" text-anchor="middle" class="m">不再做任何修改</text><line x1="426.0" y1="96.0" x2="456.0" y2="56.0" class="ar"/><line x1="426.0" y1="105.0" x2="456.0" y2="105.0" class="ar"/><line x1="426.0" y1="114.0" x2="456.0" y2="156.0" class="ar"/><rect x="460.0" y="30.0" width="244.0" height="46.0" rx="10" class="bw"/><text x="582.0" y="50.0" text-anchor="middle" class="t">時間外部驗證</text><text x="582.0" y="67.0" text-anchor="middle" class="m">醫院 A，2025 年的新病人</text><rect x="460.0" y="82.0" width="244.0" height="46.0" rx="10" class="bw"/><text x="582.0" y="102.0" text-anchor="middle" class="t">地理外部驗證</text><text x="582.0" y="119.0" text-anchor="middle" class="m">醫院 B、醫院 C</text><rect x="460.0" y="134.0" width="244.0" height="46.0" rx="10" class="bw"/><text x="582.0" y="154.0" text-anchor="middle" class="t">不同儀器或族群</text><text x="582.0" y="171.0" text-anchor="middle" class="m">例：換了分析儀或試劑</text><text x="360.0" y="214.0" text-anchor="middle" class="m cw">檢驗醫學的類比：新方法先在自己實驗室做確效，再和其他實驗室做比對</text></svg><figcaption>內部驗證回答「有沒有過擬合」；外部驗證回答「搬到別的地方還能不能用」。</figcaption></figure>
 <div class="cols">
 <div><h4>內部驗證</h4><p>用開發資料本身估計表現：交叉驗證、bootstrap。回答「模型在同一個母群體中是否過擬合」。</p></div>
 <div><h4>外部驗證</h4><p>在<b>不同但相關</b>的資料上評估已定型的模型：不同時期（temporal）、不同醫院或地區（geographic）、不同儀器或族群。回答「模型能不能搬到別處用」。</p></div>
@@ -51,6 +109,19 @@
 
 <h2><small>SECTION 4</small>模型校準（Calibration）</h2>
 <p>區辨力（AUROC）回答「模型能否把高風險排在低風險前面」。校準回答「模型說 30% 風險的人，是否真的約有 30% 發生事件」。臨床決策依賴的是機率本身，所以校準不佳的模型即使 AUROC 高也可能造成傷害。</p>
+<figure class="fig"><svg viewBox="0 0 720 268" role="img" aria-label="把病人依預測風險分組，比較「模型說的」與「實際發生的」。右邊的模型排序能力可以和左邊一樣好，但數字不能直接相信（數值為示意）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="180.0" y="24.0" text-anchor="middle" class="h cg">校準良好</text><text x="540.0" y="24.0" text-anchor="middle" class="h cr">校準不佳（高估風險）</text><line x1="360.0" y1="10.0" x2="360.0" y2="236.0" class="ln dash"/><line x1="30.0" y1="206.0" x2="330.0" y2="206.0" class="ln"/><rect x="52.0" y="184.0" width="22.0" height="22.0" rx="3" class="bb"/><rect x="78.0" y="181.8" width="22.0" height="24.2" rx="3" class="bw"/><text x="63.0" y="178.0" text-anchor="middle" class="m">10</text><text x="89.0" y="175.8" text-anchor="middle" class="m cw">11</text><text x="76.0" y="224.0" text-anchor="middle" class="m">預測 10%</text><rect x="124.0" y="140.0" width="22.0" height="66.0" rx="3" class="bb"/><rect x="150.0" y="142.2" width="22.0" height="63.8" rx="3" class="bw"/><text x="135.0" y="134.0" text-anchor="middle" class="m">30</text><text x="161.0" y="136.2" text-anchor="middle" class="m cw">29</text><text x="148.0" y="224.0" text-anchor="middle" class="m">預測 30%</text><rect x="196.0" y="96.0" width="22.0" height="110.0" rx="3" class="bb"/><rect x="222.0" y="91.6" width="22.0" height="114.4" rx="3" class="bw"/><text x="207.0" y="90.0" text-anchor="middle" class="m">50</text><text x="233.0" y="85.6" text-anchor="middle" class="m cw">52</text><text x="220.0" y="224.0" text-anchor="middle" class="m">預測 50%</text><rect x="268.0" y="52.0" width="22.0" height="154.0" rx="3" class="bb"/><rect x="294.0" y="56.4" width="22.0" height="149.6" rx="3" class="bw"/><text x="279.0" y="46.0" text-anchor="middle" class="m">70</text><text x="305.0" y="50.4" text-anchor="middle" class="m cw">68</text><text x="292.0" y="224.0" text-anchor="middle" class="m">預測 70%</text><line x1="390.0" y1="206.0" x2="690.0" y2="206.0" class="ln"/><rect x="412.0" y="184.0" width="22.0" height="22.0" rx="3" class="bb"/><rect x="438.0" y="197.2" width="22.0" height="8.8" rx="3" class="bw"/><text x="423.0" y="178.0" text-anchor="middle" class="m">10</text><text x="449.0" y="191.2" text-anchor="middle" class="m cw">4</text><text x="436.0" y="224.0" text-anchor="middle" class="m">預測 10%</text><rect x="484.0" y="140.0" width="22.0" height="66.0" rx="3" class="bb"/><rect x="510.0" y="179.6" width="22.0" height="26.4" rx="3" class="bw"/><text x="495.0" y="134.0" text-anchor="middle" class="m">30</text><text x="521.0" y="173.6" text-anchor="middle" class="m cw">12</text><text x="508.0" y="224.0" text-anchor="middle" class="m">預測 30%</text><rect x="556.0" y="96.0" width="22.0" height="110.0" rx="3" class="bb"/><rect x="582.0" y="146.6" width="22.0" height="59.4" rx="3" class="bw"/><text x="567.0" y="90.0" text-anchor="middle" class="m">50</text><text x="593.0" y="140.6" text-anchor="middle" class="m cw">27</text><text x="580.0" y="224.0" text-anchor="middle" class="m">預測 50%</text><rect x="628.0" y="52.0" width="22.0" height="154.0" rx="3" class="bb"/><rect x="654.0" y="107.0" width="22.0" height="99.0" rx="3" class="bw"/><text x="639.0" y="46.0" text-anchor="middle" class="m">70</text><text x="665.0" y="101.0" text-anchor="middle" class="m cw">45</text><text x="652.0" y="224.0" text-anchor="middle" class="m">預測 70%</text><rect x="206.0" y="244.0" width="14.0" height="12.0" rx="3" class="bb"/><text x="226.0" y="255.0" text-anchor="start" class="m">模型預測的風險（%）</text><rect x="380.0" y="244.0" width="14.0" height="12.0" rx="3" class="bw"/><text x="400.0" y="255.0" text-anchor="start" class="m">實際發生的比例（%）</text></svg><figcaption>把病人依預測風險分組，比較「模型說的」與「實際發生的」。右邊的模型排序能力可以和左邊一樣好，但數字不能直接相信（數值為示意）。</figcaption></figure>
+<div class="eg"><b class="t">例子：手算 O/E 與 Brier score</b>
+<p><b>O/E</b>（observed / expected）：模型對 284 位病人預測的平均風險是 11.7%，實際發生的比例是 6.0%。</p>
+<div class="calc">O/E = 0.060 / 0.117 = <b>0.51</b>　→ 實際只有預測的一半，模型高估風險約兩倍</div>
+<p><b>Brier score</b>：四位病人的預測機率與實際結果（1 = 發生）。</p>
+<table>
+<tr><th>病人</th><th>預測 p</th><th>實際 y</th><th>(p − y)²</th></tr>
+<tr><td>A</td><td>0.9</td><td>1</td><td>0.01</td></tr>
+<tr><td>B</td><td>0.7</td><td>1</td><td>0.09</td></tr>
+<tr><td>C</td><td>0.2</td><td>0</td><td>0.04</td></tr>
+<tr><td>D</td><td>0.4</td><td>1</td><td>0.36</td></tr>
+</table>
+<div class="calc">Brier = (0.01 + 0.09 + 0.04 + 0.36) / 4 = <b>0.125</b>　（0 是完美；全部都猜 0.5 會得到 0.25）</div></div>
 <div class="widget"><div class="wt">INTERACTIVE · 校準曲線</div>
 <div class="sl"><label>信心程度</label><input type="range" id="ck" min="40" max="250" value="100"><span id="ckv"></span></div>
 <div class="sl"><label>整體偏移</label><input type="range" id="cb" min="-150" max="150" value="0"><span id="cbv"></span></div>
@@ -95,20 +166,35 @@ calibrated = CalibratedClassifierCV(model, method=<span class="s">"sigmoid"</spa
 <p>使用病人資料前需取得 IRB 核准並完成去識別化；資料是否可以離開院內、是否可以送到外部雲端 API，要依機構規定與個資法規確認。模型若要用於臨床決策，可能屬於醫療器材軟體，需符合主管機關的規範。這個單元的專題定位在<b>研究雛形</b>，不用於實際診療。</p></div>
 
 <h2><small>SECTION 6</small>MLOps：讓模型可重現、可維運</h2>
+<figure class="fig"><svg viewBox="0 0 720 186" role="img" aria-label="MLOps 把模型當成需要持續照顧的東西：上線不是終點，而是監測的開始。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="14.0" y="40.0" width="102.0" height="56.0" rx="10" class="bx"/><text x="65.0" y="65.0" text-anchor="middle" class="t">資料</text><text x="65.0" y="82.0" text-anchor="middle" class="m">版本化、去識別</text><line x1="118.0" y1="68.0" x2="130.0" y2="68.0" class="ar"/><rect x="132.0" y="40.0" width="102.0" height="56.0" rx="10" class="bb"/><text x="183.0" y="65.0" text-anchor="middle" class="t">訓練</text><text x="183.0" y="82.0" text-anchor="middle" class="m">記錄參數</text><line x1="236.0" y1="68.0" x2="248.0" y2="68.0" class="ar"/><rect x="250.0" y="40.0" width="102.0" height="56.0" rx="10" class="bw"/><text x="301.0" y="65.0" text-anchor="middle" class="t">驗證</text><text x="301.0" y="82.0" text-anchor="middle" class="m">內部 + 外部</text><line x1="354.0" y1="68.0" x2="366.0" y2="68.0" class="ar"/><rect x="368.0" y="40.0" width="102.0" height="56.0" rx="10" class="bc"/><text x="419.0" y="65.0" text-anchor="middle" class="t">註冊</text><text x="419.0" y="82.0" text-anchor="middle" class="m">版本、說明卡</text><line x1="472.0" y1="68.0" x2="484.0" y2="68.0" class="ar"/><rect x="486.0" y="40.0" width="102.0" height="56.0" rx="10" class="ba"/><text x="537.0" y="65.0" text-anchor="middle" class="t">部署</text><text x="537.0" y="82.0" text-anchor="middle" class="m">API、輸入檢查</text><line x1="590.0" y1="68.0" x2="602.0" y2="68.0" class="ar"/><rect x="604.0" y="40.0" width="102.0" height="56.0" rx="10" class="bg"/><text x="655.0" y="65.0" text-anchor="middle" class="t">監測</text><text x="655.0" y="82.0" text-anchor="middle" class="m">漂移、表現</text><path d="M655 98 V146 H65 V100" class="ar"/><text x="360.0" y="170.0" text-anchor="middle" class="m">發現漂移或表現下降 → 重新校準或訓練 → 重新走一次驗證</text></svg><figcaption>MLOps 把模型當成需要持續照顧的東西：上線不是終點，而是監測的開始。</figcaption></figure>
 <div class="cols">
 <div><h4>版本化三件事</h4><p>程式（Git）、資料（DVC 或資料快照 + 雜湊值）、模型（model registry）。任何一個結果都要能對應回這三者的版本。</p></div>
 <div><h4>實驗追蹤</h4><p>MLflow、Weights &amp; Biases 等工具自動記錄每次訓練的參數、指標、產物與環境。</p></div>
 <div><h4>環境</h4><p>Docker image 固定套件版本；固定亂數種子。</p></div>
 <div><h4>Model card</h4><p>一頁文件：用途與不適用範圍、訓練資料來源、各次群體的表現、已知限制、版本。</p></div>
 </div>
+<div class="eg"><b class="t">例子：一份精簡的 model card</b>
+<pre><code>模型名稱與版本：lab-risk-xgb v1.2.0（2027-06-15）
+預定用途：住院 24 小時內，以入院檢驗值估計某事件的風險，供研究使用
+不適用：未滿 18 歲、門診病人、作為單獨的診斷依據
+訓練資料：醫院 A，2022–2024 年，N = 4,812（事件 9.8%），已去識別化
+特徵：年齡、性別與 14 項入院檢驗值（清單見附錄）
+內部驗證：5 摺交叉驗證（以病人為單位）AUROC 0.84（95% CI 0.81–0.87）
+外部驗證：醫院 A 2025 年 N = 1,530，AUROC 0.81；O/E 0.78；calibration slope 0.86
+次群體：65 歲以上 AUROC 0.77，表現較差
+已知限制：單一醫院、單一分析儀；eGFR &lt; 15 的病人極少
+監測：每月計算 AUROC 與 O/E，超出 ±2SD 啟動調查
+負責人與聯絡方式：…</code></pre>
+<p>（內容為格式示意，數字並非真實研究結果。）</p></div>
 <h3>部署</h3>
 <ul>
-<li>把模型包成 API（<a href="system.html">06</a>），回傳預測機率、<b>模型版本</b>與輸入檢查結果。</li>
+<li>把模型包成 API（<a href="system.html">07 Full Stack AI</a>），回傳預測機率、<b>模型版本</b>與輸入檢查結果。</li>
 <li><b>輸入驗證</b>：單位、合理範圍、缺值比例；超出訓練分布的輸入要標示，不要默默給出預測。</li>
 <li><b>Shadow mode</b>：先讓模型在背景跑、不影響決策，累積前瞻性資料後再評估。</li>
 <li>每一筆預測都留下紀錄（輸入摘要、輸出、版本、時間），供日後稽核。</li>
 </ul>
 <h3>上線後的監測</h3>
+<figure class="fig"><svg viewBox="0 0 720 266" role="img" aria-label="用品管圖的方式監測模型：把每月表現畫成 Levey-Jennings 圖，漂移一眼就看得出來（示意資料）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="360.0" y="20.0" text-anchor="middle" class="h">每月 AUROC</text><line x1="60.0" y1="30.0" x2="60.0" y2="222.0" class="ln"/><line x1="60.0" y1="222.0" x2="690.0" y2="222.0" class="ln"/><line x1="60" y1="118.4" x2="660" y2="118.4" stroke="#5eead4" stroke-width="1.2"  opacity=".8"/><text x="666.0" y="122.4" text-anchor="start" class="m">平均</text><text x="54.0" y="122.4" text-anchor="end" class="m">0.85</text><line x1="60" y1="66.5" x2="660" y2="66.5" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4" opacity=".8"/><text x="666.0" y="70.5" text-anchor="start" class="m">+2SD</text><text x="54.0" y="70.5" text-anchor="end" class="m">0.88</text><line x1="60" y1="170.2" x2="660" y2="170.2" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4" opacity=".8"/><text x="666.0" y="174.2" text-anchor="start" class="m">−2SD</text><text x="54.0" y="174.2" text-anchor="end" class="m">0.82</text><line x1="60" y1="40.6" x2="660" y2="40.6" stroke="#f87171" stroke-width="1.2" stroke-dasharray="5 4" opacity=".8"/><text x="666.0" y="44.6" text-anchor="start" class="m">+3SD</text><text x="54.0" y="44.6" text-anchor="end" class="m">0.895</text><line x1="60" y1="196.1" x2="660" y2="196.1" stroke="#f87171" stroke-width="1.2" stroke-dasharray="5 4" opacity=".8"/><text x="666.0" y="200.1" text-anchor="start" class="m">−3SD</text><text x="54.0" y="200.1" text-anchor="end" class="m">0.805</text><polyline points="70.0,113.2 108.0,125.3 146.0,99.4 184.0,120.1 222.0,132.2 260.0,104.5 298.0,116.6 336.0,128.7 374.0,108.0 412.0,139.1 450.0,154.6 488.0,168.5 526.0,178.8 564.0,184.0 602.0,194.4 640.0,203.0" fill="none" stroke="#93a4bf" stroke-width="1.5" /><circle cx="70.0" cy="113.2" r="5" fill="#60a5fa"/><text x="70.0" y="238.0" text-anchor="middle" class="m">1</text><circle cx="108.0" cy="125.3" r="5" fill="#60a5fa"/><text x="108.0" y="238.0" text-anchor="middle" class="m">2</text><circle cx="146.0" cy="99.4" r="5" fill="#60a5fa"/><text x="146.0" y="238.0" text-anchor="middle" class="m">3</text><circle cx="184.0" cy="120.1" r="5" fill="#60a5fa"/><text x="184.0" y="238.0" text-anchor="middle" class="m">4</text><circle cx="222.0" cy="132.2" r="5" fill="#60a5fa"/><text x="222.0" y="238.0" text-anchor="middle" class="m">5</text><circle cx="260.0" cy="104.5" r="5" fill="#60a5fa"/><text x="260.0" y="238.0" text-anchor="middle" class="m">6</text><circle cx="298.0" cy="116.6" r="5" fill="#60a5fa"/><text x="298.0" y="238.0" text-anchor="middle" class="m">7</text><circle cx="336.0" cy="128.7" r="5" fill="#60a5fa"/><text x="336.0" y="238.0" text-anchor="middle" class="m">8</text><circle cx="374.0" cy="108.0" r="5" fill="#60a5fa"/><text x="374.0" y="238.0" text-anchor="middle" class="m">9</text><circle cx="412.0" cy="139.1" r="5" fill="#60a5fa"/><text x="412.0" y="238.0" text-anchor="middle" class="m">10</text><circle cx="450.0" cy="154.6" r="5" fill="#60a5fa"/><text x="450.0" y="238.0" text-anchor="middle" class="m">11</text><circle cx="488.0" cy="168.5" r="5" fill="#60a5fa"/><text x="488.0" y="238.0" text-anchor="middle" class="m">12</text><circle cx="526.0" cy="178.8" r="5" fill="#f87171"/><text x="526.0" y="238.0" text-anchor="middle" class="m">13</text><circle cx="564.0" cy="184.0" r="5" fill="#f87171"/><text x="564.0" y="238.0" text-anchor="middle" class="m">14</text><circle cx="602.0" cy="194.4" r="5" fill="#f87171"/><text x="602.0" y="238.0" text-anchor="middle" class="m">15</text><circle cx="640.0" cy="203.0" r="5" fill="#f87171"/><text x="640.0" y="238.0" text-anchor="middle" class="m">16</text><line x1="393.0" y1="34.0" x2="393.0" y2="222.0" class="ln dash"/><text x="399.0" y="92.0" text-anchor="start" class="s cw">更換試劑批號</text><text x="360.0" y="258.0" text-anchor="middle" class="m">月份</text><text x="230.0" y="212.0" text-anchor="middle" class="m cr">連續落在平均以下並超出 −2SD：啟動調查</text></svg><figcaption>用品管圖的方式監測模型：把每月表現畫成 Levey-Jennings 圖，漂移一眼就看得出來（示意資料）。</figcaption></figure>
 <table>
 <tr><th>監測項目</th><th>例子</th></tr>
 <tr><td>資料漂移</td><td>檢驗儀器或試劑更換後，數值分布改變；收案族群改變</td></tr>
@@ -118,6 +204,73 @@ calibrated = CalibratedClassifierCV(model, method=<span class="s">"sigmoid"</spa
 </table>
 <p>事先訂好<b>何時重新校準、何時重新訓練、誰核准</b>。更新後的模型要重新走一次驗證流程，不能直接替換。</p>
 
+<h2><small>HANDS-ON</small>一步一步：做一次外部驗證與重新校準</h2>
+<p>用 <a href="ml.html">01 Machine Learning</a> 同一份乳癌資料示範流程。因為手邊沒有第二家醫院的資料，這裡<b>用腫瘤大小把資料人為切成兩群</b>，模擬「開發場域多為較大的腫瘤、外部場域多為較小的腫瘤」。這只是為了演練步驟，不是真正的外部驗證。以下輸出是實際執行的結果。</p>
+<ol class="steps">
+<li><h4>切出兩個「場域」</h4>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> sklearn.datasets <span class="k">import</span> load_breast_cancer
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> roc_auc_score, brier_score_loss
+<span class="k">from</span> xgboost <span class="k">import</span> XGBClassifier
+
+X, y = load_breast_cancer(return_X_y=<span class="k">True</span>, as_frame=<span class="k">True</span>)
+y = 1 - y                                             <span class="c"># 改成 1 = 惡性，比較直覺</span>
+small = X[<span class="s">"mean radius"</span>] &lt; X[<span class="s">"mean radius"</span>].median()
+X_dev, y_dev = X[~small], y[~small]                   <span class="c"># 開發場域：較大的腫瘤</span>
+X_ext, y_ext = X[small], y[small]                     <span class="c"># 外部場域：較小的腫瘤</span>
+<span class="k">print</span>(len(X_dev), round(y_dev.mean(), 3), len(X_ext), round(y_ext.mean(), 3))</code></pre>
+<pre class="out"><code>285 0.684 284 0.06</code></pre>
+<p>開發場域 285 人、惡性比例 68.4%；外部場域 284 人、惡性比例只有 6.0%。兩邊的盛行率差很多。</p></li>
+<li><h4>只用開發場域訓練，然後凍結模型</h4>
+<pre><code>X_tr, X_te, y_tr, y_te = train_test_split(
+    X_dev, y_dev, test_size=0.3, stratify=y_dev, random_state=0)
+model = XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=3,
+                      random_state=0).fit(X_tr, y_tr)</code></pre>
+<p>從這一行之後，<code>model</code> 不再做任何修改。</p></li>
+<li><h4>寫一個回報區辨力與校準的函式</h4>
+<pre><code><span class="k">def</span> report(name, Xs, ys):
+    p = np.clip(model.predict_proba(Xs)[:, 1], 1e-6, 1 - 1e-6)
+    lp = np.log(p / (1 - p)).reshape(-1, 1)                          <span class="c"># 機率 → logit</span>
+    slope = LogisticRegression(C=1e6).fit(lp, ys).coef_[0, 0]        <span class="c"># calibration slope</span>
+    <span class="k">print</span>(f<span class="s">"{name}: n={len(ys)} AUROC={roc_auc_score(ys, p):.3f} "</span>
+          f<span class="s">"Brier={brier_score_loss(ys, p):.3f} 平均預測={p.mean():.3f} "</span>
+          f<span class="s">"實際比例={ys.mean():.3f} O/E={ys.mean()/p.mean():.2f} slope={slope:.2f}"</span>)
+
+report(<span class="s">"內部測試"</span>, X_te, y_te)
+report(<span class="s">"外部驗證"</span>, X_ext, y_ext)</code></pre>
+<pre class="out"><code>內部測試: n=86 AUROC=0.977 Brier=0.052 平均預測=0.683 實際比例=0.686 O/E=1.00 slope=0.75
+外部驗證: n=284 AUROC=0.942 Brier=0.035 平均預測=0.117 實際比例=0.060 O/E=0.51 slope=1.02</code></pre></li>
+<li><h4>解讀結果</h4>
+<table>
+<tr><th>指標</th><th>內部</th><th>外部</th><th>怎麼解讀</th></tr>
+<tr><td>AUROC</td><td>0.977</td><td>0.942</td><td>區辨力下降了一些，但仍然不錯</td></tr>
+<tr><td>O/E</td><td>1.00</td><td>0.51</td><td>外部場域的風險被<b>高估約兩倍</b>：平均預測 11.7%，實際只有 6.0%</td></tr>
+<tr><td>Calibration slope</td><td>0.75</td><td>1.02</td><td>內部的斜率小於 1，表示預測偏極端（過擬合的跡象）</td></tr>
+<tr><td>Brier</td><td>0.052</td><td>0.035</td><td>外部反而較低，是因為盛行率低時本來就容易得到低分；<b>不同盛行率之間的 Brier 不能直接比</b></td></tr>
+</table>
+<p>如果只報 AUROC，會以為模型搬過去沒什麼問題。看了 O/E 才知道，直接使用它的機率，每個人的風險平均會被說成實際的兩倍。</p></li>
+<li><h4>在外部場域重新校準</h4>
+<p>把外部資料分成兩半：一半用來學「怎麼修正」，另一半用來檢驗修正的效果。修正的方法是用 logistic regression 學兩個數字（截距與斜率），原本的模型完全不動。</p>
+<pre><code>Xa, Xb, ya, yb = train_test_split(X_ext, y_ext, test_size=0.5, stratify=y_ext, random_state=0)
+
+<span class="k">def</span> logit(X_):
+    p = np.clip(model.predict_proba(X_)[:, 1], 1e-6, 1 - 1e-6)
+    <span class="k">return</span> np.log(p / (1 - p)).reshape(-1, 1)
+
+recal = LogisticRegression().fit(logit(Xa), ya)          <span class="c"># 只用 A 半學修正</span>
+p_before = model.predict_proba(Xb)[:, 1]
+p_after = recal.predict_proba(logit(Xb))[:, 1]           <span class="c"># 在 B 半檢驗</span>
+<span class="k">for</span> name, p <span class="k">in</span> [(<span class="s">"校準前"</span>, p_before), (<span class="s">"校準後"</span>, p_after)]:
+    <span class="k">print</span>(f<span class="s">"{name}: AUROC={roc_auc_score(yb, p):.3f} 平均預測={p.mean():.3f} "</span>
+          f<span class="s">"實際比例={yb.mean():.3f} O/E={yb.mean()/p.mean():.2f} Brier={brier_score_loss(yb, p):.3f}"</span>)</code></pre>
+<pre class="out"><code>校準前: AUROC=0.993 平均預測=0.114 實際比例=0.056 O/E=0.49 Brier=0.029
+校準後: AUROC=0.993 平均預測=0.059 實際比例=0.056 O/E=0.95 Brier=0.018</code></pre>
+<p>O/E 從 0.49 回到 0.95，平均預測（5.9%）和實際（5.6%）幾乎一致。<b>AUROC 完全沒變</b>，因為重新校準只是把分數重新對應到機率，不改變排序。這正好說明區辨力與校準是兩件獨立的事。</p></li>
+<li><h4>記下這次演練的限制</h4>
+<p>外部場域只有 17 個事件（284 × 6%），切成兩半後更少，所以這些數字的信賴區間會很寬；正式研究要用 bootstrap 算出區間，並確保事件數足夠。另外，真正的外部驗證資料來自不同的時間或地點，而不是從同一份資料切出來的。</p></li>
+</ol>
 <h2><small>PROJECT · 6 月</small>實作：完成醫療 AI 研究雛形</h2>
 <p>拿 1 月的檢驗數據模型或 2 月的細胞影像模型，補上讓它成為一份完整研究所需的部分。</p>
 <table>
@@ -130,16 +283,16 @@ calibrated = CalibratedClassifierCV(model, method=<span class="s">"sigmoid"</spa
 <div class="box"><b class="t">完成標準</b>
 <p>能清楚回答四個問題：模型預定給誰、在什麼時間點使用？外部資料上的區辨力與校準如何？在哪些次群體表現較差？如果明天儀器更換，你如何發現模型受到影響？</p></div>
 
-<h2><small>QUIZ</small>隨堂測驗</h2>
-<div id="quiz"></div>
-<script type="application/json" id="quiz-data">[
-{"q":"用「是否已開立胰島素」當特徵來預測糖尿病診斷，屬於哪一種問題？","o":["類別不平衡","標的洩漏（target leakage）","欠擬合","校準不佳"],"a":1,"e":"該特徵是診斷之後才會出現的結果，預測當下不可能取得。"},
-{"q":"外部驗證時，下列哪一個做法是正確的？","o":["在外部資料上重新訓練後回報分數","依外部資料重新挑選特徵","凍結模型，直接在外部資料上評估","只回報表現最好的次群體"],"a":2,"e":"外部驗證評估的是已定型的模型；任何重新擬合都會讓它變成另一個模型的開發。"},
-{"q":"Calibration slope 明顯小於 1 代表？","o":["預測太保守，都集中在中間","預測太極端，高的過高、低的過低","區辨力不足","樣本數太多"],"a":1,"e":"slope 小於 1 是過擬合的典型表現。"},
-{"q":"模型搬到盛行率較低的醫院後 AUROC 幾乎不變，但預測風險普遍偏高。最合適的處理是？","o":["什麼都不用做","在當地資料上重新校準","把閾值調到 0","改用 accuracy 評估"],"a":1,"e":"區辨力維持、校準跑掉，是換場域的常見情況，需重新校準。"},
-{"q":"TRIPOD+AI 是什麼？","o":["一種深度學習架構","預測模型研究的報告規範，27 項檢核表","一個公開資料集","模型部署平台"],"a":1,"e":"2024 年發表於 BMJ，取代 TRIPOD 2015，迴歸與機器學習方法皆適用。"}
-]</script>
 
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>洩漏會讓表現虛高；畫時間軸、以病人為單位切分、把前處理放進 Pipeline。</li>
+<li>內部驗證看過擬合，外部驗證看可攜性；外部驗證時模型必須凍結。</li>
+<li>區辨力（AUROC）與校準（O/E、slope、校準曲線）是兩件事，都要報。</li>
+<li>換場域後常需要重新校準；重新校準不改變 AUROC。</li>
+<li>研究一開始就對照 TRIPOD+AI 檢核表設計。</li>
+<li>模型上線後像檢驗項目一樣需要品管：版本、紀錄、監測、何時重新驗證。</li>
+</ul>
 <h2><small>SOURCES</small>資料來源</h2>
 <ul class="src">
 <li><span class="p1">規範</span><a href="https://doi.org/10.1136/bmj-2023-078378">Collins GS, et al. TRIPOD+AI statement. BMJ 2024</a>（<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11019967/">PMC 全文</a>）</li>

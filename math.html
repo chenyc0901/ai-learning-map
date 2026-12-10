@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>00 AI 必備數學｜AI 系統學習地圖</title>
+<meta name="description" content="不需要會證明，只需要看得懂符號、知道每個運算在做什麼。這一頁用圖和帶數字的例子，把 AI 會用到的數學走過一遍。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="math">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>開始之前 · MATH FOR AI</span>
+<h1><span>00</span> AI 必備數學</h1>
+<p class="lead">不需要會證明，只需要看得懂符號、知道每個運算在做什麼。這一頁用圖和帶數字的例子，把 AI 會用到的數學走過一遍。</p>
+<div class="meta"><span>向量 · 矩陣 · 內積</span><span>微分 · 偏微分 · 梯度下降 · 連鎖律</span><span>對數 · sigmoid · 機率 · 損失函數</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>AI 模型從頭到尾只做兩件事：把資料變成數字做運算（線性代數），以及一點一點調整參數讓錯誤變小（微積分與機率）。</p></div>
+<div><b>要學到什麼程度</b><p>看到公式不害怕、能說出「這一步在做什麼」、能用幾行程式驗證。手算與證明都不是目標。</p></div>
+<div><b>需要先會什麼</b><p>國中程度的代數（代入、解一次方程式）與基本的平均、標準差概念就夠了。</p></div>
+<div><b>怎麼讀</b><p>每一節都是「白話說明 → 圖 → 帶數字的例子 → 用在哪裡」。互動區可以自己拖拉數值。</p></div>
+</div>
+<table>
+<tr><th>數學</th><th>白話</th><th>在 AI 裡用在哪</th></tr>
+<tr><td>向量</td><td>一串數字</td><td>一位病人的檢驗值、一段文字的 embedding（<a href="rag.html">04 RAG</a>）</td></tr>
+<tr><td>內積、cosine</td><td>兩串數字有多像</td><td>語意檢索、attention</td></tr>
+<tr><td>矩陣</td><td>一張數字表</td><td>資料集、神經網路每一層的權重（<a href="dl.html">02 Deep Learning</a>）</td></tr>
+<tr><td>微分、偏微分</td><td>動一點點，結果變多少</td><td>知道每個參數該往哪個方向調</td></tr>
+<tr><td>梯度下降</td><td>往下坡走一小步，重複很多次</td><td>所有神經網路與 XGBoost 的訓練</td></tr>
+<tr><td>連鎖律</td><td>一段一段的斜率乘起來</td><td>反向傳播（<code>loss.backward()</code>）</td></tr>
+<tr><td>對數、sigmoid</td><td>在「機率」與「任意實數」之間轉換</td><td>邏輯斯迴歸、分類輸出、校準（<a href="medai.html">10 Medical AI</a>）</td></tr>
+<tr><td>條件機率</td><td>已知某件事之後的機率</td><td>PPV、NPV、模型評估（<a href="ml.html">01 Machine Learning</a>）</td></tr>
+<tr><td>損失函數</td><td>錯得有多嚴重的分數</td><td>訓練時要最小化的目標</td></tr>
+</table>
+
+<h2><small>SECTION 1</small>向量：一串數字</h2>
+<p>向量（vector）就是把幾個數字排成一列。在 AI 裡，<b>任何東西都要先變成向量</b>才能計算。</p>
+<div class="eg"><b class="t">例子</b>
+<p>一位病人的三項資料可以寫成一個 3 維向量：</p>
+<div class="calc">病人甲 = [年齡, ALT, HbA1c] = <b>[52, 31, 7.2]</b></div>
+<p>一段文字經過 embedding 模型，會變成一個上千維的向量，例如 <code>[0.021, -0.134, 0.087, …]</code>。維度很多，但道理和 3 維一樣。</p></div>
+<h3>長度與內積</h3>
+<ul>
+<li><b>長度</b>（norm，寫成 ‖a‖）：每個數字平方、加起來、開根號。就是畢氏定理。</li>
+<li><b>內積</b>（dot product，寫成 a · b）：對應位置相乘後全部加起來，得到<b>一個數字</b>。兩個向量方向越一致，內積越大。</li>
+<li><b>Cosine 相似度</b>：內積除以兩個長度，結果落在 −1 到 1。它只看方向、不看長短，是比較 embedding 最常用的方法。</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 720 258" role="img" aria-label="向量是空間中的箭頭。兩個向量的方向越接近（夾角越小），cosine 相似度越接近 1。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="80.0" y1="222.0" x2="410.0" y2="222.0" class="ar"/><line x1="80.0" y1="222.0" x2="80.0" y2="18.0" class="ar"/><text x="245.0" y="246.0" text-anchor="middle" class="m">維度 1（例：和肝臟的相關程度）</text><text x="88.0" y="22.0" text-anchor="start" class="m">維度 2（例：和腎臟的相關程度）</text><line x1="80.0" y1="222.0" x2="260.0" y2="182.0" class="art"/><line x1="80.0" y1="222.0" x2="240.0" y2="162.0" class="arw"/><line x1="80.0" y1="222.0" x2="100.0" y2="42.0" class="arp"/><text x="268.0" y="188.0" text-anchor="start" class="s ca">a = (0.9, 0.2)</text><text x="248.0" y="154.0" text-anchor="start" class="s cw">b = (0.8, 0.3)</text><text x="108.0" y="52.0" text-anchor="start" class="s cp">c = (0.1, 0.9)</text><text x="440.0" y="52.0" text-anchor="start" class="k">a · b = 0.9×0.8 + 0.2×0.3 = 0.78</text><text x="440.0" y="74.0" text-anchor="start" class="k">‖a‖ = √(0.9² + 0.2²) = 0.922</text><text x="440.0" y="96.0" text-anchor="start" class="k">‖b‖ = √(0.8² + 0.3²) = 0.854</text><text x="440.0" y="126.0" text-anchor="start" class="k cg">cos(a,b) = 0.78/(0.922×0.854) = 0.99</text><text x="440.0" y="146.0" text-anchor="start" class="m">夾角很小 → 意思很接近</text><text x="440.0" y="184.0" text-anchor="start" class="k cr">cos(a,c) = 0.27/(0.922×0.906) = 0.32</text><text x="440.0" y="204.0" text-anchor="start" class="m">夾角很大 → 意思差很多</text></svg><figcaption>向量是空間中的箭頭。兩個向量的方向越接近（夾角越小），cosine 相似度越接近 1。</figcaption></figure>
+<div class="widget"><div class="wt">INTERACTIVE · 夾角與 COSINE</div>
+<div class="sl"><label>兩向量的夾角</label><input type="range" id="ang" min="0" max="180" value="30"><span id="angv"></span></div>
+<svg id="angsvg" viewBox="0 0 320 180" style="width:100%;max-width:360px;display:block;margin:6px auto"></svg>
+<div class="stxt" id="angmsg"></div>
+</div>
+
+<h2><small>SECTION 2</small>矩陣：一張數字表</h2>
+<p>矩陣（matrix）是把數字排成「列 × 行」的表格。你其實每天都在用：一份 Excel 檢驗資料，每一列是一位病人、每一行是一個檢驗項目，就是一個矩陣。<a href="ml.html">01 Machine Learning</a> 的範例資料有 569 位病人、30 個特徵，形狀（shape）就是 <code>(569, 30)</code>。</p>
+<div class="box w"><b class="t">用語注意</b>
+<p>台灣的數學課本稱橫的為「列」（row）、直的為「行」（column），中國大陸的用法相反。看程式文件時認英文 row / column 最不會錯。</p></div>
+<h3>矩陣乘向量</h3>
+<p>規則只有一條：<b>矩陣的每一列，各自和向量做一次內積</b>。</p>
+<figure class="fig"><svg viewBox="0 0 720 246" role="img" aria-label="矩陣乘向量：矩陣的每一列各自和向量做一次內積。這正好是神經網路一層在做的事（每一列是一個神經元的權重）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="122.0" y="40.0" text-anchor="middle" class="h">W（權重）</text><text x="275.0" y="40.0" text-anchor="middle" class="h">x（輸入）</text><text x="375.0" y="40.0" text-anchor="middle" class="h">結果</text><rect x="40.0" y="70.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="66.0" y="90.0" text-anchor="middle" class="s">0.4</text><rect x="96.0" y="70.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="122.0" y="90.0" text-anchor="middle" class="s">−0.6</text><rect x="152.0" y="70.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="178.0" y="90.0" text-anchor="middle" class="s">0.3</text><rect x="40.0" y="104.0" width="52.0" height="30.0" rx="5" class="bx"/><text x="66.0" y="124.0" text-anchor="middle" class="s">0.1</text><rect x="96.0" y="104.0" width="52.0" height="30.0" rx="5" class="bx"/><text x="122.0" y="124.0" text-anchor="middle" class="s">0.5</text><rect x="152.0" y="104.0" width="52.0" height="30.0" rx="5" class="bx"/><text x="178.0" y="124.0" text-anchor="middle" class="s">−0.2</text><text x="228.0" y="108.0" text-anchor="middle" class="h">×</text><rect x="250.0" y="53.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="276.0" y="73.0" text-anchor="middle" class="s">0.5</text><rect x="250.0" y="87.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="276.0" y="107.0" text-anchor="middle" class="s">1.0</text><rect x="250.0" y="121.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="276.0" y="141.0" text-anchor="middle" class="s">2.0</text><text x="326.0" y="108.0" text-anchor="middle" class="h">=</text><rect x="350.0" y="70.0" width="52.0" height="30.0" rx="5" class="bw"/><text x="376.0" y="90.0" text-anchor="middle" class="s">0.2</text><rect x="350.0" y="104.0" width="52.0" height="30.0" rx="5" class="bx"/><text x="376.0" y="124.0" text-anchor="middle" class="s">0.15</text><text x="122.0" y="162.0" text-anchor="middle" class="m">2 列 × 3 行</text><text x="275.0" y="176.0" text-anchor="middle" class="m">3 × 1</text><text x="375.0" y="162.0" text-anchor="middle" class="m">2 × 1</text><text x="436.0" y="70.0" text-anchor="start" class="m cw">第 1 列（黃色）</text><text x="436.0" y="90.0" text-anchor="start" class="k">0.4×0.5 + (−0.6)×1.0 + 0.3×2.0 = 0.2</text><text x="436.0" y="124.0" text-anchor="start" class="m">第 2 列</text><text x="436.0" y="144.0" text-anchor="start" class="k">0.1×0.5 + 0.5×1.0 + (−0.2)×2.0 = 0.15</text><text x="360.0" y="214.0" text-anchor="middle" class="s cw">形狀規則：(2×3) · (3×1) → (2×1)。中間兩個數字必須相同，否則不能相乘</text></svg><figcaption>矩陣乘向量：矩陣的每一列各自和向量做一次內積。這正好是神經網路一層在做的事（每一列是一個神經元的權重）。</figcaption></figure>
+<p>把上圖的結果再加上偏差 b = [0.1, 0]，第一個數字變成 0.3，這和 <a href="dl.html">02 Deep Learning</a> 的神經元圖是同一組數字。所以「神經網路的一層」寫成數學只有一行：</p>
+<div class="calc">輸出 = 啟動函數( <b>W</b> · x + b )</div>
+<h3>矩陣乘矩陣</h3>
+<p>把右邊的矩陣看成好幾個直的向量，每個都做一次上面的運算。結果的第 i 列第 j 行 = 左邊第 i 列 與 右邊第 j 行 的內積。按「下一步」逐格看：</p>
+<div class="widget"><div class="wt">INTERACTIVE · 矩陣乘法逐格計算</div>
+<div id="mm"></div>
+<div class="stxt" id="mmt"></div>
+<div class="row"><button class="btn" id="mmn">下一步</button><button class="btn g" id="mmr">重來</button></div>
+</div>
+<div class="box"><b class="t">形狀規則（最重要）</b>
+<p>(m × <b>n</b>) · (<b>n</b> × p) → (m × p)。中間兩個數字必須相同。寫深度學習程式時最常見的錯誤就是形狀對不上：</p></div>
+<pre class="out err"><code>RuntimeError: addmm: mat1 and mat2 shapes cannot be multiplied (4x5 and 3x2)</code></pre>
+<p>這是 PyTorch 實際的錯誤訊息：把 4 筆、每筆 5 個特徵的資料，送進只接受 3 個特徵的層。括號裡中間的 5 和 3 不相等。看到這種訊息，第一件事就是印出 <code>x.shape</code>。</p>
+<ul>
+<li><b>轉置</b>（Aᵀ）：列變行、行變列，形狀從 (m×n) 變成 (n×m)。</li>
+<li><b>為什麼需要 GPU</b>：訓練就是做大量的矩陣乘法，而矩陣的每一格可以同時算，GPU 正擅長這種平行運算。</li>
+</ul>
+
+<h2><small>SECTION 3</small>微分：動一點點，變多少</h2>
+<p>微分（derivative）回答一個問題：<b>輸入增加一點點，輸出會跟著增加多少</b>？在圖上就是那一點的切線斜率。</p>
+<figure class="fig"><svg viewBox="0 0 720 250" role="img" aria-label="微分就是「斜率」：x 動一點點時，y 跟著變多少。黃色虛線是 x = 3 處的切線。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="70.0" y1="222.0" x2="540.0" y2="222.0" class="ln"/><line x1="70.0" y1="222.0" x2="70.0" y2="22.0" class="ln"/><text x="545.0" y="226.0" text-anchor="start" class="m">x</text><text x="70.0" y="16.0" text-anchor="middle" class="m">f(x)</text><line x1="180.0" y1="222.0" x2="180.0" y2="227.0" class="ln"/><text x="180.0" y="240.0" text-anchor="middle" class="m">1</text><line x1="290.0" y1="222.0" x2="290.0" y2="227.0" class="ln"/><text x="290.0" y="240.0" text-anchor="middle" class="m">2</text><line x1="400.0" y1="222.0" x2="400.0" y2="227.0" class="ln"/><text x="400.0" y="240.0" text-anchor="middle" class="m">3</text><line x1="510.0" y1="222.0" x2="510.0" y2="227.0" class="ln"/><text x="510.0" y="240.0" text-anchor="middle" class="m">4</text><line x1="65.0" y1="174.0" x2="70.0" y2="174.0" class="ln"/><text x="60.0" y="178.0" text-anchor="end" class="m">4</text><line x1="65.0" y1="114.0" x2="70.0" y2="114.0" class="ln"/><text x="60.0" y="118.0" text-anchor="end" class="m">9</text><line x1="65.0" y1="30.0" x2="70.0" y2="30.0" class="ln"/><text x="60.0" y="34.0" text-anchor="end" class="m">16</text><polyline points="70.0,222.0 75.5,222.0 81.0,221.9 86.5,221.7 92.0,221.5 97.5,221.2 103.0,220.9 108.5,220.5 114.0,220.1 119.5,219.6 125.0,219.0 130.5,218.4 136.0,217.7 141.5,216.9 147.0,216.1 152.5,215.2 158.0,214.3 163.5,213.3 169.0,212.3 174.5,211.2 180.0,210.0 185.5,208.8 191.0,207.5 196.5,206.1 202.0,204.7 207.5,203.2 213.0,201.7 218.5,200.1 224.0,198.5 229.5,196.8 235.0,195.0 240.5,193.2 246.0,191.3 251.5,189.3 257.0,187.3 262.5,185.2 268.0,183.1 273.5,180.9 279.0,178.7 284.5,176.4 290.0,174.0 295.5,171.6 301.0,169.1 306.5,166.5 312.0,163.9 317.5,161.2 323.0,158.5 328.5,155.7 334.0,152.9 339.5,150.0 345.0,147.0 350.5,144.0 356.0,140.9 361.5,137.7 367.0,134.5 372.5,131.2 378.0,127.9 383.5,124.5 389.0,121.1 394.5,117.6 400.0,114.0 405.5,110.4 411.0,106.7 416.5,102.9 422.0,99.1 427.5,95.2 433.0,91.3 438.5,87.3 444.0,83.3 449.5,79.2 455.0,75.0 460.5,70.8 466.0,66.5 471.5,62.1 477.0,57.7 482.5,53.2 488.0,48.7 493.5,44.1 499.0,39.5 504.5,34.8 510.0,30.0" fill="none" stroke="#60a5fa" stroke-width="2.5" /><polyline points="290.0,186.0 510.0,42.0" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4"/><circle cx="400.0" cy="114.0" r="6" fill="#fbbf24"/><line x1="400.0" y1="114.0" x2="510.0" y2="114.0" class="ln dash"/><line x1="510.0" y1="114.0" x2="510.0" y2="42.0" class="ln dash"/><text x="455.0" y="130.0" text-anchor="middle" class="m">x 增加 1</text><text x="518.0" y="82.0" text-anchor="start" class="m cw">y 增加 6</text><text x="411.0" y="22.8" text-anchor="start" class="s cb">f(x) = x²</text><text x="90.0" y="46.0" text-anchor="start" class="s">在 x = 3 這一點：</text><text x="90.0" y="68.0" text-anchor="start" class="s cw">切線斜率 = 2 × 3 = 6</text><text x="90.0" y="100.0" text-anchor="start" class="m">用數字驗證（把 x 動一點點）</text><text x="90.0" y="120.0" text-anchor="start" class="k">f(3) = 9</text><text x="90.0" y="140.0" text-anchor="start" class="k">f(3.001) = 9.006001</text><text x="90.0" y="160.0" text-anchor="start" class="k">(9.006001 − 9) / 0.001 = 6.001</text></svg><figcaption>微分就是「斜率」：x 動一點點時，y 跟著變多少。黃色虛線是 x = 3 處的切線。</figcaption></figure>
+<p>訓練模型時，x 是某個參數，f(x) 是 loss。知道斜率就知道該往哪邊調：斜率是正的，參數往小的方向調 loss 才會下降；斜率是負的，就往大的方向調。</p>
+<table>
+<tr><th>函數</th><th>微分</th><th>例</th></tr>
+<tr><td>常數 c</td><td>0</td><td>5 → 0</td></tr>
+<tr><td>xⁿ</td><td>n · xⁿ⁻¹</td><td>x² → 2x；x³ → 3x²</td></tr>
+<tr><td>c · f(x)</td><td>c · f′(x)</td><td>3x² → 6x</td></tr>
+<tr><td>f(x) + g(x)</td><td>f′(x) + g′(x)</td><td>x² + 3x → 2x + 3</td></tr>
+<tr><td>eˣ</td><td>eˣ</td><td></td></tr>
+<tr><td>ln x</td><td>1 / x</td><td></td></tr>
+</table>
+<p>實務上不需要手算，PyTorch 會自動微分。這張表只是讓你看得懂推導。</p>
+
+<h2><small>SECTION 4</small>偏微分與梯度</h2>
+<p>真實的模型有幾百萬個參數，loss 同時取決於所有參數。偏微分（partial derivative，符號 ∂）的做法很簡單：<b>一次只動一個參數，其他的當成常數</b>。</p>
+<div class="eg"><b class="t">例子</b>
+<p>假設 loss 是兩個參數的函數：</p>
+<div class="calc">g(w₁, w₂) = w₁² + 3·w₁·w₂</div>
+<p>對 w₁ 偏微分（把 w₂ 當常數）：</p>
+<div class="calc">∂g/∂w₁ = 2·w₁ + 3·w₂　　在 (w₁, w₂) = (1, 2) 時 = 2 + 6 = <b>8</b></div>
+<p>對 w₂ 偏微分（把 w₁ 當常數）：</p>
+<div class="calc">∂g/∂w₂ = 3·w₁　　在 (1, 2) 時 = <b>3</b></div>
+<p>意思是：在 (1, 2) 這個位置，w₁ 增加一點點對 loss 的影響，是 w₂ 的兩倍多。</p></div>
+<p><b>梯度</b>（gradient，符號 ∇）就是把所有偏微分排成一個向量。上例的梯度是 <code>[8, 3]</code>。它有一個重要的幾何意義：<b>梯度指向 loss 上升最快的方向</b>，所以往反方向走，loss 下降最快。</p>
+<figure class="fig"><svg viewBox="0 0 720 262" role="img" aria-label="梯度下降像蒙著眼睛下山：每一步都用腳感覺哪邊最陡，然後往下坡方向走一小步。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><ellipse cx="300" cy="134" rx="240" ry="100" fill="none" stroke="#35507f" stroke-width="1.4" opacity="0.35"/><ellipse cx="300" cy="134" rx="180" ry="75" fill="none" stroke="#35507f" stroke-width="1.4" opacity="0.5"/><ellipse cx="300" cy="134" rx="120" ry="50" fill="none" stroke="#35507f" stroke-width="1.4" opacity="0.7"/><ellipse cx="300" cy="134" rx="60" ry="25" fill="none" stroke="#35507f" stroke-width="1.4" opacity="0.9"/><line x1="100.0" y1="74.0" x2="153.0" y2="111.0" class="art"/><line x1="156.0" y1="112.0" x2="201.0" y2="127.0" class="art"/><line x1="204.0" y1="128.0" x2="241.0" y2="132.0" class="art"/><line x1="244.0" y1="133.0" x2="269.0" y2="133.0" class="art"/><line x1="272.0" y1="134.0" x2="287.0" y2="133.0" class="art"/><circle cx="100.0" cy="74.0" r="4.5" fill="#5eead4"/><circle cx="156.0" cy="112.0" r="4.5" fill="#5eead4"/><circle cx="204.0" cy="128.0" r="4.5" fill="#5eead4"/><circle cx="244.0" cy="133.0" r="4.5" fill="#5eead4"/><circle cx="272.0" cy="134.0" r="4.5" fill="#5eead4"/><circle cx="290.0" cy="134.0" r="4.5" fill="#5eead4"/><circle cx="300.0" cy="134.0" r="6" fill="#fbbf24"/><text x="310.0" y="160.0" text-anchor="start" class="s cw">最低點：loss 最小</text><line x1="100.0" y1="74.0" x2="62.0" y2="48.0" class="arr"/><text x="30.0" y="36.0" text-anchor="start" class="m cr">梯度：最陡的上坡方向</text><text x="150.0" y="92.0" text-anchor="start" class="m ca">往反方向走一小步</text><text x="112.0" y="62.0" text-anchor="start" class="m">起點（隨機的權重）</text><text x="636.0" y="70.0" text-anchor="middle" class="m">每一圈是</text><text x="636.0" y="88.0" text-anchor="middle" class="m">loss 相同的</text><text x="636.0" y="106.0" text-anchor="middle" class="m">等高線</text><text x="636.0" y="150.0" text-anchor="middle" class="m">越往中心</text><text x="636.0" y="168.0" text-anchor="middle" class="m">loss 越低</text><text x="300.0" y="20.0" text-anchor="middle" class="m">橫軸 w₁、縱軸 w₂：兩個要學的參數</text></svg><figcaption>梯度下降像蒙著眼睛下山：每一步都用腳感覺哪邊最陡，然後往下坡方向走一小步。</figcaption></figure>
+
+<h2><small>SECTION 5</small>梯度下降：一小步一小步往下走</h2>
+<p>把上一節的想法寫成一條更新規則，就是所有深度學習訓練的核心：</p>
+<div class="calc">新的參數 = 舊的參數 − <b>學習率 η</b> × 梯度</div>
+<p>學習率（learning rate）決定每一步走多遠。下面用最簡單的 loss 曲線 L(w) = (w − 3)² + 1 來試，最低點在 w = 3。</p>
+<div class="widget"><div class="wt">INTERACTIVE · 梯度下降</div>
+<div class="sl"><label>學習率 η</label><input type="range" id="lr" min="1" max="110" value="10"><span id="lrv"></span></div>
+<svg id="gd" viewBox="0 0 640 260" style="width:100%;display:block;margin:6px auto"></svg>
+<div class="stxt" id="gdt"></div>
+<div class="row"><button class="btn" id="gd1">走一步</button><button class="btn g" id="gd10">連走 10 步</button><button class="btn g" id="gd0">重設（回到 w = 0）</button></div>
+<p style="font-size:13px;color:var(--mut);margin:10px 0 0">試試 η = 0.1（穩定收斂）、0.01（太慢）、0.9（左右震盪）、1.05（越走越遠，發散）。</p>
+</div>
+<div class="eg"><b class="t">例子：η = 0.1，從 w = 0 出發的前五步（實際計算結果）</b>
+<table>
+<tr><th>步</th><th>梯度 2(w − 3)</th><th>更新後的 w</th><th>loss</th></tr>
+<tr><td>1</td><td>−6.0</td><td>0 − 0.1×(−6) = 0.6</td><td>6.76</td></tr>
+<tr><td>2</td><td>−4.8</td><td>1.08</td><td>4.6864</td></tr>
+<tr><td>3</td><td>−3.84</td><td>1.464</td><td>3.3593</td></tr>
+<tr><td>4</td><td>−3.072</td><td>1.7712</td><td>2.5099</td></tr>
+<tr><td>5</td><td>−2.458</td><td>2.017</td><td>1.9664</td></tr>
+</table>
+<p>梯度是負的，所以 w 一直往右（變大）移動；越接近最低點，梯度越小，步伐自動變小。</p></div>
+
+<h2><small>SECTION 6</small>連鎖律與反向傳播</h2>
+<p>神經網路是一層套一層的函數。連鎖律（chain rule）說：<b>要知道最前面的參數對最後結果的影響，把中間每一段的斜率乘起來就好</b>。</p>
+<div class="eg"><b class="t">例子：只有一個參數的最小模型</b>
+<p>模型是 ŷ = w · x，loss 是誤差的平方 L = (ŷ − y)²。現在 w = 3、輸入 x = 2、正確答案 y = 10。</p></div>
+<figure class="fig"><svg viewBox="0 0 720 232" role="img" aria-label="計算圖。先由左到右算出 loss（前向），再由右到左把每一段的斜率乘起來（反向傳播），就得到 loss 對參數的梯度。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="700.0" y="22.0" text-anchor="end" class="m">白字：前向算出的值　　黃字：反向傳回的梯度</text><rect x="20.0" y="44.0" width="100.0" height="42.0" rx="10" class="bw"/><text x="70.0" y="70.0" text-anchor="middle" class="t">w = 3</text><rect x="20.0" y="116.0" width="100.0" height="42.0" rx="10" class="bx"/><text x="70.0" y="142.0" text-anchor="middle" class="t">x = 2</text><line x1="122.0" y1="68.0" x2="152.0" y2="90.0" class="ar"/><line x1="122.0" y1="134.0" x2="152.0" y2="112.0" class="ar"/><circle cx="170.0" cy="100.0" r="20" class="bx"/><text x="170.0" y="105.0" text-anchor="middle" class="h">×</text><line x1="192.0" y1="100.0" x2="216.0" y2="100.0" class="ar"/><rect x="220.0" y="78.0" width="100.0" height="44.0" rx="10" class="bb"/><text x="270.0" y="105.0" text-anchor="middle" class="t">ŷ = 6</text><line x1="322.0" y1="100.0" x2="346.0" y2="100.0" class="ar"/><rect x="330.0" y="14.0" width="80.0" height="34.0" rx="10" class="bx"/><text x="370.0" y="36.0" text-anchor="middle" class="t">y = 10</text><line x1="370.0" y1="50.0" x2="370.0" y2="78.0" class="ar"/><circle cx="370.0" cy="100.0" r="20" class="bx"/><text x="370.0" y="105.0" text-anchor="middle" class="h">−</text><line x1="392.0" y1="100.0" x2="416.0" y2="100.0" class="ar"/><rect x="420.0" y="78.0" width="100.0" height="44.0" rx="10" class="bb"/><text x="470.0" y="105.0" text-anchor="middle" class="t">e = −4</text><line x1="522.0" y1="100.0" x2="546.0" y2="100.0" class="ar"/><circle cx="570.0" cy="100.0" r="20" class="bx"/><text x="570.0" y="106.0" text-anchor="middle" class="h">²</text><line x1="592.0" y1="100.0" x2="616.0" y2="100.0" class="ar"/><rect x="620.0" y="78.0" width="84.0" height="44.0" rx="10" class="br"/><text x="662.0" y="105.0" text-anchor="middle" class="t">L = 16</text><line x1="618.0" y1="146.0" x2="524.0" y2="146.0" class="arw"/><text x="571.0" y="166.0" text-anchor="middle" class="m cw">∂L/∂e = 2e = −8</text><line x1="418.0" y1="146.0" x2="322.0" y2="146.0" class="arw"/><text x="370.0" y="166.0" text-anchor="middle" class="m cw">∂e/∂ŷ = 1</text><path d="M218 146 H150 Q110 146 100 92" class="arw"/><text x="214.0" y="166.0" text-anchor="middle" class="m cw">∂ŷ/∂w = x = 2</text><text x="360.0" y="200.0" text-anchor="middle" class="k cw">∂L/∂w = (−8) × 1 × 2 = −16</text><text x="360.0" y="222.0" text-anchor="middle" class="m">意思是：w 增加一點，loss 會下降 → 所以要把 w 調大</text></svg><figcaption>計算圖。先由左到右算出 loss（前向），再由右到左把每一段的斜率乘起來（反向傳播），就得到 loss 對參數的梯度。</figcaption></figure>
+<p>用 PyTorch 驗證。<code>loss.backward()</code> 做的就是上圖黃色那條路：</p>
+<pre><code><span class="k">import</span> torch
+
+w = torch.tensor(3.0, requires_grad=<span class="k">True</span>)   <span class="c"># 要學的參數</span>
+x, y = torch.tensor(2.0), torch.tensor(10.0)
+
+y_hat = w * x
+loss = (y_hat - y) ** 2
+loss.backward()                               <span class="c"># 反向傳播</span>
+<span class="k">print</span>(y_hat.item(), loss.item(), w.grad.item())</code></pre>
+<pre class="out"><code>6.0 16.0 -16.0</code></pre>
+<p>接著做一步梯度下降（η = 0.05）：w = 3 − 0.05 × (−16) = <b>3.8</b>。新的預測是 3.8 × 2 = 7.6，loss 從 16 降到 (7.6 − 10)² = <b>5.76</b>。這就是「學習」。真實的網路只是把這件事同時對幾百萬個參數做。</p>
+
+<h2><small>SECTION 7</small>指數、對數、Sigmoid、Softmax</h2>
+<h3>對數是什麼</h3>
+<p>對數（log）是指數的反運算。AI 裡幾乎都用自然對數 ln（以 e ≈ 2.718 為底）。</p>
+<div class="calc">e⁰ = 1 → ln(1) = 0　　　e¹ ≈ 2.718 → ln(2.718) ≈ 1　　　<b>ln(a × b) = ln(a) + ln(b)</b></div>
+<p>最後那條性質是對數到處出現的原因：很多個機率相乘會變成小到電腦存不下的數字，取對數後變成相加，既穩定又好微分。</p>
+<h3>Odds、logit 與 sigmoid</h3>
+<div class="eg"><b class="t">例子：機率 0.8 的三種寫法</b>
+<div class="calc">機率 p = 0.8<br>勝算 odds = p / (1 − p) = 0.8 / 0.2 = <b>4</b>　（發生是不發生的 4 倍）<br>logit = ln(odds) = ln(4) = <b>1.386</b></div>
+<p>反過來，sigmoid(1.386) = 1 / (1 + e⁻¹·³⁸⁶) = 0.8。</p></div>
+<p>模型內部算出來的數字可以是任何實數（稱為 logit 或 log-odds），最後用 sigmoid 壓成 0 到 1 的機率。邏輯斯迴歸、XGBoost 的二元分類、神經網路的最後一層都是這樣；XGBoost 的 SHAP 值也是 logit 單位。</p>
+<figure class="fig"><svg viewBox="0 0 720 244" role="img" aria-label="Sigmoid 函數把任何實數壓到 0 到 1 之間，所以適合用來輸出機率。它的反函數就是 logit。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="60.0" y1="200.0" x2="670.0" y2="200.0" class="ln"/><line x1="360.0" y1="30.0" x2="360.0" y2="200.0" class="ln dash"/><line x1="60" y1="120.0" x2="660" y2="120.0" stroke="#35507f" stroke-width="1" opacity="0.8"/><line x1="60" y1="40" x2="660" y2="40" stroke="#35507f" stroke-width="1" opacity="0.5"/><line x1="60.0" y1="200.0" x2="60.0" y2="205.0" class="ln"/><text x="60.0" y="218.0" text-anchor="middle" class="m">−6</text><line x1="160.0" y1="200.0" x2="160.0" y2="205.0" class="ln"/><text x="160.0" y="218.0" text-anchor="middle" class="m">−4</text><line x1="260.0" y1="200.0" x2="260.0" y2="205.0" class="ln"/><text x="260.0" y="218.0" text-anchor="middle" class="m">−2</text><line x1="360.0" y1="200.0" x2="360.0" y2="205.0" class="ln"/><text x="360.0" y="218.0" text-anchor="middle" class="m">0</text><line x1="460.0" y1="200.0" x2="460.0" y2="205.0" class="ln"/><text x="460.0" y="218.0" text-anchor="middle" class="m">2</text><line x1="560.0" y1="200.0" x2="560.0" y2="205.0" class="ln"/><text x="560.0" y="218.0" text-anchor="middle" class="m">4</text><line x1="660.0" y1="200.0" x2="660.0" y2="205.0" class="ln"/><text x="660.0" y="218.0" text-anchor="middle" class="m">6</text><text x="52.0" y="204.0" text-anchor="end" class="m">0</text><text x="52.0" y="124.0" text-anchor="end" class="m">0.5</text><text x="52.0" y="44.0" text-anchor="end" class="m">1</text><polyline points="60.0,199.6 65.0,199.6 70.0,199.5 75.0,199.5 80.0,199.4 85.0,199.3 90.0,199.3 95.0,199.2 100.0,199.1 105.0,199.0 110.0,198.9 115.0,198.8 120.0,198.7 125.0,198.6 130.0,198.4 135.0,198.2 140.0,198.1 145.0,197.9 150.0,197.6 155.0,197.4 160.0,197.1 165.0,196.8 170.0,196.5 175.0,196.1 180.0,195.7 185.0,195.3 190.0,194.8 195.0,194.3 200.0,193.7 205.0,193.1 210.0,192.4 215.0,191.7 220.0,190.8 225.0,189.9 230.0,188.9 235.0,187.9 240.0,186.7 245.0,185.4 250.0,184.0 255.0,182.5 260.0,180.9 265.0,179.2 270.0,177.3 275.0,175.3 280.0,173.1 285.0,170.8 290.0,168.3 295.0,165.7 300.0,163.0 305.0,160.0 310.0,157.0 315.0,153.8 320.0,150.4 325.0,146.9 330.0,143.3 335.0,139.6 340.0,135.8 345.0,131.9 350.0,128.0 355.0,124.0 360.0,120.0 365.0,116.0 370.0,112.0 375.0,108.1 380.0,104.2 385.0,100.4 390.0,96.7 395.0,93.1 400.0,89.6 405.0,86.2 410.0,83.0 415.0,80.0 420.0,77.0 425.0,74.3 430.0,71.7 435.0,69.2 440.0,66.9 445.0,64.7 450.0,62.7 455.0,60.8 460.0,59.1 465.0,57.5 470.0,56.0 475.0,54.6 480.0,53.3 485.0,52.1 490.0,51.1 495.0,50.1 500.0,49.2 505.0,48.3 510.0,47.6 515.0,46.9 520.0,46.3 525.0,45.7 530.0,45.2 535.0,44.7 540.0,44.3 545.0,43.9 550.0,43.5 555.0,43.2 560.0,42.9 565.0,42.6 570.0,42.4 575.0,42.1 580.0,41.9 585.0,41.8 590.0,41.6 595.0,41.4 600.0,41.3 605.0,41.2 610.0,41.1 615.0,41.0 620.0,40.9 625.0,40.8 630.0,40.7 635.0,40.7 640.0,40.6 645.0,40.5 650.0,40.5 655.0,40.4 660.0,40.4" fill="none" stroke="#5eead4" stroke-width="2.5" /><circle cx="360.0" cy="120.0" r="5" fill="#fbbf24"/><text x="370.0" y="134.0" text-anchor="start" class="s">z = 0 → p = 0.5</text><circle cx="429.3" cy="72.0" r="5" fill="#fbbf24"/><text x="439.3" y="78.0" text-anchor="start" class="s">z = 1.386 → p = 0.8</text><circle cx="250.2" cy="184.0" r="5" fill="#fbbf24"/><text x="240.2" y="176.0" text-anchor="end" class="s">z = −2.197 → p = 0.1</text><circle cx="589.8" cy="41.6" r="5" fill="#fbbf24"/><text x="589.8" y="31.6" text-anchor="middle" class="s">z = 4.6 → p = 0.99</text><text x="365.0" y="236.0" text-anchor="middle" class="m">z：logit（log-odds），可以是任何實數</text><text x="64.0" y="24.0" text-anchor="start" class="m">p：機率</text></svg><figcaption>Sigmoid 函數把任何實數壓到 0 到 1 之間，所以適合用來輸出機率。它的反函數就是 logit。</figcaption></figure>
+<div class="widget"><div class="wt">INTERACTIVE · LOGIT ↔ 機率</div>
+<div class="sl"><label>logit z</label><input type="range" id="zz" min="-60" max="60" value="14"><span id="zzv"></span></div>
+<div class="stxt" id="zzt"></div>
+</div>
+<h3>Softmax：多個類別時</h3>
+<p>類別超過兩個時，用 softmax 把一組 logit 變成加起來等於 1 的機率。</p>
+<div class="eg"><b class="t">例子：三個類別的 logit 是 [2.0, 1.0, 0.1]</b>
+<table>
+<tr><th>類別</th><th>logit z</th><th>eᶻ</th><th>除以總和 11.213</th></tr>
+<tr><td>嗜中性球</td><td>2.0</td><td>7.389</td><td><b>0.659</b></td></tr>
+<tr><td>淋巴球</td><td>1.0</td><td>2.718</td><td>0.242</td></tr>
+<tr><td>單核球</td><td>0.1</td><td>1.105</td><td>0.099</td></tr>
+</table>
+<p>先取指數（全部變正數，而且拉開差距），再各自除以總和。</p></div>
+
+<h2><small>SECTION 8</small>機率與貝氏定理</h2>
+<ul>
+<li><b>P(A)</b>：A 發生的機率。</li>
+<li><b>P(A | B)</b>：已知 B 發生時，A 發生的機率（條件機率）。直線「|」讀作「在…的條件下」。</li>
+<li>P(A | B) 和 P(B | A) <b>不一樣</b>。這是最常見的誤解。</li>
+</ul>
+<div class="eg"><b class="t">例子：檢驗陽性，真的有病的機率是多少？</b>
+<p>Sensitivity = P(陽性 | 有病) = 90%，但病人想知道的是反過來的 P(有病 | 陽性)，也就是 PPV。</p>
+<p>最直覺的算法是直接數人頭。1000 人、盛行率 10%、Sensitivity 與 Specificity 都是 90%：</p></div>
+<figure class="fig"><svg viewBox="0 0 720 290" role="img" aria-label="混淆矩陣：把 1000 人依「實際」與「模型判定」分成四格，所有指標都從這四個數字算出來。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="245.0" y="46.0" text-anchor="middle" class="s">實際有病（100 人）</text><text x="399.0" y="46.0" text-anchor="middle" class="s">實際沒病（900 人）</text><text x="160.0" y="96.0" text-anchor="end" class="t">模型判陽性</text><text x="160.0" y="113.0" text-anchor="end" class="m">（共 180 人）</text><text x="160.0" y="170.0" text-anchor="end" class="t">模型判陰性</text><text x="160.0" y="187.0" text-anchor="end" class="m">（共 820 人）</text><rect x="170.0" y="58.0" width="150.0" height="70.0" rx="10" class="bg"/><text x="245.0" y="90.0" text-anchor="middle" class="t">TP 90</text><text x="245.0" y="107.0" text-anchor="middle" class="m">真陽性</text><rect x="324.0" y="58.0" width="150.0" height="70.0" rx="10" class="br"/><text x="399.0" y="90.0" text-anchor="middle" class="t">FP 90</text><text x="399.0" y="107.0" text-anchor="middle" class="m">偽陽性</text><rect x="170.0" y="132.0" width="150.0" height="70.0" rx="10" class="br"/><text x="245.0" y="164.0" text-anchor="middle" class="t">FN 10</text><text x="245.0" y="181.0" text-anchor="middle" class="m">偽陰性</text><rect x="324.0" y="132.0" width="150.0" height="70.0" rx="10" class="bg"/><text x="399.0" y="164.0" text-anchor="middle" class="t">TN 810</text><text x="399.0" y="181.0" text-anchor="middle" class="m">真陰性</text><text x="496.0" y="72.0" text-anchor="start" class="s">Sensitivity = 90 / 100 = 90%</text><text x="496.0" y="88.0" text-anchor="start" class="m">有病的人被抓到的比例</text><text x="496.0" y="112.0" text-anchor="start" class="s">Specificity = 810 / 900 = 90%</text><text x="496.0" y="128.0" text-anchor="start" class="m">沒病的人被正確排除的比例</text><text x="496.0" y="152.0" text-anchor="start" class="s cw">PPV = 90 / 180 = 50%</text><text x="496.0" y="168.0" text-anchor="start" class="m">判陽性的人真的有病的比例</text><text x="496.0" y="192.0" text-anchor="start" class="s">NPV = 810 / 820 = 98.8%</text><text x="496.0" y="208.0" text-anchor="start" class="m">判陰性的人真的沒病的比例</text><text x="360.0" y="244.0" text-anchor="middle" class="t">盛行率 10%，Sensitivity 與 Specificity 都是 90%</text><text x="360.0" y="266.0" text-anchor="middle" class="m cw">判陽性的 180 人只有一半真的有病：盛行率低時，PPV 會被偽陽性稀釋</text></svg><figcaption>混淆矩陣：把 1000 人依「實際」與「模型判定」分成四格，所有指標都從這四個數字算出來。</figcaption></figure>
+<p>寫成貝氏定理的公式是同一件事：</p>
+<div class="calc">P(有病 | 陽性) = (Sens × 盛行率) / (Sens × 盛行率 + (1 − Spec) × (1 − 盛行率))<br>= (0.9 × 0.1) / (0.9 × 0.1 + 0.1 × 0.9) = 0.09 / 0.18 = <b>0.5</b></div>
+<p>公式記不住沒關係，會畫 2×2 表就夠了。這也是為什麼同一個模型搬到盛行率不同的醫院，預測的可信度會改變（<a href="medai.html">10 Medical AI</a>）。</p>
+
+<h2><small>SECTION 9</small>統計量與損失函數</h2>
+<h3>平均、變異數、標準差</h3>
+<div class="eg"><b class="t">例子：同一檢體重複測 5 次</b>
+<div class="calc">數值：4.8、5.1、5.0、5.3、4.8<br>平均 = <b>5.0</b>　　變異數 = 每個值與平均的差的平方，加總後除以 (n − 1) = <b>0.045</b>　　標準差 = √0.045 = <b>0.212</b></div></div>
+<h3>損失函數：把「錯多少」變成一個數字</h3>
+<table>
+<tr><th>名稱</th><th>公式</th><th>用在</th></tr>
+<tr><td>MSE（均方誤差）</td><td>(預測 − 實際)² 的平均</td><td>預測數值（迴歸）</td></tr>
+<tr><td>Cross-entropy（log loss）</td><td>−ln(模型給正確答案的機率)</td><td>預測類別（分類）</td></tr>
+<tr><td>Brier score</td><td>(預測機率 − 實際 0 或 1)² 的平均</td><td>評估機率準不準</td></tr>
+</table>
+<figure class="fig"><svg viewBox="0 0 720 242" role="img" aria-label="Cross-entropy（log loss）的形狀。說「只有 10% 會發生」結果真的發生了，loss 是說「90%」時的二十幾倍。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="70.0" y1="196.0" x2="670.0" y2="196.0" class="ln"/><line x1="70.0" y1="196.0" x2="70.0" y2="20.0" class="ln"/><line x1="70.0" y1="196.0" x2="70.0" y2="201.0" class="ln"/><text x="70.0" y="214.0" text-anchor="middle" class="m">0.0</text><line x1="186.0" y1="196.0" x2="186.0" y2="201.0" class="ln"/><text x="186.0" y="214.0" text-anchor="middle" class="m">0.2</text><line x1="302.0" y1="196.0" x2="302.0" y2="201.0" class="ln"/><text x="302.0" y="214.0" text-anchor="middle" class="m">0.4</text><line x1="418.0" y1="196.0" x2="418.0" y2="201.0" class="ln"/><text x="418.0" y="214.0" text-anchor="middle" class="m">0.6</text><line x1="534.0" y1="196.0" x2="534.0" y2="201.0" class="ln"/><text x="534.0" y="214.0" text-anchor="middle" class="m">0.8</text><line x1="650.0" y1="196.0" x2="650.0" y2="201.0" class="ln"/><text x="650.0" y="214.0" text-anchor="middle" class="m">1.0</text><line x1="65.0" y1="160.0" x2="70.0" y2="160.0" class="ln"/><text x="60.0" y="164.0" text-anchor="end" class="m">1</text><line x1="65.0" y1="124.0" x2="70.0" y2="124.0" class="ln"/><text x="60.0" y="128.0" text-anchor="end" class="m">2</text><line x1="65.0" y1="88.0" x2="70.0" y2="88.0" class="ln"/><text x="60.0" y="92.0" text-anchor="end" class="m">3</text><line x1="65.0" y1="52.0" x2="70.0" y2="52.0" class="ln"/><text x="60.0" y="56.0" text-anchor="end" class="m">4</text><polyline points="75.8,30.2 81.5,55.0 87.3,69.5 93.0,79.8 98.8,87.9 104.5,94.4 110.3,100.0 116.0,104.8 121.7,109.0 127.5,112.8 133.2,116.2 139.0,119.3 144.7,122.2 150.4,124.9 156.2,127.4 161.9,129.7 167.7,131.9 173.4,133.9 179.2,135.9 184.9,137.7 190.6,139.5 196.4,141.1 202.1,142.7 207.9,144.3 213.6,145.7 219.3,147.2 225.1,148.5 230.8,149.8 236.6,151.1 242.3,152.3 248.1,153.5 253.8,154.6 259.5,155.7 265.3,156.8 271.0,157.9 276.8,158.9 282.5,159.9 288.3,160.8 294.0,161.7 299.7,162.7 305.5,163.5 311.2,164.4 317.0,165.3 322.7,166.1 328.4,166.9 334.2,167.7 339.9,168.5 345.7,169.2 351.4,170.0 357.2,170.7 362.9,171.4 368.6,172.1 374.4,172.8 380.1,173.5 385.9,174.1 391.6,174.8 397.4,175.4 403.1,176.0 408.8,176.6 414.6,177.3 420.3,177.8 426.1,178.4 431.8,179.0 437.5,179.6 443.3,180.1 449.0,180.7 454.8,181.2 460.5,181.8 466.3,182.3 472.0,182.8 477.7,183.3 483.5,183.8 489.2,184.3 495.0,184.8 500.7,185.3 506.5,185.8 512.2,186.2 517.9,186.7 523.7,187.2 529.4,187.6 535.2,188.1 540.9,188.5 546.6,188.9 552.4,189.4 558.1,189.8 563.9,190.2 569.6,190.6 575.4,191.0 581.1,191.4 586.8,191.8 592.6,192.2 598.3,192.6 604.1,193.0 609.8,193.4 615.5,193.8 621.3,194.2 627.0,194.5 632.8,194.9 638.5,195.3 644.3,195.6 650.0,196.0" fill="none" stroke="#f87171" stroke-width="2.5" /><circle cx="592.0" cy="192.2" r="5" fill="#fbbf24"/><text x="592.0" y="180.2" text-anchor="middle" class="s">p = 0.9 → loss 0.105</text><circle cx="418.0" cy="177.6" r="5" fill="#fbbf24"/><text x="426.0" y="169.6" text-anchor="start" class="s">p = 0.6 → loss 0.511</text><circle cx="128.0" cy="113.1" r="5" fill="#fbbf24"/><text x="140.0" y="115.1" text-anchor="start" class="s">p = 0.1 → loss 2.303</text><text x="370.0" y="234.0" text-anchor="middle" class="m">p：模型預測「會發生」的機率（實際上真的發生了）</text><text x="78.0" y="18.0" text-anchor="start" class="m">loss = −ln(p)</text><text x="400.0" y="70.0" text-anchor="start" class="s cw">預測得越有把握又猜錯，處罰越重</text><text x="400.0" y="90.0" text-anchor="start" class="m">猜對而且有把握，loss 接近 0</text></svg><figcaption>Cross-entropy（log loss）的形狀。說「只有 10% 會發生」結果真的發生了，loss 是說「90%」時的二十幾倍。</figcaption></figure>
+<p>Cross-entropy 的特性是嚴懲「很有把握卻猜錯」。這會推著模型不要亂給極端的機率。</p>
+
+<h2><small>SECTION 10</small>符號速查表</h2>
+<p>讀論文或文件時遇到看不懂的符號，先來這裡查。</p>
+<table>
+<tr><th>符號</th><th>讀法</th><th>意思</th><th>例</th></tr>
+<tr><td>Σ</td><td>sigma</td><td>全部加起來</td><td>Σ xᵢ = x₁ + x₂ + … + xₙ</td></tr>
+<tr><td>∏</td><td>pi</td><td>全部乘起來</td><td>∏ pᵢ = p₁ × p₂ × …</td></tr>
+<tr><td>x ∈ ℝⁿ</td><td>x 屬於 R n</td><td>x 是有 n 個實數的向量</td><td>embedding ∈ ℝ¹⁰²⁴</td></tr>
+<tr><td>W ∈ ℝᵐˣⁿ</td><td></td><td>W 是 m 列 n 行的矩陣</td><td></td></tr>
+<tr><td>xᵀ、Wᵀ</td><td>transpose</td><td>轉置</td><td></td></tr>
+<tr><td>‖x‖</td><td>norm</td><td>向量的長度</td><td>‖(3, 4)‖ = 5</td></tr>
+<tr><td>a · b、aᵀb</td><td>dot</td><td>內積</td><td></td></tr>
+<tr><td>ŷ</td><td>y hat</td><td>模型的預測值（y 是真實值）</td><td></td></tr>
+<tr><td>θ、w、b</td><td>theta</td><td>模型的參數（權重與偏差）</td><td></td></tr>
+<tr><td>∂L/∂w</td><td>partial</td><td>L 對 w 的偏微分</td><td></td></tr>
+<tr><td>∇L</td><td>nabla、grad</td><td>L 的梯度（所有偏微分排成向量）</td><td></td></tr>
+<tr><td>η 或 α</td><td>eta、alpha</td><td>學習率</td><td>η = 0.001</td></tr>
+<tr><td>P(A | B)</td><td>P of A given B</td><td>已知 B 時 A 的機率</td><td>P(有病 | 陽性)</td></tr>
+<tr><td>𝔼[X]</td><td>expectation</td><td>期望值（長期平均）</td><td></td></tr>
+<tr><td>x ~ N(μ, σ²)</td><td></td><td>x 服從平均 μ、變異數 σ² 的常態分布</td><td></td></tr>
+<tr><td>argmax</td><td></td><td>讓結果最大的那個「位置」，不是最大值本身</td><td>argmax [0.1, 0.7, 0.2] = 第 2 個</td></tr>
+<tr><td>σ(z)</td><td>sigma</td><td>在深度學習文獻中常指 sigmoid 函數</td><td>σ(0) = 0.5</td></tr>
+<tr><td>log</td><td></td><td>在 AI 文獻與程式中通常指自然對數 ln</td><td><code>np.log</code>、<code>torch.log</code></td></tr>
+</table>
+
+<h2><small>HANDS-ON</small>一步一步：用程式驗證這一頁的每個數字</h2>
+<p>數學最好的學法是自己算一次。打開 <a href="https://colab.research.google.com/">Google Colab</a>（不用安裝任何東西），新增筆記本，把下面的程式貼進去執行。</p>
+<ol class="steps">
+<li><h4>向量與 cosine</h4>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+a = np.array([0.9, 0.2]); b = np.array([0.8, 0.3]); c = np.array([0.1, 0.9])
+<span class="k">print</span>(a @ b)                                   <span class="c"># @ 是內積 / 矩陣乘法</span>
+cos = <span class="k">lambda</span> u, v: u @ v / (np.linalg.norm(u) * np.linalg.norm(v))
+<span class="k">print</span>(cos(a, b).round(3), cos(a, c).round(3))</code></pre>
+<pre class="out"><code>0.78
+0.99 0.323</code></pre></li>
+<li><h4>矩陣乘法與形狀</h4>
+<pre><code>W = np.array([[0.4, -0.6, 0.3], [0.1, 0.5, -0.2]])
+x = np.array([0.5, 1.0, 2.0])
+<span class="k">print</span>(W.shape, x.shape, (W @ x).round(3))
+
+A = np.array([[1, 2, 3], [4, 5, 6]]); B = np.array([[7, 8], [9, 10], [11, 12]])
+<span class="k">print</span>(A @ B)
+A @ A        <span class="c"># 故意做錯：(2×3) · (2×3)，中間的 3 和 2 不相等</span></code></pre>
+<pre class="out"><code>(2, 3) (3,) [0.2  0.15]
+[[ 58  64]
+ [139 154]]
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0 … (size 2 is different from 3)</code></pre></li>
+<li><h4>用「動一點點」驗證微分與偏微分</h4>
+<pre><code>f = <span class="k">lambda</span> x: x ** 2
+<span class="k">print</span>((f(3.001) - f(3)) / 0.001)               <span class="c"># 應該接近 6</span>
+
+g = <span class="k">lambda</span> w1, w2: w1 ** 2 + 3 * w1 * w2
+h = 1e-6
+<span class="k">print</span>(round((g(1 + h, 2) - g(1, 2)) / h, 3),   <span class="c"># 只動 w1</span>
+      round((g(1, 2 + h) - g(1, 2)) / h, 3))   <span class="c"># 只動 w2</span></code></pre>
+<pre class="out"><code>6.000999999999479
+8.0 3.0</code></pre></li>
+<li><h4>梯度下降五步</h4>
+<pre><code>w = 0.0
+<span class="k">for</span> step <span class="k">in</span> range(1, 6):
+    grad = 2 * (w - 3)
+    w = w - 0.1 * grad
+    <span class="k">print</span>(step, round(grad, 3), round(w, 4), round((w - 3) ** 2 + 1, 4))</code></pre>
+<pre class="out"><code>1 -6.0 0.6 6.76
+2 -4.8 1.08 4.6864
+3 -3.84 1.464 3.3593
+4 -3.072 1.7712 2.5099
+5 -2.458 2.017 1.9664</code></pre></li>
+<li><h4>Softmax、logit、log loss</h4>
+<pre><code>z = np.array([2.0, 1.0, 0.1]); e = np.exp(z)
+<span class="k">print</span>(e.round(3), e.sum().round(3), (e / e.sum()).round(3))
+p = 0.8
+<span class="k">print</span>(p / (1 - p), np.log(p / (1 - p)).round(3))
+<span class="k">for</span> p <span class="k">in</span> (0.9, 0.6, 0.1): <span class="k">print</span>(p, (-np.log(p)).round(3))</code></pre>
+<pre class="out"><code>[7.389 2.718 1.105] 11.213 [0.659 0.242 0.099]
+4.000000000000001 1.386
+0.9 0.105
+0.6 0.511
+0.1 2.303</code></pre>
+<p>4.000000000000001 不是算錯，而是電腦用二進位存小數時的微小誤差（浮點數誤差），很常見。</p></li>
+</ol>
+
+<h2><small>NEXT</small>之後再學的數學</h2>
+<p>以下主題在上半年的計畫中不是必要的，遇到時再回來補就好。</p>
+<table>
+<tr><th>主題</th><th>一句話</th><th>什麼時候會需要</th></tr>
+<tr><td>特徵值、SVD、PCA</td><td>找出資料變化最大的幾個方向，把高維資料壓到 2–3 維</td><td>RNA-seq 的 PCA 圖、降維、看 batch effect</td></tr>
+<tr><td>機率分布與最大概似估計</td><td>假設資料來自某種分布，找最能解釋資料的參數</td><td>讀統計模型（如 DESeq2 的負二項分布）、理解 cross-entropy 的由來</td></tr>
+<tr><td>資訊理論（entropy、KL divergence）</td><td>衡量不確定性，以及兩個分布差多遠</td><td>讀 LLM 訓練、知識蒸餾的論文</td></tr>
+<tr><td>Attention 的數學</td><td>用內積算「每個字該注意哪些字」，再做加權平均</td><td>想理解 Transformer 內部時；用到的只有本頁的內積與 softmax</td></tr>
+<tr><td>最佳化進階（momentum、Adam）</td><td>梯度下降的改良版，會記住過去的方向並自動調整步伐</td><td>調整訓練不穩定的模型時</td></tr>
+</table>
+
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>向量是一串數字；cosine 相似度衡量兩個向量方向有多接近。</li>
+<li>矩陣乘法的規則是「列和行做內積」；形狀 (m×n)·(n×p) → (m×p)。</li>
+<li>微分是斜率；偏微分是一次只動一個參數；梯度是所有偏微分組成的向量。</li>
+<li>梯度下降：參數 ← 參數 − 學習率 × 梯度。學習率太大會發散，太小會很慢。</li>
+<li>連鎖律把每一段的斜率乘起來，這就是反向傳播。</li>
+<li>Sigmoid 把 logit 變成機率；softmax 處理多類別；cross-entropy 嚴懲有把握的錯誤。</li>
+<li>P(A | B) ≠ P(B | A)；畫 2×2 表就能算 PPV。</li>
+</ul>
+
+<h2><small>SOURCES</small>延伸學習與來源</h2>
+<ul class="src">
+<li><span class="p2">影片</span><a href="https://www.3blue1brown.com/topics/linear-algebra">3Blue1Brown：Essence of Linear Algebra</a>、<a href="https://www.3blue1brown.com/topics/calculus">Essence of Calculus</a>、<a href="https://www.3blue1brown.com/topics/neural-networks">Neural Networks</a>（以動畫建立直覺）</li>
+<li><span class="p2">書籍</span><a href="https://mml-book.github.io/">Mathematics for Machine Learning（Deisenroth, Faisal, Ong；免費 PDF）</a></li>
+<li><span class="p2">課程</span><a href="https://www.khanacademy.org/math">Khan Academy：Linear algebra、Multivariable calculus、Statistics</a></li>
+<li><span class="p2">影片</span><a href="https://statquest.org/">StatQuest</a>（統計與機器學習概念）</li>
+<li><span class="p1">官方</span><a href="https://numpy.org/doc/stable/user/absolute_beginners.html">NumPy：the absolute basics for beginners</a>；<a href="https://pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html">PyTorch：Automatic Differentiation</a></li>
+</ul>
+<p style="font-size:14px;color:var(--mut)">本頁所有帶數字的例子與程式輸出，都在 Python 3.13、NumPy 與 PyTorch 2.15 上實際執行過。延伸學習的連結是依既有知識列出的常用資源。</p>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  // cosine
+  const ang=$('#ang');const da=()=>{const d=+ang.value,r=d*Math.PI/180,c=Math.cos(r);$('#angv').textContent=d+'°';
+    const ox=160,oy=150,L=120,bx=ox+L*Math.cos(r),by=oy-L*Math.sin(r);
+    $('#angsvg').innerHTML=`<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker></defs><line x1="20" y1="${oy}" x2="300" y2="${oy}" stroke="#1d2a44"/><path d="M${ox+34} ${oy} A34 34 0 0 0 ${ox+34*Math.cos(r)} ${oy-34*Math.sin(r)}" fill="none" stroke="#93a4bf"/><line x1="${ox}" y1="${oy}" x2="${ox+L}" y2="${oy}" stroke="#5eead4" stroke-width="2.5" marker-end="url(#m1)"/><line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#m2)"/><text x="${ox+L-6}" y="${oy+18}" fill="#5eead4" font-size="13">a</text><text x="${bx+(c<0?-14:6)}" y="${by-6}" fill="#fbbf24" font-size="13">b</text>`;
+    let m=`cos(${d}°) = <b>${c.toFixed(3)}</b>。`;
+    m+=d<=20?'幾乎同方向：兩段文字的意思非常接近。':d<=60?'方向相近：主題相關。':d<=100?'接近垂直（cos ≈ 0）：彼此無關。':'方向相反：在 embedding 中少見，通常表示語意相對。';
+    $('#angmsg').innerHTML=m};ang.oninput=da;da();
+  // matmul
+  const A=[[1,2,3],[4,5,6]],B=[[7,8],[9,10],[11,12]];let k=-1;
+  const cell=(v,on,c)=>`<div style="width:44px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;font:14px var(--mono);border:1px solid ${on?c:'var(--line)'};background:${on?c+'22':'#0b1324'}">${v}</div>`;
+  const dm=()=>{const i=k<0?-1:Math.floor(k/2),j=k<0?-1:k%2;const C=[[58,64],[139,154]];
+    const g=(M,f,cols)=>`<div style="display:grid;grid-template-columns:repeat(${cols},44px);gap:4px">${M.map((r,a)=>r.map((v,b)=>f(v,a,b)).join('')).join('')}</div>`;
+    $('#mm').innerHTML=`<div class="row" style="gap:16px;justify-content:center;align-items:center">${g(A,(v,a)=>cell(v,a===i,'#fbbf24'),3)}<b>×</b>${g(B,(v,a,b)=>cell(v,b===j,'#5eead4'),2)}<b>=</b>${g(C,(v,a,b)=>cell(k>=a*2+b?v:'?',a===i&&b===j,'#c084fc'),2)}</div>`;
+    $('#mmt').innerHTML=k<0?'A 是 2×3，B 是 3×2，中間都是 3，可以相乘，結果是 2×2。按「下一步」。':`結果的第 ${i+1} 列第 ${j+1} 行 = A 的第 ${i+1} 列（黃）· B 的第 ${j+1} 行（綠）<br><code>${A[i].map((v,t)=>v+'×'+B[t][j]).join(' + ')} = ${C[i][j]}</code>`;
+    $('#mmn').disabled=k>=3};
+  $('#mmn').onclick=()=>{k++;dm()};$('#mmr').onclick=()=>{k=-1;dm()};dm();
+  // gradient descent
+  const lr=$('#lr');let w=0,path=[0];const Lf=x=>(x-3)*(x-3)+1,X=x=>40+(x+2)*56,Y=v=>236-Math.min(v,27)*8;
+  const dg=()=>{const e=lr.value/100;$('#lrv').textContent=e.toFixed(2);let c='';for(let x=-2;x<=8.01;x+=.1)c+=`${X(x).toFixed(1)},${Y(Lf(x)).toFixed(1)} `;
+    let s=`<line x1="40" y1="236" x2="600" y2="236" stroke="#35507f"/><polyline points="${c}" fill="none" stroke="#60a5fa" stroke-width="2.5"/><line x1="${X(3)}" y1="30" x2="${X(3)}" y2="236" stroke="#35507f" stroke-dasharray="4 4"/><text x="${X(3)}" y="24" fill="#93a4bf" font-size="12" text-anchor="middle">最低點 w = 3</text>`;
+    for(let x=-2;x<=8;x+=2)s+=`<text x="${X(x)}" y="252" fill="#93a4bf" font-size="11" text-anchor="middle">${x}</text>`;
+    const vis=path.filter(p=>p>=-2&&p<=8);
+    for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];if(a>=-2&&a<=8&&b>=-2&&b<=8)s+=`<line x1="${X(a)}" y1="${Y(Lf(a))}" x2="${X(b)}" y2="${Y(Lf(b))}" stroke="#fbbf24" stroke-width="1.2" opacity=".7"/>`}
+    vis.forEach((p,i)=>s+=`<circle cx="${X(p)}" cy="${Y(Lf(p))}" r="${p===w?7:4}" fill="${p===w?'#fbbf24':'#93a4bf'}"/>`);
+    $('#gd').innerHTML=s;const g=2*(w-3);
+    let m=`第 ${path.length-1} 步：w = <b>${w.toFixed(4)}</b>，loss = <b>${Lf(w).toFixed(4)}</b>，梯度 = ${g.toFixed(4)}<br>下一步：w ← ${w.toFixed(3)} − ${e.toFixed(2)} × (${g.toFixed(3)}) = ${(w-e*g).toFixed(4)}`;
+    if(Math.abs(w)>8||w<-2)m+='<br><span style="color:var(--bad)">已經跑出圖外：學習率太大，每一步都跨過最低點而且越跨越遠（發散）。</span>';
+    else if(Math.abs(w-3)<0.01)m+='<br><span style="color:var(--ok)">已經到最低點附近，梯度接近 0，幾乎不再移動（收斂）。</span>';
+    $('#gdt').innerHTML=m};
+  const st=()=>{w=w-(lr.value/100)*2*(w-3);if(Math.abs(w)>1e6)w=Math.sign(w)*1e6;path.push(w)};
+  $('#gd1').onclick=()=>{st();dg()};$('#gd10').onclick=()=>{for(let i=0;i<10;i++)st();dg()};$('#gd0').onclick=()=>{w=0;path=[0];dg()};lr.oninput=dg;dg();
+  // logit
+  const zz=$('#zz');const dz=()=>{const z=zz.value/10,p=1/(1+Math.exp(-z));$('#zzv').textContent=z.toFixed(1);
+    $('#zzt').innerHTML=`sigmoid(${z.toFixed(1)}) = 1 / (1 + e<sup>${(-z).toFixed(1)}</sup>) = <b>${p.toFixed(4)}</b><br>機率 ${(p*100).toFixed(1)}%　　odds = ${(p/(1-p)).toFixed(3)}　　`+(Math.abs(z)<0.05?'logit 為 0 時剛好一半一半。':z>0?'logit 為正：發生比不發生更可能。':'logit 為負：不發生比較可能。')+(Math.abs(z)>4?'<br><span style="color:var(--warn)">離 0 很遠時曲線變得很平：logit 再增加，機率也幾乎不動。</span>':'')};
+  zz.oninput=dz;dz();
+})();
+</script>
+
+</body>
+</html>

@@ -18,8 +18,33 @@
 <div class="lesson">
 <aside class="toc"></aside>
 <main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>讓電腦從「已知結果」的資料中找出規則，再用這些規則預測新病人的結果。</p></div>
+<div><b>生活比喻</b><p>資深醫檢師看過上萬份報告後，一看數值組合就有直覺。機器學習是讓電腦用同樣的方式，從資料累積這種直覺。</p></div>
+<div><b>需要先會什麼</b><p>會用 Python 讀一個 CSV、知道平均與比例。數學部分只需要 <a href="math.html">00 數學</a> 的機率那一節。</p></div>
+<div><b>學完能做到</b><p>拿到一份檢驗資料表，能訓練出預測模型、誠實地回報它的表現，並說明它依據什麼做判斷。</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 720 258" role="img" aria-label="機器學習的基本流程：用已知結果的資料訓練模型，再對新病人做預測（數值為示意）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="138.0" y="24.0" text-anchor="middle" class="h">① 過去的資料（已知結果）</text><rect x="16.0" y="40.0" width="59.0" height="24.0" rx="5" class="bb"/><text x="45.5" y="56.5" text-anchor="middle" class="s">年齡</text><rect x="78.0" y="40.0" width="59.0" height="24.0" rx="5" class="bb"/><text x="107.5" y="56.5" text-anchor="middle" class="s">ALT</text><rect x="140.0" y="40.0" width="59.0" height="24.0" rx="5" class="bb"/><text x="169.5" y="56.5" text-anchor="middle" class="s">HbA1c</text><rect x="202.0" y="40.0" width="59.0" height="24.0" rx="5" class="bw"/><text x="231.5" y="56.5" text-anchor="middle" class="s">結果</text><rect x="16.0" y="67.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="45.5" y="83.5" text-anchor="middle" class="s">52</text><rect x="78.0" y="67.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="107.5" y="83.5" text-anchor="middle" class="s">31</text><rect x="140.0" y="67.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="169.5" y="83.5" text-anchor="middle" class="s">7.2</text><rect x="202.0" y="67.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="231.5" y="83.5" text-anchor="middle" class="s">有</text><rect x="16.0" y="94.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="45.5" y="110.5" text-anchor="middle" class="s">38</text><rect x="78.0" y="94.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="107.5" y="110.5" text-anchor="middle" class="s">18</text><rect x="140.0" y="94.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="169.5" y="110.5" text-anchor="middle" class="s">5.3</text><rect x="202.0" y="94.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="231.5" y="110.5" text-anchor="middle" class="s">無</text><rect x="16.0" y="121.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="45.5" y="137.5" text-anchor="middle" class="s">61</text><rect x="78.0" y="121.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="107.5" y="137.5" text-anchor="middle" class="s">88</text><rect x="140.0" y="121.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="169.5" y="137.5" text-anchor="middle" class="s">6.9</text><rect x="202.0" y="121.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="231.5" y="137.5" text-anchor="middle" class="s">有</text><rect x="16.0" y="148.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="45.5" y="164.5" text-anchor="middle" class="s">45</text><rect x="78.0" y="148.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="107.5" y="164.5" text-anchor="middle" class="s">22</text><rect x="140.0" y="148.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="169.5" y="164.5" text-anchor="middle" class="s">5.6</text><rect x="202.0" y="148.0" width="59.0" height="24.0" rx="5" class="bx"/><text x="231.5" y="164.5" text-anchor="middle" class="s">無</text><text x="107.0" y="194.0" text-anchor="middle" class="m cb">特徵 X（輸入）</text><text x="232.0" y="194.0" text-anchor="middle" class="m cw">標籤 y</text><line x1="266.0" y1="110.0" x2="314.0" y2="110.0" class="ar"/><text x="290.0" y="103.0" text-anchor="middle" class="m">訓練</text><rect x="318.0" y="78.0" width="124.0" height="64.0" rx="10" class="ba"/><text x="380.0" y="107.0" text-anchor="middle" class="t">模型</text><text x="380.0" y="124.0" text-anchor="middle" class="m">學到的規則</text><text x="590.0" y="24.0" text-anchor="middle" class="h">② 新病人（結果未知）</text><rect x="478.0" y="40.0" width="54.0" height="24.0" rx="5" class="bb"/><text x="505.0" y="56.5" text-anchor="middle" class="s">年齡</text><rect x="535.0" y="40.0" width="54.0" height="24.0" rx="5" class="bb"/><text x="562.0" y="56.5" text-anchor="middle" class="s">ALT</text><rect x="592.0" y="40.0" width="54.0" height="24.0" rx="5" class="bb"/><text x="619.0" y="56.5" text-anchor="middle" class="s">HbA1c</text><rect x="649.0" y="40.0" width="54.0" height="24.0" rx="5" class="bw"/><text x="676.0" y="56.5" text-anchor="middle" class="s">結果</text><rect x="478.0" y="67.0" width="54.0" height="24.0" rx="5" class="bx"/><text x="505.0" y="83.5" text-anchor="middle" class="s">57</text><rect x="535.0" y="67.0" width="54.0" height="24.0" rx="5" class="bx"/><text x="562.0" y="83.5" text-anchor="middle" class="s">40</text><rect x="592.0" y="67.0" width="54.0" height="24.0" rx="5" class="bx"/><text x="619.0" y="83.5" text-anchor="middle" class="s">6.8</text><rect x="649.0" y="67.0" width="54.0" height="24.0" rx="5" class="bx"/><text x="676.0" y="83.5" text-anchor="middle" class="s">？</text><line x1="520.0" y1="98.0" x2="446.0" y2="108.0" class="ar"/><text x="489.0" y="117.0" text-anchor="middle" class="m">輸入</text><line x1="380.0" y1="144.0" x2="380.0" y2="184.0" class="ar"/><rect x="290.0" y="188.0" width="180.0" height="46.0" rx="10" class="bw"/><text x="380.0" y="216.0" text-anchor="middle" class="t">糖尿病機率 0.87</text><text x="380.0" y="252.0" text-anchor="middle" class="m">③ 輸出預測</text></svg><figcaption>機器學習的基本流程：用已知結果的資料訓練模型，再對新病人做預測（數值為示意）。</figcaption></figure>
+<div class="gloss">
+<div><b>特徵<small>feature</small></b><p>拿來預測的欄位，例如年齡、ALT、HbA1c。全部特徵合稱 X。</p></div>
+<div><b>標籤<small>label / outcome</small></b><p>想預測的答案，例如「有沒有糖尿病」。稱為 y。</p></div>
+<div><b>模型<small>model</small></b><p>從 X 算出 y 的規則。規則不是人寫的，是從資料學來的。</p></div>
+<div><b>訓練<small>training / fit</small></b><p>讓模型看資料、調整規則的過程。程式裡是 <code>model.fit(X, y)</code>。</p></div>
+<div><b>預測<small>predict</small></b><p>把新資料丟進訓練好的模型，得到答案或機率。</p></div>
+<div><b>過擬合<small>overfitting</small></b><p>模型把訓練資料「背」起來，遇到新資料就失準。</p><i>像只背考古題的學生</i></div>
+<div><b>超參數<small>hyperparameter</small></b><p>訓練前由人設定的選項，例如要幾棵樹、樹多深。</p></div>
+<div><b>驗證<small>validation</small></b><p>用模型沒看過的資料檢查它的表現。</p></div>
+</div>
 <h2><small>SECTION 1</small>為什麼表格資料先學樹模型</h2>
 <p>臨床檢驗資料大多是「一列一位病人、一欄一個檢驗項目」的表格。對這類資料，梯度提升樹（XGBoost、LightGBM）與隨機森林通常是最穩的起點：不需要特徵標準化、能處理非線性與交互作用、對缺值友善，而且訓練快。深度學習的優勢主要在影像、文字、序列（下一個單元）。</p>
+<h3>一棵決策樹怎麼做決定</h3>
+<p>決策樹是最容易理解的模型：它從資料中學出一連串的「是／否」問題，每筆資料沿著答案往下走，走到最底端的「葉子」就得到預測。</p>
+<figure class="fig"><svg viewBox="0 0 720 306" role="img" aria-label="一棵決策樹就是一連串「是／否」的問題。黃色箭頭是病人甲走的路徑（閾值與機率為示意）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="270.0" y="16.0" width="180.0" height="44.0" rx="10" class="bb"/><text x="360.0" y="43.0" text-anchor="middle" class="t">HbA1c ≥ 6.5 %？</text><line x1="320.0" y1="60.0" x2="225.0" y2="110.0" class="arw"/><text x="256.5" y="78.0" text-anchor="middle" class="m">否</text><line x1="400.0" y1="60.0" x2="535.0" y2="110.0" class="ar"/><text x="483.5" y="78.0" text-anchor="middle" class="m">是</text><rect x="110.0" y="112.0" width="190.0" height="44.0" rx="10" class="bb"/><text x="205.0" y="139.0" text-anchor="middle" class="t">空腹血糖 ≥ 126？</text><rect x="470.0" y="112.0" width="170.0" height="54.0" rx="10" class="br"/><text x="555.0" y="136.0" text-anchor="middle" class="t">機率 0.92</text><text x="555.0" y="153.0" text-anchor="middle" class="m">判定：糖尿病</text><line x1="175.0" y1="156.0" x2="125.0" y2="212.0" class="ar"/><text x="134.0" y="177.0" text-anchor="middle" class="m">否</text><line x1="235.0" y1="156.0" x2="300.0" y2="212.0" class="arw"/><text x="283.5" y="177.0" text-anchor="middle" class="m">是</text><rect x="40.0" y="214.0" width="150.0" height="54.0" rx="10" class="bg"/><text x="115.0" y="238.0" text-anchor="middle" class="t">機率 0.03</text><text x="115.0" y="255.0" text-anchor="middle" class="m">判定：正常</text><rect x="230.0" y="214.0" width="170.0" height="54.0" rx="10" class="bw"/><text x="315.0" y="238.0" text-anchor="middle" class="t">機率 0.61</text><text x="315.0" y="255.0" text-anchor="middle" class="m">需進一步檢查</text><rect x="440.0" y="200.0" width="262.0" height="94.0" rx="10" class="bd"/><text x="571.0" y="222.0" text-anchor="middle" class="h">病人甲</text><text x="571.0" y="242.0" text-anchor="middle" class="s">HbA1c 6.1、空腹血糖 131</text><text x="571.0" y="262.0" text-anchor="middle" class="m">① 6.1 ≥ 6.5？否　② 131 ≥ 126？是</text><text x="571.0" y="282.0" text-anchor="middle" class="s cw">→ 走到黃色葉子：機率 0.61</text></svg><figcaption>一棵決策樹就是一連串「是／否」的問題。黃色箭頭是病人甲走的路徑（閾值與機率為示意）。</figcaption></figure>
+<p>訓練的過程，就是電腦自動決定「先問哪個特徵、切在哪個數值」能把有病和沒病的人分得最開。你不需要告訴它 HbA1c 重要，它會自己從資料發現。</p>
+<h3>為什麼要用很多棵樹</h3>
+<p>單一棵樹很容易受到少數幾筆資料影響。把很多棵各有差異的樹合起來，預測會穩定得多。合起來的方法有兩種：</p>
+<figure class="fig"><svg viewBox="0 0 720 266" role="img" aria-label="單一棵樹不穩定，所以用很多棵。Random Forest 讓樹各自獨立再投票；XGBoost 讓每棵樹接著修正前面的誤差。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="175.0" y="22.0" text-anchor="middle" class="h">Random Forest：平行訓練，最後投票</text><rect x="115.0" y="36.0" width="120.0" height="34.0" rx="10" class="bx"/><text x="175.0" y="58.0" text-anchor="middle" class="t">訓練資料</text><line x1="150.0" y1="70.0" x2="84.0" y2="102.0" class="ar"/><line x1="175.0" y1="70.0" x2="175.0" y2="102.0" class="ar"/><line x1="200.0" y1="70.0" x2="266.0" y2="102.0" class="ar"/><rect x="40.0" y="104.0" width="80.0" height="44.0" rx="10" class="bb"/><text x="80.0" y="123.0" text-anchor="middle" class="t">樹 1</text><text x="80.0" y="140.0" text-anchor="middle" class="m">→ 有</text><rect x="135.0" y="104.0" width="80.0" height="44.0" rx="10" class="bb"/><text x="175.0" y="123.0" text-anchor="middle" class="t">樹 2</text><text x="175.0" y="140.0" text-anchor="middle" class="m">→ 無</text><rect x="230.0" y="104.0" width="80.0" height="44.0" rx="10" class="bb"/><text x="270.0" y="123.0" text-anchor="middle" class="t">樹 3</text><text x="270.0" y="140.0" text-anchor="middle" class="m">→ 有</text><line x1="80.0" y1="148.0" x2="140.0" y2="194.0" class="ar"/><line x1="175.0" y1="148.0" x2="175.0" y2="194.0" class="ar"/><line x1="270.0" y1="148.0" x2="210.0" y2="194.0" class="ar"/><rect x="100.0" y="196.0" width="150.0" height="40.0" rx="10" class="ba"/><text x="175.0" y="221.0" text-anchor="middle" class="t">投票：有（2 比 1）</text><text x="175.0" y="256.0" text-anchor="middle" class="m">每棵樹看到不同的資料抽樣與特徵</text><line x1="360.0" y1="10.0" x2="360.0" y2="258.0" class="ln dash"/><text x="545.0" y="22.0" text-anchor="middle" class="h">XGBoost：接力訓練，逐步修正</text><rect x="485.0" y="36.0" width="120.0" height="34.0" rx="10" class="bx"/><text x="545.0" y="58.0" text-anchor="middle" class="t">訓練資料</text><line x1="520.0" y1="70.0" x2="440.0" y2="102.0" class="ar"/><rect x="378.0" y="104.0" width="100.0" height="44.0" rx="10" class="bb"/><text x="428.0" y="123.0" text-anchor="middle" class="t">樹 1</text><text x="428.0" y="140.0" text-anchor="middle" class="m">粗略預測</text><line x1="480.0" y1="126.0" x2="491.0" y2="126.0" class="ar"/><rect x="493.0" y="104.0" width="100.0" height="44.0" rx="10" class="bb"/><text x="543.0" y="123.0" text-anchor="middle" class="t">樹 2</text><text x="543.0" y="140.0" text-anchor="middle" class="m">修正剩餘誤差</text><line x1="595.0" y1="126.0" x2="606.0" y2="126.0" class="ar"/><rect x="608.0" y="104.0" width="100.0" height="44.0" rx="10" class="bb"/><text x="658.0" y="123.0" text-anchor="middle" class="t">樹 3</text><text x="658.0" y="140.0" text-anchor="middle" class="m">再修正</text><line x1="428.0" y1="148.0" x2="505.0" y2="194.0" class="ar"/><line x1="543.0" y1="148.0" x2="543.0" y2="194.0" class="ar"/><line x1="658.0" y1="148.0" x2="581.0" y2="194.0" class="ar"/><rect x="468.0" y="196.0" width="150.0" height="40.0" rx="10" class="ba"/><text x="543.0" y="221.0" text-anchor="middle" class="t">全部相加 = 預測</text><text x="545.0" y="256.0" text-anchor="middle" class="m">每棵樹專攻前面還沒學好的部分</text></svg><figcaption>單一棵樹不穩定，所以用很多棵。Random Forest 讓樹各自獨立再投票；XGBoost 讓每棵樹接著修正前面的誤差。</figcaption></figure>
 <div class="cols">
 <div><h4>Random Forest</h4><p>很多棵樹各自在隨機抽樣的資料與特徵上訓練，再平均（bagging）。不太需要調參，是很好的 baseline。</p></div>
 <div><h4>XGBoost</h4><p>一棵接一棵地訓練，每棵樹修正前面的殘差（boosting）。通常準確度更高，但要注意學習率、樹深與 early stopping。</p></div>
@@ -28,13 +53,18 @@
 <div class="box n"><b class="t">版本現況（2026-12 查證）</b>
 <p>XGBoost 目前在 3.4 系列（3.4.1，2026-08）。3.3 起最低支援 Python 3.12，並預設啟用類別特徵支援，所以類別欄位可以直接用 pandas 的 <code>category</code> 型別，不一定要自己做 one-hot。</p></div>
 
+<h3>最重要的觀念：過擬合</h3>
+<p>模型越複雜，越能把訓練資料的每一個細節記住，包括純屬巧合的雜訊。我們要的是它學到「規律」，而不是「這 500 個人」。</p>
+<figure class="fig"><svg viewBox="0 0 720 218" role="img" aria-label="同樣九個資料點（藍點），三種模型複雜度。過擬合的模型在訓練資料上完美，但換一批資料就失準。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="20.0" y="36.0" width="220.0" height="150.0" rx="10" class="bx"/><text x="130.0" y="24.0" text-anchor="middle" class="h">太簡單：學不到規律</text><polyline points="40.0,114.9 220.0,100.6" fill="none" stroke="#fbbf24" stroke-width="2.5" /><circle cx="40.0" cy="142.2" r="5" fill="#60a5fa"/><circle cx="62.5" cy="146.8" r="5" fill="#60a5fa"/><circle cx="85.0" cy="114.2" r="5" fill="#60a5fa"/><circle cx="107.5" cy="114.8" r="5" fill="#60a5fa"/><circle cx="130.0" cy="88.1" r="5" fill="#60a5fa"/><circle cx="152.5" cy="99.2" r="5" fill="#60a5fa"/><circle cx="175.0" cy="77.1" r="5" fill="#60a5fa"/><circle cx="197.5" cy="88.3" r="5" fill="#60a5fa"/><circle cx="220.0" cy="66.6" r="5" fill="#60a5fa"/><text x="130.0" y="206.0" text-anchor="middle" class="m cw">訓練差、測試也差（underfitting）</text><rect x="250.0" y="36.0" width="220.0" height="150.0" rx="10" class="bx"/><text x="360.0" y="24.0" text-anchor="middle" class="h">剛好：抓到趨勢</text><polyline points="270.0,150.0 274.5,147.3 279.0,144.5 283.5,141.8 288.0,139.1 292.5,136.4 297.0,133.7 301.5,131.1 306.0,128.4 310.5,125.8 315.0,123.3 319.5,120.7 324.0,118.2 328.5,115.7 333.0,113.3 337.5,110.9 342.0,108.6 346.5,106.3 351.0,104.0 355.5,101.9 360.0,99.8 364.5,97.7 369.0,95.7 373.5,93.8 378.0,91.9 382.5,90.1 387.0,88.4 391.5,86.8 396.0,85.2 400.5,83.7 405.0,82.3 409.5,81.0 414.0,79.8 418.5,78.6 423.0,77.6 427.5,76.6 432.0,75.7 436.5,74.9 441.0,74.3 445.5,73.6 450.0,73.1" fill="none" stroke="#4ade80" stroke-width="2.5" /><circle cx="270.0" cy="142.2" r="5" fill="#60a5fa"/><circle cx="292.5" cy="146.8" r="5" fill="#60a5fa"/><circle cx="315.0" cy="114.2" r="5" fill="#60a5fa"/><circle cx="337.5" cy="114.8" r="5" fill="#60a5fa"/><circle cx="360.0" cy="88.1" r="5" fill="#60a5fa"/><circle cx="382.5" cy="99.2" r="5" fill="#60a5fa"/><circle cx="405.0" cy="77.1" r="5" fill="#60a5fa"/><circle cx="427.5" cy="88.3" r="5" fill="#60a5fa"/><circle cx="450.0" cy="66.6" r="5" fill="#60a5fa"/><text x="360.0" y="206.0" text-anchor="middle" class="m cg">訓練好、測試也好</text><rect x="480.0" y="36.0" width="220.0" height="150.0" rx="10" class="bx"/><text x="590.0" y="24.0" text-anchor="middle" class="h">太複雜：連雜訊都背起來</text><path d="M500.0 142.2 Q511.2 123.7 522.5 146.8 Q533.8 151.3 545.0 114.2 Q556.2 93.7 567.5 114.8 Q578.8 122.2 590.0 88.1 Q601.2 72.8 612.5 99.2 Q623.8 109.0 635.0 77.1 Q646.2 61.9 657.5 88.3 Q668.8 98.3 680.0 66.6" fill="none" stroke="#f87171" stroke-width="2.5"/><circle cx="500.0" cy="142.2" r="5" fill="#60a5fa"/><circle cx="522.5" cy="146.8" r="5" fill="#60a5fa"/><circle cx="545.0" cy="114.2" r="5" fill="#60a5fa"/><circle cx="567.5" cy="114.8" r="5" fill="#60a5fa"/><circle cx="590.0" cy="88.1" r="5" fill="#60a5fa"/><circle cx="612.5" cy="99.2" r="5" fill="#60a5fa"/><circle cx="635.0" cy="77.1" r="5" fill="#60a5fa"/><circle cx="657.5" cy="88.3" r="5" fill="#60a5fa"/><circle cx="680.0" cy="66.6" r="5" fill="#60a5fa"/><text x="590.0" y="206.0" text-anchor="middle" class="m cr">訓練極好、測試差（overfitting）</text></svg><figcaption>同樣九個資料點（藍點），三種模型複雜度。過擬合的模型在訓練資料上完美，但換一批資料就失準。</figcaption></figure>
+<p>怎麼知道有沒有過擬合？<b>拿模型沒看過的資料來考它</b>。所以資料一定要先分好：</p>
+<figure class="fig"><svg viewBox="0 0 720 156" role="img" aria-label="資料分三份，各有用途。測試集就像期末考題：考前不能偷看，也只考一次。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="360.0" y="28.0" text-anchor="middle" class="h">全部資料</text><rect x="20.0" y="44.0" width="406.0" height="44.0" rx="10" class="bb"/><text x="223.0" y="71.0" text-anchor="middle" class="t">訓練集 Train（約 60%）</text><rect x="430.0" y="44.0" width="132.0" height="44.0" rx="10" class="bw"/><text x="496.0" y="71.0" text-anchor="middle" class="t">驗證集 20%</text><rect x="566.0" y="44.0" width="134.0" height="44.0" rx="10" class="br"/><text x="633.0" y="71.0" text-anchor="middle" class="t">測試集 20%</text><text x="223.0" y="112.0" text-anchor="middle" class="t">拿來學習</text><text x="223.0" y="132.0" text-anchor="middle" class="m">像課本習題</text><text x="496.0" y="112.0" text-anchor="middle" class="t">調整與比較模型</text><text x="496.0" y="132.0" text-anchor="middle" class="m">像模擬考</text><text x="633.0" y="112.0" text-anchor="middle" class="t">最後只用一次</text><text x="633.0" y="132.0" text-anchor="middle" class="m">像期末考</text></svg><figcaption>資料分三份，各有用途。測試集就像期末考題：考前不能偷看，也只考一次。</figcaption></figure>
 <h2><small>SECTION 2</small>完整流程：從資料到模型</h2>
 <ol>
 <li><b>定義問題</b>：預測什麼（outcome）？在什麼時間點預測？那個時間點有哪些資料可用？</li>
 <li><b>切分資料</b>：先留出 test set 鎖起來；同一位病人的多筆資料必須在同一邊。</li>
 <li><b>前處理放進 Pipeline</b>：補值、編碼都只能從訓練摺（fold）學。</li>
 <li><b>交叉驗證</b>選模型與超參數。</li>
-<li><b>最後才碰 test set 一次</b>，回報區辨力與校準（校準在 09 單元細講）。</li>
+<li><b>最後才碰 test set 一次</b>，回報區辨力與校準（校準在 10 單元細講）。</li>
 <li><b>解釋</b>：SHAP 看整體與個案。</li>
 </ol>
 <pre><code><span class="k">import</span> pandas <span class="k">as</span> pd
@@ -72,10 +102,14 @@ res = cross_validate(model, X, y, groups=groups, cv=cv,
 <tr><td>同時要調參與估計表現</td><td>Nested CV</td><td>內圈調參、外圈估計，避免樂觀偏誤</td></tr>
 </table>
 <div class="box w"><b class="t">最常見的錯誤：資料洩漏</b>
-<p>在切分<b>之前</b>對整份資料做標準化、補值、特徵篩選或 SMOTE，等於讓驗證資料的資訊流進訓練。所有「會從資料學東西」的步驟都要放進 Pipeline，在每一摺裡重新 fit。洩漏的完整分類見 <a href="medai.html">09 Medical AI</a>。</p></div>
+<p>在切分<b>之前</b>對整份資料做標準化、補值、特徵篩選或 SMOTE，等於讓驗證資料的資訊流進訓練。所有「會從資料學東西」的步驟都要放進 Pipeline，在每一摺裡重新 fit。洩漏的完整分類見 <a href="medai.html">10 Medical AI</a>。</p></div>
 
 <h2><small>SECTION 4</small>評估指標與閾值</h2>
 <p>AUROC 衡量「排序」的好壞，不受閾值影響；但臨床上真正要用時必須選一個閾值，而 PPV / NPV 會隨盛行率改變。拖動下面的滑桿感受一下。</p>
+<figure class="fig"><svg viewBox="0 0 720 290" role="img" aria-label="混淆矩陣：把 1000 人依「實際」與「模型判定」分成四格，所有指標都從這四個數字算出來。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="245.0" y="46.0" text-anchor="middle" class="s">實際有病（100 人）</text><text x="399.0" y="46.0" text-anchor="middle" class="s">實際沒病（900 人）</text><text x="160.0" y="96.0" text-anchor="end" class="t">模型判陽性</text><text x="160.0" y="113.0" text-anchor="end" class="m">（共 180 人）</text><text x="160.0" y="170.0" text-anchor="end" class="t">模型判陰性</text><text x="160.0" y="187.0" text-anchor="end" class="m">（共 820 人）</text><rect x="170.0" y="58.0" width="150.0" height="70.0" rx="10" class="bg"/><text x="245.0" y="90.0" text-anchor="middle" class="t">TP 90</text><text x="245.0" y="107.0" text-anchor="middle" class="m">真陽性</text><rect x="324.0" y="58.0" width="150.0" height="70.0" rx="10" class="br"/><text x="399.0" y="90.0" text-anchor="middle" class="t">FP 90</text><text x="399.0" y="107.0" text-anchor="middle" class="m">偽陽性</text><rect x="170.0" y="132.0" width="150.0" height="70.0" rx="10" class="br"/><text x="245.0" y="164.0" text-anchor="middle" class="t">FN 10</text><text x="245.0" y="181.0" text-anchor="middle" class="m">偽陰性</text><rect x="324.0" y="132.0" width="150.0" height="70.0" rx="10" class="bg"/><text x="399.0" y="164.0" text-anchor="middle" class="t">TN 810</text><text x="399.0" y="181.0" text-anchor="middle" class="m">真陰性</text><text x="496.0" y="72.0" text-anchor="start" class="s">Sensitivity = 90 / 100 = 90%</text><text x="496.0" y="88.0" text-anchor="start" class="m">有病的人被抓到的比例</text><text x="496.0" y="112.0" text-anchor="start" class="s">Specificity = 810 / 900 = 90%</text><text x="496.0" y="128.0" text-anchor="start" class="m">沒病的人被正確排除的比例</text><text x="496.0" y="152.0" text-anchor="start" class="s cw">PPV = 90 / 180 = 50%</text><text x="496.0" y="168.0" text-anchor="start" class="m">判陽性的人真的有病的比例</text><text x="496.0" y="192.0" text-anchor="start" class="s">NPV = 810 / 820 = 98.8%</text><text x="496.0" y="208.0" text-anchor="start" class="m">判陰性的人真的沒病的比例</text><text x="360.0" y="244.0" text-anchor="middle" class="t">盛行率 10%，Sensitivity 與 Specificity 都是 90%</text><text x="360.0" y="266.0" text-anchor="middle" class="m cw">判陽性的 180 人只有一半真的有病：盛行率低時，PPV 會被偽陽性稀釋</text></svg><figcaption>混淆矩陣：把 1000 人依「實際」與「模型判定」分成四格，所有指標都從這四個數字算出來。</figcaption></figure>
+<div class="eg"><b class="t">例子：AUROC 0.85 到底是什麼意思</b>
+<p>隨機抽一位「有病」和一位「沒病」的人，模型給有病那位較高分數的機率是 85%。0.5 等於亂猜，1.0 是完美排序。</p>
+<p>注意 AUROC 完全沒說「分數本身準不準」。把所有預測值除以 10，AUROC 不變，但機率已經沒有意義。這就是 <a href="medai.html">10 Medical AI</a> 要談的校準。</p></div>
 <div class="widget"><div class="wt">INTERACTIVE · 閾值與盛行率</div>
 <div class="sl"><label>判定閾值</label><input type="range" id="th" min="5" max="95" value="50"><span id="thv"></span></div>
 <div class="sl"><label>盛行率</label><input type="range" id="pv" min="1" max="50" value="10"><span id="pvv"></span></div>
@@ -91,6 +125,7 @@ res = cross_validate(model, X, y, groups=groups, cv=cv,
 
 <h2><small>SECTION 5</small>SHAP：解釋模型</h2>
 <p>SHAP 把每一筆預測拆成各特徵的貢獻量（Shapley value），加總後等於該筆預測與平均預測的差。樹模型有專用的快速演算法（TreeSHAP）。</p>
+<figure class="fig"><svg viewBox="0 0 720 240" role="img" aria-label="SHAP 把一筆預測拆成各特徵的貢獻：0.50 + 0.20 + 0.12 − 0.07 = 0.75（數值為示意）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="230.0" y1="190.0" x2="690.0" y2="190.0" class="ln"/><line x1="230.0" y1="190.0" x2="230.0" y2="195.0" class="ln"/><text x="230.0" y="208.0" text-anchor="middle" class="m">0.4</text><line x1="320.0" y1="190.0" x2="320.0" y2="195.0" class="ln"/><text x="320.0" y="208.0" text-anchor="middle" class="m">0.5</text><line x1="410.0" y1="190.0" x2="410.0" y2="195.0" class="ln"/><text x="410.0" y="208.0" text-anchor="middle" class="m">0.6</text><line x1="500.0" y1="190.0" x2="500.0" y2="195.0" class="ln"/><text x="500.0" y="208.0" text-anchor="middle" class="m">0.7</text><line x1="590.0" y1="190.0" x2="590.0" y2="195.0" class="ln"/><text x="590.0" y="208.0" text-anchor="middle" class="m">0.8</text><line x1="680.0" y1="190.0" x2="680.0" y2="195.0" class="ln"/><text x="680.0" y="208.0" text-anchor="middle" class="m">0.9</text><line x1="320.0" y1="40.0" x2="320.0" y2="190.0" class="ln dash"/><text x="320.0" y="32.0" text-anchor="middle" class="m">所有人的平均預測 0.50</text><text x="215.0" y="73.0" text-anchor="end" class="t">HbA1c = 7.4</text><rect x="320.0" y="56.0" width="180.0" height="24.0" rx="4" class="br"/><text x="410.0" y="72.5" text-anchor="middle" class="s">+0.20</text><line x1="500.0" y1="80.0" x2="500.0" y2="96.0" class="ln dash"/><text x="215.0" y="113.0" text-anchor="end" class="t">BMI = 31</text><rect x="500.0" y="96.0" width="108.0" height="24.0" rx="4" class="br"/><text x="554.0" y="112.5" text-anchor="middle" class="s">+0.12</text><line x1="608.0" y1="120.0" x2="608.0" y2="136.0" class="ln dash"/><text x="215.0" y="153.0" text-anchor="end" class="t">年齡 = 34</text><rect x="545.0" y="136.0" width="63.0" height="24.0" rx="4" class="bb"/><text x="576.5" y="152.5" text-anchor="middle" class="s">−0.07</text><line x1="545.0" y1="160.0" x2="545.0" y2="190.0" class="ln dash"/><text x="545.0" y="228.0" text-anchor="middle" class="s cw">這位病人的預測 0.75</text><text x="120.0" y="228.0" text-anchor="middle" class="m">紅：把風險往上推　藍：往下拉</text></svg><figcaption>SHAP 把一筆預測拆成各特徵的貢獻：0.50 + 0.20 + 0.12 − 0.07 = 0.75（數值為示意）。</figcaption></figure>
 <pre><code><span class="k">import</span> shap
 
 model.fit(X_train, y_train)
@@ -102,6 +137,106 @@ shap.plots.waterfall(sv[0])    <span class="c"># 個案：這位病人為什麼�
 <div class="box w"><b class="t">解讀時的界線</b>
 <p>SHAP 解釋的是「模型怎麼用這個特徵」，不是「這個特徵在生物學上造成結果」。相關特徵之間的貢獻會互相分攤；模型若學到洩漏特徵，SHAP 也會忠實地把它排第一。它其實是很好的洩漏偵測工具：排名第一的特徵若不合理，先懷疑資料。</p></div>
 
+<h2><small>HANDS-ON</small>一步一步：訓練你的第一個模型</h2>
+<p>用 scikit-learn 內建的乳癌資料集（569 筆、30 個由細胞核影像量出的特徵）練習。不用下載任何檔案，下面的輸出都是實際執行的結果（scikit-learn 1.9、XGBoost 3.4、SHAP 0.54）。</p>
+<ol class="steps">
+<li><h4>準備環境</h4>
+<p>最簡單的方式是開啟 <a href="https://colab.research.google.com/">Google Colab</a> 新增筆記本。第一個儲存格先安裝套件：</p>
+<pre><code>!pip install -q scikit-learn xgboost shap</code></pre>
+<p>在自己電腦上則是在終端機執行同一行（去掉開頭的驚嘆號）。</p></li>
+<li><h4>載入資料，先看一眼</h4>
+<pre><code><span class="k">from</span> sklearn.datasets <span class="k">import</span> load_breast_cancer
+
+data = load_breast_cancer(as_frame=<span class="k">True</span>)
+X, y = data.data, data.target
+<span class="k">print</span>(X.shape)                       <span class="c"># (幾筆, 幾個特徵)</span>
+<span class="k">print</span>(y.value_counts().to_dict())    <span class="c"># 每個類別各有幾筆</span>
+<span class="k">print</span>(X.iloc[:3, :4].round(2))       <span class="c"># 前 3 筆、前 4 欄</span></code></pre>
+<pre class="out"><code>(569, 30)
+{1: 357, 0: 212}
+   mean radius  mean texture  mean perimeter  mean area
+0        17.99         10.38           122.8     1001.0
+1        20.57         17.77           132.9     1326.0
+2        19.69         21.25           130.0     1203.0</code></pre>
+<p>這份資料的標籤是 <b>1 = 良性、0 = 惡性</b>（和直覺相反）。動手之前先確認標籤的意義，是避免整個分析做反的第一步。</p></li>
+<li><h4>先把測試集鎖起來</h4>
+<pre><code><span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42)
+<span class="k">print</span>(len(X_train), len(X_test))</code></pre>
+<pre class="out"><code>455 114</code></pre>
+<p><code>stratify=y</code> 讓兩邊的良惡性比例一致；<code>random_state</code> 固定亂數，讓每次切出來的結果相同。接下來到第 5 步之前，都不碰 <code>X_test</code>。</p></li>
+<li><h4>用交叉驗證比較三種模型</h4>
+<pre><code><span class="k">from</span> sklearn.model_selection <span class="k">import</span> StratifiedKFold, cross_val_score
+<span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestClassifier
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+<span class="k">from</span> sklearn.pipeline <span class="k">import</span> make_pipeline
+<span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+<span class="k">from</span> xgboost <span class="k">import</span> XGBClassifier
+
+cv = StratifiedKFold(n_splits=5, shuffle=<span class="k">True</span>, random_state=42)
+models = {
+    <span class="s">"Logistic Regression"</span>: make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
+    <span class="s">"Random Forest"</span>: RandomForestClassifier(n_estimators=300, random_state=42),
+    <span class="s">"XGBoost"</span>: XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=3, random_state=42),
+}
+<span class="k">for</span> name, m <span class="k">in</span> models.items():
+    s = cross_val_score(m, X_train, y_train, cv=cv, scoring=<span class="s">"roc_auc"</span>)
+    <span class="k">print</span>(f<span class="s">"{name:20s} AUROC = {s.mean():.3f} ± {s.std():.3f}"</span>)</code></pre>
+<pre class="out"><code>Logistic Regression  AUROC = 0.996 ± 0.005
+Random Forest        AUROC = 0.990 ± 0.007
+XGBoost              AUROC = 0.993 ± 0.005</code></pre>
+<p>值得注意：<b>最簡單的 Logistic Regression 在這份資料上表現最好</b>，而且三者的差距小於標準差，其實分不出高下。這就是為什麼一定要先做 baseline：複雜的模型不一定比較好。Logistic Regression 需要標準化，所以用 <code>make_pipeline</code> 把標準化和模型包在一起，確保標準化只從每一摺的訓練資料學。</p></li>
+<li><h4>在測試集上做最終評估（只做一次）</h4>
+<pre><code><span class="k">from</span> sklearn.metrics <span class="k">import</span> roc_auc_score, confusion_matrix
+
+best = models[<span class="s">"XGBoost"</span>].fit(X_train, y_train)
+p = best.predict_proba(X_test)[:, 1]          <span class="c"># 每一筆「是類別 1」的機率</span>
+<span class="k">print</span>(<span class="s">"Test AUROC:"</span>, round(roc_auc_score(y_test, p), 3))
+<span class="k">print</span>(confusion_matrix(y_test, p &gt;= 0.5))</code></pre>
+<pre class="out"><code>Test AUROC: 0.993
+[[38  4]
+ [ 2 70]]</code></pre>
+<p>怎麼讀這個矩陣：<b>列是實際、行是預測</b>，順序是類別 0 再類別 1。所以 42 位惡性中有 38 位判對、4 位被誤判為良性；72 位良性中有 70 位判對、2 位被誤判為惡性。臨床上那 4 位漏掉的惡性最需要關注，可以考慮調整閾值來換取較高的敏感度。</p></li>
+<li><h4>用 SHAP 看模型依據什麼</h4>
+<pre><code><span class="k">import</span> shap, numpy <span class="k">as</span> np
+
+explainer = shap.TreeExplainer(best)
+sv = explainer(X_test)
+imp = np.abs(sv.values).mean(0)                <span class="c"># 每個特徵的平均影響力</span>
+<span class="k">for</span> i <span class="k">in</span> np.argsort(imp)[::-1][:5]:
+    <span class="k">print</span>(f<span class="s">"{X.columns[i]:25s} {imp[i]:.3f}"</span>)</code></pre>
+<pre class="out"><code>worst perimeter           1.103
+worst concave points      0.860
+worst texture             0.848
+area error                0.836
+worst radius              0.688</code></pre>
+<p>前幾名都是腫瘤的大小與形狀不規則程度，符合病理上的認知。如果第一名是「病歷號」或「檢體編號」，就代表資料有問題。</p>
+<div class="eg"><b class="t">例子：拆解測試集第一位病人的預測（實際數值）</b>
+<p>這位病人實際是惡性（類別 0），模型預測「良性」的機率只有 0.001。SHAP 的拆解如下，單位是 log-odds（見 <a href="math.html">00 數學</a> 第 7 節）：</p>
+<table>
+<tr><th>項目</th><th>這位病人的數值</th><th>貢獻（log-odds）</th></tr>
+<tr><td>所有人的平均（base value）</td><td></td><td>+0.503</td></tr>
+<tr><td>worst concave points</td><td>0.19</td><td>−1.349</td></tr>
+<tr><td>worst perimeter</td><td>178.6</td><td>−1.121</td></tr>
+<tr><td>area error</td><td>106.4</td><td>−0.985</td></tr>
+<tr><td>worst texture</td><td>36.27</td><td>−0.801</td></tr>
+<tr><td>其餘 26 個特徵合計</td><td></td><td>−3.444</td></tr>
+<tr><td><b>總和</b></td><td></td><td><b>−7.197</b></td></tr>
+</table>
+<p>sigmoid(−7.197) = 0.001。每個特徵都把預測往「惡性」的方向推，所以模型非常確定。</p></div></li>
+</ol>
+<h3>常見錯誤與排除</h3>
+<table>
+<tr><th>狀況</th><th>原因</th><th>處理</th></tr>
+<tr><td><code>ModuleNotFoundError: No module named 'xgboost'</code></td><td>套件沒安裝</td><td><code>pip install xgboost</code></td></tr>
+<tr><td><code>ValueError: Input X contains NaN</code></td><td>資料有缺值，而該模型不支援</td><td>在 Pipeline 加入 <code>SimpleImputer</code>，或改用能處理缺值的 XGBoost</td></tr>
+<tr><td><code>ConvergenceWarning</code></td><td>Logistic Regression 還沒收斂</td><td>先標準化，或調高 <code>max_iter</code></td></tr>
+<tr><td>AUROC 高達 0.99 以上</td><td>題目本來就容易（如本例），或是有資料洩漏</td><td>檢查特徵是否包含結果發生後才有的資訊</td></tr>
+<tr><td>每次執行分數都不同</td><td>沒有固定亂數種子</td><td>所有地方都設 <code>random_state</code></td></tr>
+<tr><td>訓練分數很高、驗證分數很低</td><td>過擬合</td><td>降低 <code>max_depth</code>、加大資料量、減少特徵</td></tr>
+</table>
 <h2><small>PROJECT · 1 月</small>實作：臨床檢驗數據預測模型</h2>
 <table>
 <tr><th>週次</th><th>目標</th><th>產出</th></tr>
@@ -113,16 +248,16 @@ shap.plots.waterfall(sv[0])    <span class="c"># 個案：這位病人為什麼�
 <div class="box"><b class="t">完成標準</b>
 <p>別人 clone 你的 repo 後能用一行指令重現分數表；報告中寫明切分方式、為何沒有洩漏、以及模型的限制。這份成果在 6 月會拿來做外部驗證與校準。</p></div>
 
-<h2><small>QUIZ</small>隨堂測驗</h2>
-<div id="quiz"></div>
-<script type="application/json" id="quiz-data">[
-{"q":"同一位病人有多筆檢體時，交叉驗證應該怎麼切？","o":["隨機切就好","用 GroupKFold，讓同一病人只出現在同一摺","只取每位病人第一筆以外的資料當驗證","不需要驗證"],"a":1,"e":"同一病人的資料高度相似，跨摺會讓驗證分數虛高。"},
-{"q":"下列哪一個做法會造成資料洩漏？","o":["在每一摺內分別 fit 標準化","切分前先用全部資料做特徵篩選","用 Pipeline 包住補值與模型","把 test set 留到最後才用"],"a":1,"e":"特徵篩選用到了驗證資料的標籤資訊，必須放進每一摺裡做。"},
-{"q":"盛行率從 30% 降到 2%，模型與閾值不變，哪個指標變化最大？","o":["Sensitivity","Specificity","PPV","AUROC"],"a":2,"e":"Sensitivity、Specificity 與 AUROC 理論上不受盛行率影響，PPV 會大幅下降。"},
-{"q":"SHAP 值最適合回答哪個問題？","o":["這個特徵是否為疾病的病因","模型在這筆預測中如何使用各特徵","模型是否已通過外部驗證","資料是否符合常態分布"],"a":1,"e":"SHAP 解釋模型行為，不能直接推論因果。"},
-{"q":"想同時調超參數又得到不偏的表現估計，應使用？","o":["單次 train/test 切分","Nested cross-validation","在 test set 上反覆調參","Leave-one-out 後取最大值"],"a":1,"e":"內圈調參、外圈評估，才不會把調參的樂觀偏誤算進表現。"}
-]</script>
 
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>機器學習是從「特徵 X 與已知結果 y」學出規則；表格資料先試樹模型，但一定要有簡單的 baseline 對照。</li>
+<li>過擬合是頭號敵人；用模型沒看過的資料評估，測試集只用一次。</li>
+<li>交叉驗證的切法要配合資料結構：同一位病人不可跨摺。</li>
+<li>所有會從資料學數值的前處理都放進 Pipeline。</li>
+<li>AUROC 看排序；實際使用要選閾值，而 PPV 會隨盛行率改變。</li>
+<li>SHAP 解釋模型怎麼用特徵，不代表因果；也可以用來發現資料洩漏。</li>
+</ul>
 <h2><small>SOURCES</small>資料來源</h2>
 <ul class="src">
 <li><span class="p1">官方</span><a href="https://xgboost.readthedocs.io/en/latest/changes/index.html">XGBoost Release Notes</a>（3.3、3.4 版本變更）</li>

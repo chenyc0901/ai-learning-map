@@ -18,9 +18,28 @@
 <div class="lesson">
 <aside class="toc"></aside>
 <main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>怎麼安排「給模型看的資料」，讓它在有限的閱讀範圍內拿到剛好需要的資訊。</p></div>
+<div><b>生活比喻</b><p>模型像一位能力很強、但每次都失憶的專家。他只看得到你放在桌上的那疊資料，桌子大小有限。放錯、放太多、放太亂，他都會答不好。</p></div>
+<div><b>需要先會什麼</b><p>用過 ChatGPT 或 Claude 這類聊天工具就可以。</p></div>
+<div><b>學完能做到</b><p>看到模型答不好時，能判斷是「缺資料」「資料太雜」還是「指示不清」，並知道怎麼調整。</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 720 296" role="img" aria-label="模型每次回答時，只看得到 context window 裡的內容。Context engineering 就是在安排這個框裡放什麼。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="180.0" y="22.0" text-anchor="middle" class="h">Context window（模型看得到的全部）</text><rect x="30.0" y="32.0" width="300.0" height="244.0" rx="10" class="bd"/><rect x="44.0" y="44.0" width="272.0" height="30.0" rx="10" class="ba"/><text x="180.0" y="64.0" text-anchor="middle" class="t">System prompt：角色與規則</text><rect x="44.0" y="78.0" width="272.0" height="30.0" rx="10" class="bb"/><text x="180.0" y="98.0" text-anchor="middle" class="t">工具定義：有哪些工具可用</text><rect x="44.0" y="112.0" width="272.0" height="44.0" rx="10" class="bc"/><text x="180.0" y="131.0" text-anchor="middle" class="t">對話歷史</text><text x="180.0" y="148.0" text-anchor="middle" class="m">之前的問答</text><rect x="44.0" y="160.0" width="272.0" height="44.0" rx="10" class="bw"/><text x="180.0" y="179.0" text-anchor="middle" class="t">檢索到的文件片段</text><text x="180.0" y="196.0" text-anchor="middle" class="m">RAG 取回的內容</text><rect x="44.0" y="208.0" width="272.0" height="28.0" rx="10" class="br"/><text x="180.0" y="227.0" text-anchor="middle" class="t">工具回傳的結果</text><rect x="44.0" y="240.0" width="272.0" height="28.0" rx="10" class="bx"/><text x="180.0" y="259.0" text-anchor="middle" class="t">使用者這一輪的問題</text><line x1="334.0" y1="154.0" x2="420.0" y2="154.0" class="ar"/><rect x="424.0" y="114.0" width="130.0" height="80.0" rx="10" class="ba"/><text x="489.0" y="151.0" text-anchor="middle" class="t">模型</text><text x="489.0" y="168.0" text-anchor="middle" class="m">每次都從零讀起</text><line x1="558.0" y1="154.0" x2="608.0" y2="154.0" class="ar"/><rect x="612.0" y="126.0" width="96.0" height="56.0" rx="10" class="bw"/><text x="660.0" y="151.0" text-anchor="middle" class="t">回答</text><text x="660.0" y="168.0" text-anchor="middle" class="m">或工具呼叫</text><text x="565.0" y="232.0" text-anchor="middle" class="s">框外的東西，模型一概不知道：</text><text x="565.0" y="252.0" text-anchor="middle" class="m">你的檔案、昨天的對話、內部規定…</text><text x="565.0" y="272.0" text-anchor="middle" class="m cw">除非你把它放進框裡</text></svg><figcaption>模型每次回答時，只看得到 context window 裡的內容。Context engineering 就是在安排這個框裡放什麼。</figcaption></figure>
+<div class="gloss">
+<div><b>Token</b><p>模型讀寫文字的最小單位。一個中文字大約是 1–2 個 token，一個英文單字約 1–2 個。</p></div>
+<div><b>Context window</b><p>模型一次能讀的 token 上限，包含你給的所有內容與它的回答。</p><i>200K token 大約是十幾萬個中文字（粗估）</i></div>
+<div><b>System prompt</b><p>對話一開始給模型的角色與規則，使用者通常看不到。</p></div>
+<div><b>工具<small>tool</small></b><p>模型可以要求你的程式代為執行的功能，例如查資料庫。</p></div>
+<div><b>RAG</b><p>先從文件庫找出相關段落，再放進 context 讓模型參考。</p></div>
+<div><b>Agent</b><p>會自己決定下一步、反覆使用工具直到完成任務的模型用法。</p></div>
+<div><b>Compaction</b><p>context 快滿時，把先前的內容摘要成重點再繼續。</p></div>
+<div><b>Prompt cache</b><p>重複送出相同開頭時，API 可以重用先前的計算，較快也較便宜。</p></div>
+</div>
 <h2><small>SECTION 1</small>從 Prompt 到 Context</h2>
 <p>Prompt engineering 問的是「這句話怎麼寫」。Context engineering 問的是「模型此刻需要知道什麼」。當應用從單次問答變成會跑幾十步、會呼叫工具的 agent，決定成敗的往往不是措辭，而是每一步送進模型的整包資訊：系統指示、工具定義、對話歷史、檢索到的文件、工具回傳的結果、長期記憶。</p>
 <p>Anthropic 在 2025 年 9 月的工程文章把它定義為：在有限的 context window 中，持續挑選該放進哪些資訊的技術。這個挑選不是一次性的，而是每一輪推論都要重做。</p>
+<figure class="fig"><svg viewBox="0 0 720 232" role="img" aria-label="Prompt engineering 關心一段指令怎麼寫；Context engineering 關心每一輪要從各種來源挑哪些內容放進視窗。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="180.0" y="24.0" text-anchor="middle" class="h">Prompt engineering</text><rect x="60.0" y="44.0" width="240.0" height="96.0" rx="10" class="bx"/><text x="180.0" y="74.0" text-anchor="middle" class="s">你是檢驗醫學助教。</text><text x="180.0" y="96.0" text-anchor="middle" class="s">請用繁體中文、條列回答…</text><text x="180.0" y="120.0" text-anchor="middle" class="m">（寫好一次，之後不變）</text><text x="180.0" y="192.0" text-anchor="middle" class="t cw">問的是：這段話怎麼寫？</text><line x1="360.0" y1="10.0" x2="360.0" y2="222.0" class="ln dash"/><text x="540.0" y="24.0" text-anchor="middle" class="h">Context engineering</text><rect x="386.0" y="46.0" width="110.0" height="26.0" rx="10" class="bc"/><text x="441.0" y="64.0" text-anchor="middle" class="t">記憶 / 筆記</text><rect x="386.0" y="78.0" width="110.0" height="26.0" rx="10" class="bw"/><text x="441.0" y="96.0" text-anchor="middle" class="t">知識庫</text><rect x="386.0" y="110.0" width="110.0" height="26.0" rx="10" class="br"/><text x="441.0" y="128.0" text-anchor="middle" class="t">工具結果</text><rect x="386.0" y="142.0" width="110.0" height="26.0" rx="10" class="bb"/><text x="441.0" y="160.0" text-anchor="middle" class="t">對話歷史</text><line x1="498.0" y1="59.0" x2="528.0" y2="96.0" class="ar"/><line x1="498.0" y1="91.0" x2="528.0" y2="102.0" class="ar"/><line x1="498.0" y1="123.0" x2="528.0" y2="110.0" class="ar"/><line x1="498.0" y1="155.0" x2="528.0" y2="116.0" class="ar"/><rect x="532.0" y="80.0" width="56.0" height="52.0" rx="10" class="ba"/><text x="560.0" y="103.0" text-anchor="middle" class="t">挑選</text><text x="560.0" y="120.0" text-anchor="middle" class="m">壓縮</text><line x1="590.0" y1="106.0" x2="616.0" y2="106.0" class="ar"/><rect x="620.0" y="66.0" width="84.0" height="80.0" rx="10" class="ba"/><text x="662.0" y="102.0" text-anchor="middle" class="s">context</text><text x="662.0" y="120.0" text-anchor="middle" class="s">window</text><text x="545.0" y="192.0" text-anchor="middle" class="t cw">問的是：模型此刻需要知道什麼？</text><text x="545.0" y="214.0" text-anchor="middle" class="m">每一輪推論都重新決定一次</text></svg><figcaption>Prompt engineering 關心一段指令怎麼寫；Context engineering 關心每一輪要從各種來源挑哪些內容放進視窗。</figcaption></figure>
 <div class="box n"><b class="t">產業現況（2026-12 查證）</b>
 <p>Thoughtworks Technology Radar 在 2025 年 11 月把 context engineering 列為 Assess，2026 年 4 月升到 Adopt，並把它描述為 AI 系統的基礎架構議題。這是顧問公司的評估，代表業界採用程度，不是實驗數據。</p></div>
 
@@ -46,7 +65,18 @@
 <p style="font-size:13px;color:var(--mut);margin:10px 0 0">以 200K token 的視窗示意，數字為教學用假設值。</p>
 </div>
 
+<div class="eg"><b class="t">例子：同一個問題，兩種 context</b>
+<p>學生問：「ALT 升高代表什麼？」系統要讓模型根據課程講義回答。（token 數為示意）</p>
+<div class="cmp">
+<div class="no"><b class="t">✗ 全部塞進去</b>
+<p>整本 300 頁講義（約 18 萬 token）<br>過去 50 輪對話全文（約 3 萬 token）<br>30 個工具的定義（約 1.5 萬 token）<br>問題</p>
+<p>超過視窗上限；就算放得下，相關的那一段也被淹沒。</p></div>
+<div class="yes"><b class="t">✓ 經過安排</b>
+<p>簡短的角色與規則（約 300 token）<br>檢索出的 3 段「肝功能檢驗」內容（約 1500 token）<br>先前對話的重點摘要（約 200 token）<br>問題</p>
+<p>約 2000 token，全部都和問題有關，而且可以標示出處。</p></div>
+</div></div>
 <h2><small>SECTION 3</small>四個策略</h2>
+<figure class="fig"><svg viewBox="0 0 720 222" role="img" aria-label="管理 context 的四個策略。它們可以同時使用。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="12.0" y="34.0" width="162.0" height="176.0" rx="10" class="bx"/><text x="93.0" y="22.0" text-anchor="middle" class="h">Write：寫到外面</text><rect x="190.0" y="34.0" width="162.0" height="176.0" rx="10" class="bx"/><text x="271.0" y="22.0" text-anchor="middle" class="h">Select：需要才取</text><rect x="368.0" y="34.0" width="162.0" height="176.0" rx="10" class="bx"/><text x="449.0" y="22.0" text-anchor="middle" class="h">Compress：壓縮</text><rect x="546.0" y="34.0" width="162.0" height="176.0" rx="10" class="bx"/><text x="627.0" y="22.0" text-anchor="middle" class="h">Isolate：隔離</text><rect x="26.0" y="52.0" width="58.0" height="58.0" rx="10" class="ba"/><text x="55.0" y="86.0" text-anchor="middle" class="t">視窗</text><line x1="86.0" y1="81.0" x2="106.0" y2="81.0" class="ar"/><rect x="108.0" y="56.0" width="54.0" height="50.0" rx="10" class="bw"/><text x="135.0" y="86.0" text-anchor="middle" class="t">筆記檔</text><text x="93.0" y="150.0" text-anchor="middle" class="m">把進度寫進檔案</text><text x="93.0" y="168.0" text-anchor="middle" class="m">視窗重設後再讀回來</text><text x="93.0" y="192.0" text-anchor="middle" class="m ca">例：TODO.md、記憶工具</text><rect x="196.0" y="50.0" width="56.0" height="62.0" rx="10" class="bw"/><text x="224.0" y="78.0" text-anchor="middle" class="t">資料庫</text><text x="224.0" y="95.0" text-anchor="middle" class="m">1000 份</text><line x1="254.0" y1="81.0" x2="296.0" y2="81.0" class="ar"/><text x="275.0" y="72.0" text-anchor="middle" class="m">取 3 份</text><rect x="298.0" y="56.0" width="48.0" height="50.0" rx="10" class="ba"/><text x="322.0" y="86.0" text-anchor="middle" class="t">視窗</text><text x="271.0" y="150.0" text-anchor="middle" class="m">只放相關的內容</text><text x="271.0" y="168.0" text-anchor="middle" class="m">其餘留在外面</text><text x="271.0" y="192.0" text-anchor="middle" class="m ca">例：RAG、讀檔工具</text><text x="449.0" y="54.0" text-anchor="middle" class="m">50 輪對話</text><rect x="382.0" y="60.0" width="134.0" height="16.0" rx="4" class="bc"/><line x1="449.0" y1="80.0" x2="449.0" y2="100.0" class="ar"/><rect x="418.0" y="104.0" width="62.0" height="16.0" rx="4" class="bc"/><text x="449.0" y="136.0" text-anchor="middle" class="m">摘要成重點</text><text x="449.0" y="160.0" text-anchor="middle" class="m">保留決策與未解問題</text><text x="449.0" y="192.0" text-anchor="middle" class="m ca">例：compaction</text><rect x="558.0" y="52.0" width="58.0" height="58.0" rx="10" class="ba"/><text x="587.0" y="78.0" text-anchor="middle" class="t">主</text><text x="587.0" y="95.0" text-anchor="middle" class="m">agent</text><rect x="638.0" y="52.0" width="58.0" height="58.0" rx="10" class="bb"/><text x="667.0" y="78.0" text-anchor="middle" class="t">子</text><text x="667.0" y="95.0" text-anchor="middle" class="m">agent</text><line x1="618.0" y1="70.0" x2="636.0" y2="70.0" class="ar"/><line x1="636.0" y1="94.0" x2="618.0" y2="94.0" class="art"/><text x="627.0" y="150.0" text-anchor="middle" class="m">子任務在另一個視窗做</text><text x="627.0" y="168.0" text-anchor="middle" class="m">只帶回結論</text><text x="627.0" y="192.0" text-anchor="middle" class="m ca">例：subagent</text></svg><figcaption>管理 context 的四個策略。它們可以同時使用。</figcaption></figure>
 <div class="cols">
 <div><h4>Write · 寫到視窗外</h4><p>讓 agent 把進度、決策、待辦寫進檔案或記憶工具。視窗被重設後，讀回筆記就能接續。</p></div>
 <div><h4>Select · 需要時才取</h4><p>不預先塞入所有資料，只保留檔案路徑、ID、連結等「指標」，需要時用工具載入。RAG 就是一種 select。</p></div>
@@ -55,6 +85,19 @@
 </div>
 <h3>Compaction 要保留什麼</h3>
 <p>摘要時優先保留：已做的決定與理由、尚未解決的問題、關鍵檔案與識別碼、使用者明確提過的限制。可以丟掉：重複的工具輸出、已經被取代的中間版本。先求不漏（recall），再求精簡。</p>
+<div class="eg"><b class="t">例子：把一段冗長的除錯對話壓縮成筆記</b>
+<div class="cmp">
+<div class="no"><b class="t">壓縮前（約 2 萬 token）</b>
+<p>12 輪對話：貼了三次完整的 MultiQC 報告、兩段錯誤訊息、試過又放棄的 trimming 參數、一長串檔案清單……</p></div>
+<div class="yes"><b class="t">壓縮後（約 150 token）</b>
+<pre><code>目標：找出 sample_03 mapping rate 偏低的原因
+已確認：mapping 62%、rRNA 21%、adapter 含量正常
+已排除：adapter 汙染（trimming 後無改善）
+決定：改用 rRNA 去除後的 reads 重新比對
+待辦：重跑 STAR，比較前後 mapping rate
+相關檔案：qc/multiqc_report.html、config/star.yaml</code></pre></div>
+</div>
+<p>保留的是「結論與下一步」，丟掉的是「過程中的原始輸出」。需要細節時再用工具去讀檔案。</p></div>
 
 <h2><small>SECTION 4</small>System prompt 與工具的寫法</h2>
 <ul>
@@ -64,6 +107,30 @@
 <li><b>從最小版本開始</b>：先用最短的 prompt 測試，依實際失敗案例補指示，而不是一開始就預想所有情況。</li>
 </ul>
 
+<div class="eg"><b class="t">例子：system prompt 的三種高度</b>
+<p><b>太死板</b>：把每種情況寫成規則，遇到沒列到的情況就失靈。</p>
+<pre><code>如果問 ALT 就回答 A；如果問 AST 就回答 B；如果問 GGT 就回答 C；
+如果同時問 ALT 和 AST 就回答 D……</code></pre>
+<p><b>太空泛</b>：沒有提供任何可依循的判斷依據。</p>
+<pre><code>你是一個樂於助人的助教，請好好回答問題。</code></pre>
+<p><b>剛好</b>：說明對象、原則與原因，讓模型能推廣到沒列出的情況。</p>
+<pre><code>你是臨床生化學課程的助教，對象是醫檢系大三學生。
+- 只根據 &lt;講義&gt; 標籤內的內容回答，並在句尾標出章節。講義沒寫的就說「講義中沒有」，
+  因為學生會拿你的回答準備考試，不能混入未經確認的內容。
+- 先給結論，再用兩三句解釋機轉。學生需要的是理解，不是背誦。
+- 遇到計算題，列出公式與代入過程。</code></pre></div>
+<div class="eg"><b class="t">例子：工具說明的好與壞</b>
+<div class="cmp">
+<div class="no"><b class="t">✗ 模型不知道何時該用</b>
+<pre><code>name: search
+description: 搜尋資料</code></pre></div>
+<div class="yes"><b class="t">✓ 說清楚用途、時機與限制</b>
+<pre><code>name: search_lecture_notes
+description: 在本課程講義中搜尋相關段落。
+  學生問到課程內容時使用；
+  閒聊或純計算題不需要。
+  回傳最多 5 段，每段附章節與頁碼。</code></pre></div>
+</div></div>
 <h2><small>SECTION 5</small>漸進式揭露：Skills 與專案記憶檔</h2>
 <p>2025 年底起普及的兩個做法，都是「先放目錄，用到再載入全文」：</p>
 <ul>
@@ -75,8 +142,22 @@
 ├── scripts/qc.py     <span class="c"># 需要時才執行</span>
 └── reference/        <span class="c"># 需要時才讀</span></code></pre>
 
+<div class="eg"><b class="t">例子：一份 SKILL.md 長什麼樣子</b>
+<pre><code>---
+name: rnaseq-qc-review
+description: 檢視 RNA-seq 的 QC 結果並判斷樣本是否可用。使用者提到 MultiQC、mapping rate 或樣本品質時使用。
+---
+
+# RNA-seq QC 檢視
+
+1. 讀取 qc/multiqc_data/ 下的統計檔。
+2. 依本實驗室標準判定：mapping rate ≥ 70%、rRNA ≤ 10%、重複率 ≤ 60%。
+3. 不合格的樣本列出可能原因，不要自行刪除任何檔案。
+4. 輸出一張表：樣本、三項指標、判定、建議。</code></pre>
+<p>開頭兩行（名稱與描述）平常就在 context 裡，讓模型知道有這個技能；下面的步驟只有在任務相關時才會被讀入。</p></div>
 <h2><small>SECTION 6</small>Prompt caching 與穩定前綴</h2>
 <p>多數模型 API 會快取「完全相同的前綴」，命中時又快又便宜。Agent 每一步都重送整段歷史，所以快取命中率直接決定成本。Manus 團隊在 2025 年 7 月分享的實務經驗可以整理成三條：</p>
+<figure class="fig"><svg viewBox="0 0 720 214" role="img" aria-label="Prompt cache 只認「從頭開始完全相同」的前綴。會變動的內容放後面，固定的放前面。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="20.0" y="28.0" text-anchor="start" class="s cg">✓ 前綴固定：前面的內容每一步都能重複使用快取</text><rect x="20.0" y="38.0" width="230.0" height="36.0" rx="10" class="bg"/><text x="135.0" y="61.0" text-anchor="middle" class="t">System prompt + 工具定義</text><rect x="254.0" y="38.0" width="220.0" height="36.0" rx="10" class="bg"/><text x="364.0" y="61.0" text-anchor="middle" class="t">先前的對話（只往後加）</text><rect x="478.0" y="38.0" width="120.0" height="36.0" rx="10" class="bx"/><text x="538.0" y="61.0" text-anchor="middle" class="t">新訊息</text><line x1="20" y1="82" x2="474" y2="82" stroke="#4ade80" stroke-width="2" opacity="1"/><text x="247.0" y="100.0" text-anchor="middle" class="m cg">這一段與上一步完全相同 → 快取命中，便宜又快</text><text x="20.0" y="138.0" text-anchor="start" class="s cr">✗ 開頭放了會變的內容：後面全部失效</text><rect x="20.0" y="148.0" width="96.0" height="36.0" rx="10" class="br"/><text x="68.0" y="171.0" text-anchor="middle" class="t">16:41:07</text><rect x="120.0" y="148.0" width="230.0" height="36.0" rx="10" class="br"/><text x="235.0" y="171.0" text-anchor="middle" class="t">System prompt + 工具定義</text><rect x="354.0" y="148.0" width="220.0" height="36.0" rx="10" class="br"/><text x="464.0" y="171.0" text-anchor="middle" class="t">先前的對話</text><rect x="578.0" y="148.0" width="120.0" height="36.0" rx="10" class="bx"/><text x="638.0" y="171.0" text-anchor="middle" class="t">新訊息</text><text x="360.0" y="204.0" text-anchor="middle" class="m cr">時間戳每次不同 → 從第一個字就對不上 → 整段重新計費</text></svg><figcaption>Prompt cache 只認「從頭開始完全相同」的前綴。會變動的內容放後面，固定的放前面。</figcaption></figure>
 <ol>
 <li><b>前綴保持穩定</b>：不要在 system prompt 開頭放會變動的東西（例如精確到秒的時間戳）。</li>
 <li><b>只往後追加</b>：不回頭改寫先前的訊息；序列化要有固定順序。</li>
@@ -90,19 +171,44 @@
 <li>工具結果有沒有先過濾、截斷或摘要？</li>
 <li>長任務有沒有外部筆記，使 context 重設後可以接續？</li>
 <li>有沒有量測：token 用量、快取命中率、任務成功率隨 context 長度的變化？</li>
-<li>來自網頁、文件、工具的內容，有沒有被當成「資料」而不是「指令」？（見 <a href="system.html#sec-security">06 的安全章節</a>）</li>
+<li>來自網頁、文件、工具的內容，有沒有被當成「資料」而不是「指令」？（見 <a href="system.html#sec-security">07 的安全章節</a>）</li>
 </ul>
 
-<h2><small>QUIZ</small>隨堂測驗</h2>
-<div id="quiz"></div>
-<script type="application/json" id="quiz-data">[
-{"q":"Context engineering 與 prompt engineering 最主要的差別是？","o":["前者只適用於影像模型","前者管理每一輪送進模型的整體資訊，而不只是指令的措辭","前者不需要 system prompt","兩者完全相同"],"a":1,"e":"重點從「怎麼說」擴大到「讓模型看到什麼」。"},
-{"q":"Agent 跑了 80 步後 context 快滿了，下列哪一個做法屬於 Compress？","o":["把子任務交給 subagent","把歷史摘要成重點後繼續","把進度寫到檔案","新增更多工具"],"a":1,"e":"摘要歷史是 compaction；交給 subagent 是 isolate；寫檔是 write。"},
-{"q":"為了提高 prompt cache 命中率，應避免？","o":["把 system prompt 寫清楚","在前綴放每次都不同的時間戳","只在尾端追加新訊息","固定工具定義的順序"],"a":1,"e":"前綴只要有一個 token 不同，之後的快取就全部失效。"},
-{"q":"Agent Skills 採用的設計是？","o":["啟動時載入所有技能全文","平常只載入名稱與描述，相關時才讀入完整內容","把技能寫進模型權重","每次都由使用者貼上"],"a":1,"e":"這是漸進式揭露，避免用不到的指示佔用 context。"},
-{"q":"關於 context 長度，下列何者正確？","o":["視窗越滿模型表現越好","context 越長，模型精確取用資訊的能力可能下降","長度與表現無關","只有成本受影響"],"a":1,"e":"這個現象稱為 context rot，所以要把 context 當成有限預算。"}
-]</script>
 
+<h2><small>HANDS-ON</small>一步一步：把一個 prompt 改好</h2>
+<p>以「課程助教回答 ALT 問題」為例，示範從最陽春的版本逐步改進。重點是<b>每次只根據觀察到的失敗做一項修改</b>。</p>
+<ol class="steps">
+<li><h4>先寫下成功的標準</h4>
+<p>動手之前先回答：什麼樣的回答算好？例如「內容來自講義、有標章節、大三學生看得懂、講義沒有的會明說」。沒有標準就無從判斷改得好不好。</p></li>
+<li><h4>從最小版本開始試</h4>
+<pre><code>ALT 升高代表什麼？</code></pre>
+<p>觀察結果：回答正確但很長，內容來自模型自己的知識，和講義的講法不完全一致，也沒有出處。</p></li>
+<li><h4>補上缺少的資料（不是加形容詞）</h4>
+<p>問題是模型沒看到講義，所以把相關段落放進去，並用標籤把「資料」和「指示」分開：</p>
+<pre><code>&lt;講義&gt;
+【第 5 章 肝功能檢驗，p.3】ALT 主要存在於肝細胞的細胞質，肝細胞受損時釋放到血液……
+【第 5 章 肝功能檢驗，p.4】AST 除了肝臟，也存在於心肌與骨骼肌……
+&lt;/講義&gt;
+
+請根據上面的講義回答：ALT 升高代表什麼？</code></pre>
+<p>觀察結果：內容對了，但還是沒有標出處，而且問到講義沒有的題目時會自己補充。</p></li>
+<li><h4>補上規則與原因</h4>
+<p>把上一步發現的兩個問題寫成 system prompt（就是前面「剛好」的那個版本）。再測一次，並且特別測一題講義裡沒有的內容，確認它會說「講義中沒有」。</p></li>
+<li><h4>檢查有沒有多餘的東西</h4>
+<p>逐項問：拿掉這一段，結果會變差嗎？不會就拿掉。放進去的講義段落從 10 段減到 3 段，回答通常反而更聚焦。最後記錄這個版本用了多少 token，作為之後比較的基準。</p></li>
+</ol>
+<div class="box"><b class="t">這個流程的下一步</b>
+<p>第 3 步手動貼講義的動作，自動化之後就是 <a href="rag.html">04 RAG</a>；把測試題固定下來、每次修改都重跑，就是 <a href="system.html#sec-eval">07 的 Evaluation</a>。</p></div>
+
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>模型只看得到 context window 裡的內容；視窗有限，而且放越多不代表越好。</li>
+<li>四個策略：寫到外面、需要才取、壓縮、隔離。</li>
+<li>System prompt 寫「原則與原因」；工具說明要寫清楚何時用。</li>
+<li>資料與指示分開放，用標籤區隔。</li>
+<li>固定的內容放前面、會變的放後面，快取才有效。</li>
+<li>根據實際的失敗案例一次改一項，不要憑想像預先加一堆規則。</li>
+</ul>
 <h2><small>SOURCES</small>資料來源</h2>
 <ul class="src">
 <li><span class="p1">一手</span><a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic：Effective context engineering for AI agents（2025-09）</a></li>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050912">
 <title>AI 系統學習地圖｜2027 上半年 AI 進修計畫</title>
-<meta name="description" content="2027 上半年 AI 進修計畫互動教材：Machine Learning、Deep Learning、LLM & RAG、AI Agent、Full Stack AI、Medical AI & MLOps，以及 Context Engineering、Git & GitHub、Docker。">
+<meta name="description" content="2027 上半年 AI 進修計畫的自學教材：AI 必備數學、Machine Learning、Deep Learning、Context Engineering、LLM & RAG、AI Agent、TypeScript、Full Stack AI、Git & GitHub、Docker、Medical AI & MLOps。">
 <link rel="stylesheet" href="assets/style.css">
 <style>
 .tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
@@ -18,50 +18,64 @@
 .mo .pj{margin-top:8px;font-size:14px;color:#d7e3f4}
 .mo .pj b{color:var(--acc3);font:700 11px var(--mono);letter-spacing:.1em;margin-right:6px}
 .mo .lk{margin-top:8px;font-size:13px;color:var(--acc2)}
+.wrap .fig{max-width:860px;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
 <header class="hero"><div class="in">
 <span class="tag"><i></i>AI SYSTEMS · 2027 H1 · LIVE</span>
 <h1>AI 系統<span>學習地圖</span></h1>
-<p class="lead">2027 年上半年 AI 進修計畫的互動教材。從機器學習、深度學習一路到 RAG、Agent、全端系統與醫療 AI 驗證，每個月一個主題、一個實作專題。</p>
-<div class="meta"><span>中國醫藥大學 醫學檢驗生物技術學系</span><span>9 個單元 · 互動示範 · 隨堂測驗</span><span>內容查證日期 2026-12-10</span></div>
+<p class="lead">2027 年上半年 AI 進修計畫的自學教材。從必備數學開始，一路到機器學習、深度學習、RAG、Agent、全端系統與醫療 AI 驗證。每一頁都有圖解、帶數字的例子與一步一步的實作。</p>
+<div class="meta"><span>11 個單元 · 70 多張圖解 · 互動示範</span><span>程式範例附實際執行的輸出</span><span>內容查證日期 2026-12-10</span></div>
 </div></header>
 
 <div class="wrap">
+<h2 class="sec">// 第一次來，從這裡開始</h2>
+<div class="start3">
+<div><b>STEP 1 · 先補底子</b><p>讀 <a href="math.html">00 AI 必備數學</a>。不用全部記住，知道每個符號在做什麼就好，之後遇到再回來查。</p></div>
+<div><b>STEP 2 · 準備工具</b><p>讀 <a href="git.html">08 Git &amp; GitHub</a> 的逐步教學，建立第一個倉庫。之後每個月的實作都放進去。</p></div>
+<div><b>STEP 3 · 照月份前進</b><p>從 <a href="ml.html">01 Machine Learning</a> 開始。每頁先看「新手導讀」，再跟著「一步一步」動手做一次。</p></div>
+</div>
+<div class="box"><b class="t">每一頁的結構都一樣</b>
+<p><b>新手導讀</b>（這頁在學什麼、生活比喻、名詞小卡）→ <b>各節內容</b>（圖解與帶數字的例子）→ <b>一步一步</b>（可以照著做的指令與「你應該會看到」的輸出）→ <b>常見錯誤</b> → <b>當月實作專題</b> → <b>重點回顧</b>。</p></div>
+
 <h2 class="sec">// 2027 上半年 AI 進修計畫</h2>
 <div class="tl">
-<a class="mo" href="ml.html"><div class="m">1<small>月</small></div><div><h3>Machine Learning</h3><div class="k">XGBoost、Random Forest、交叉驗證、SHAP</div><div class="pj"><b>實作</b>建立臨床檢驗數據預測模型</div><div class="lk">→ 01 Machine Learning</div></div></a>
+<a class="mo" href="ml.html"><div class="m">1<small>月</small></div><div><h3>Machine Learning</h3><div class="k">XGBoost、Random Forest、交叉驗證、SHAP</div><div class="pj"><b>實作</b>建立臨床檢驗數據預測模型</div><div class="lk">→ 00 數學 · 01 Machine Learning</div></div></a>
 <a class="mo" href="dl.html"><div class="m">2<small>月</small></div><div><h3>Deep Learning</h3><div class="k">PyTorch、CNN、Transfer Learning</div><div class="pj"><b>實作</b>建立細胞影像分類模型</div><div class="lk">→ 02 Deep Learning</div></div></a>
 <a class="mo" href="rag.html"><div class="m">3<small>月</small></div><div><h3>LLM &amp; RAG</h3><div class="k">Embedding、向量資料庫、RAG Evaluation</div><div class="pj"><b>實作</b>建立醫學專業知識庫</div><div class="lk">→ 03 Context Engineering · 04 LLM &amp; RAG</div></div></a>
 <a class="mo" href="agentic.html"><div class="m">4<small>月</small></div><div><h3>AI Agent</h3><div class="k">Tool Calling、MCP、Agent Workflow</div><div class="pj"><b>實作</b>建立 RNA-seq 自動分析助理</div><div class="lk">→ 05 AI Agent</div></div></a>
-<a class="mo" href="system.html"><div class="m">5<small>月</small></div><div><h3>Full Stack AI</h3><div class="k">TypeScript、React、FastAPI、SQL、Docker</div><div class="pj"><b>實作</b>將 AI 模型整合成可使用的網站</div><div class="lk">→ 06 Full Stack AI · 07 Git · 08 Docker</div></div></a>
-<a class="mo" href="medai.html"><div class="m">6<small>月</small></div><div><h3>Medical AI &amp; MLOps</h3><div class="k">外部驗證、模型校準、資料洩漏、部署</div><div class="pj"><b>實作</b>完成醫療 AI 研究雛形</div><div class="lk">→ 09 Medical AI &amp; MLOps</div></div></a>
+<a class="mo" href="system.html"><div class="m">5<small>月</small></div><div><h3>Full Stack AI</h3><div class="k">TypeScript、React、FastAPI、SQL、Docker</div><div class="pj"><b>實作</b>將 AI 模型整合成可使用的網站</div><div class="lk">→ 06 TypeScript · 07 Full Stack · 09 Docker</div></div></a>
+<a class="mo" href="medai.html"><div class="m">6<small>月</small></div><div><h3>Medical AI &amp; MLOps</h3><div class="k">外部驗證、模型校準、資料洩漏、部署</div><div class="pj"><b>實作</b>完成醫療 AI 研究雛形</div><div class="lk">→ 10 Medical AI &amp; MLOps</div></div></a>
 </div>
-<div class="box" style="margin-top:22px"><b class="t">怎麼使用這份教材</b>
-<p>依月份往下讀即可。<b>Git &amp; GitHub（07）建議在 1 月開始前先讀</b>，因為每個月的實作都要放進版本控制；Docker（08）在 4 月的 agent 沙箱與 5 月的部署會用到；Context Engineering（03）是 3、4 月共同的前置觀念。六個專題彼此銜接：1、2 月的模型會在 5 月變成網站、在 6 月接受外部驗證。</p></div>
+<figure class="fig"><svg viewBox="0 0 720 280" role="img" aria-label="六個月的專題如何銜接：兩條線在 5 月匯合成一個可用的網站，6 月再用臨床研究的標準檢驗它。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="20.0" y="28.0" text-anchor="start" class="s cb">模型線</text><rect x="20.0" y="38.0" width="150.0" height="56.0" rx="10" class="bb"/><text x="95.0" y="63.0" text-anchor="middle" class="t">1 月　ML</text><text x="95.0" y="80.0" text-anchor="middle" class="m">檢驗數據預測模型</text><line x1="172.0" y1="66.0" x2="196.0" y2="66.0" class="ar"/><rect x="200.0" y="38.0" width="150.0" height="56.0" rx="10" class="bb"/><text x="275.0" y="63.0" text-anchor="middle" class="t">2 月　DL</text><text x="275.0" y="80.0" text-anchor="middle" class="m">細胞影像分類模型</text><text x="20.0" y="140.0" text-anchor="start" class="s cw">LLM 線</text><rect x="20.0" y="150.0" width="150.0" height="56.0" rx="10" class="bw"/><text x="95.0" y="175.0" text-anchor="middle" class="t">3 月　RAG</text><text x="95.0" y="192.0" text-anchor="middle" class="m">醫學知識庫</text><line x1="172.0" y1="178.0" x2="196.0" y2="178.0" class="ar"/><rect x="200.0" y="150.0" width="150.0" height="56.0" rx="10" class="bw"/><text x="275.0" y="175.0" text-anchor="middle" class="t">4 月　Agent</text><text x="275.0" y="192.0" text-anchor="middle" class="m">RNA-seq 分析助理</text><line x1="352.0" y1="74.0" x2="396.0" y2="108.0" class="ar"/><line x1="352.0" y1="170.0" x2="396.0" y2="136.0" class="ar"/><rect x="400.0" y="94.0" width="140.0" height="56.0" rx="10" class="ba"/><text x="470.0" y="119.0" text-anchor="middle" class="t">5 月　Full Stack</text><text x="470.0" y="136.0" text-anchor="middle" class="m">整合成網站</text><line x1="542.0" y1="122.0" x2="576.0" y2="122.0" class="ar"/><rect x="580.0" y="94.0" width="126.0" height="56.0" rx="10" class="bc"/><text x="643.0" y="119.0" text-anchor="middle" class="t">6 月　Medical AI</text><text x="643.0" y="136.0" text-anchor="middle" class="m">驗證、研究雛形</text><text x="470.0" y="72.0" text-anchor="middle" class="m">模型與知識庫</text><text x="470.0" y="172.0" text-anchor="middle" class="m">接上前後端</text><text x="643.0" y="172.0" text-anchor="middle" class="m">外部驗證、校準</text><rect x="20.0" y="228.0" width="686.0" height="36.0" rx="10" class="bd"/><text x="363.0" y="251.0" text-anchor="middle" class="s">全程使用：Git &amp; GitHub（版本控制）、Docker（環境與部署）、Context Engineering（3–4 月的基礎）</text></svg><figcaption>六個月的專題如何銜接：兩條線在 5 月匯合成一個可用的網站，6 月再用臨床研究的標準檢驗它。</figcaption></figure>
 
 <h2 class="sec">// 全部單元</h2>
 <div class="grid">
-<a class="card" href="ml.html"><span class="no">01 · 1 月</span><h3>Machine Learning</h3><div class="zh">機器學習</div><p>表格資料的樹模型、交叉驗證的正確切法、閾值與盛行率、SHAP 解釋。</p><div class="mini">cv = StratifiedGroupKFold(n_splits=5)
-cross_validate(model, X, y, groups=pid)</div><div class="ft"><span>5 節 + 2 個互動 + 測驗 <span data-badge="ml"></span></span><b>→</b></div></a>
-<a class="card" href="dl.html"><span class="no">02 · 2 月</span><h3>Deep Learning</h3><div class="zh">深度學習</div><p>PyTorch 訓練迴圈、卷積的直覺、Transfer Learning 策略與醫學影像的陷阱。</p><div class="mini">loss.backward()
-optimizer.step()</div><div class="ft"><span>5 節 + 卷積互動 + 測驗 <span data-badge="dl"></span></span><b>→</b></div></a>
-<a class="card" href="context.html"><span class="no">03 · 基礎觀念</span><h3>Context Engineering</h3><div class="zh">脈絡工程</div><p>context window 的預算、Write / Select / Compress / Isolate、Skills、prompt caching。</p><div class="mini">system + tools + history
-+ retrieved + results ≤ window</div><div class="ft"><span>7 節 + 預算模擬 + 測驗 <span data-badge="context"></span></span><b>→</b></div></a>
-<a class="card" href="rag.html"><span class="no">04 · 3 月</span><h3>LLM &amp; RAG</h3><div class="zh">檢索增強知識庫</div><p>Embedding、pgvector、切塊、hybrid search 與 rerank、RAG 的評估與權限。</p><div class="mini">BM25 ─┐
-vector ─┴─ RRF → rerank → LLM</div><div class="ft"><span>7 節 + 2 個互動 + 測驗 <span data-badge="rag"></span></span><b>→</b></div></a>
+<a class="card" href="math.html"><span class="no">00 · 開始之前</span><h3>AI 必備數學</h3><div class="zh">向量、矩陣、微分、機率</div><p>向量與 cosine、矩陣乘法、偏微分與梯度下降、連鎖律、sigmoid 與 softmax、貝氏定理、損失函數。</p><div class="mini">w ← w − η · ∂L/∂w</div><div class="ft"><span>10 節 · 8 張圖 · 4 個互動</span><b>→</b></div></a>
+<a class="card" href="ml.html"><span class="no">01 · 1 月</span><h3>Machine Learning</h3><div class="zh">機器學習</div><p>決策樹到 XGBoost、過擬合、交叉驗證的正確切法、閾值與盛行率、SHAP。</p><div class="mini">cv = StratifiedGroupKFold(n_splits=5)
+cross_validate(model, X, y, groups=pid)</div><div class="ft"><span>5 節 · 7 張圖 · 逐步實作</span><b>→</b></div></a>
+<a class="card" href="dl.html"><span class="no">02 · 2 月</span><h3>Deep Learning</h3><div class="zh">深度學習</div><p>神經元、訓練迴圈、卷積的直覺、學習曲線、Transfer Learning、醫學影像的陷阱。</p><div class="mini">loss.backward()
+optimizer.step()</div><div class="ft"><span>5 節 · 8 張圖 · 逐步實作</span><b>→</b></div></a>
+<a class="card" href="context.html"><span class="no">03 · 3–4 月基礎</span><h3>Context Engineering</h3><div class="zh">脈絡工程</div><p>context window 的預算、四個策略、system prompt 與工具的寫法、Skills、prompt caching。</p><div class="mini">system + tools + history
++ retrieved + results ≤ window</div><div class="ft"><span>7 節 · 4 張圖 · 逐步改寫 prompt</span><b>→</b></div></a>
+<a class="card" href="rag.html"><span class="no">04 · 3 月</span><h3>LLM &amp; RAG</h3><div class="zh">檢索增強知識庫</div><p>Embedding、切塊、hybrid search 與 rerank、RAG 的評估、權限與安全。</p><div class="mini">BM25 ─┐
+vector ─┴─ RRF → rerank → LLM</div><div class="ft"><span>7 節 · 6 張圖 · 逐步實作</span><b>→</b></div></a>
 <a class="card" href="agentic.html"><span class="no">05 · 4 月</span><h3>AI Agent</h3><div class="zh">代理式工作流</div><p>Tool calling 迴圈、MCP 2026-07-28、五種 workflow 模式、subagents 與護欄。</p><div class="mini">while stop_reason == "tool_use":
-    run_tool(...)</div><div class="ft"><span>6 節 + 迴圈逐步示範 + 測驗 <span data-badge="agentic"></span></span><b>→</b></div></a>
-<a class="card" href="system.html"><span class="no">06 · 5 月</span><h3>Full Stack AI</h3><div class="zh">系統設計與評估</div><p>前後端溝通、串接模型 API、資料庫、認證與授權、工具呼叫、部署、安全、Evals。</p><div class="mini">React → FastAPI → PostgreSQL
-              └→ Model API</div><div class="ft"><span>9 節 + 請求旅程 + 測驗 <span data-badge="system"></span></span><b>→</b></div></a>
-<a class="card" href="git.html"><span class="no">07 · 必備工具</span><h3>Git &amp; GitHub</h3><div class="zh">版本控制與協作</div><p>三個區域、分支與 PR、不能進 Git 的東西、Pages 與 Actions、Git 3.0 時程。</p><div class="mini">git add → git commit → git push</div><div class="ft"><span>7 節 + Git 模擬器 + 測驗 <span data-badge="git"></span></span><b>→</b></div></a>
-<a class="card" href="docker.html"><span class="no">08 · 必備工具</span><h3>Docker</h3><div class="zh">容器化</div><p>Image 與 container、Dockerfile 與 layer 快取、Volume、Compose、AI 相關功能。</p><div class="mini">docker compose up -d --build</div><div class="ft"><span>7 節 + 快取示範 + 測驗 <span data-badge="docker"></span></span><b>→</b></div></a>
-<a class="card" href="medai.html"><span class="no">09 · 6 月</span><h3>Medical AI &amp; MLOps</h3><div class="zh">醫療 AI 與維運</div><p>資料洩漏的七種型態、外部驗證、校準、TRIPOD+AI、模型版本化與監測。</p><div class="mini">discrimination ≠ calibration</div><div class="ft"><span>6 節 + 校準曲線互動 + 測驗 <span data-badge="medai"></span></span><b>→</b></div></a>
+    run_tool(...)</div><div class="ft"><span>6 節 · 7 張圖 · 逐步實作</span><b>→</b></div></a>
+<a class="card" href="ts.html"><span class="no">06 · 5 月前置</span><h3>TypeScript 基礎</h3><div class="zh">從零看懂前端程式</div><p>和 Python、R 的對照、型別、函式、null 處理、async/await、逐行讀懂 React 元件。</p><div class="mini">type LabResult = { analyte: string;
+  value: number; flag?: "H" | "L" };</div><div class="ft"><span>11 節 · 4 張圖 · 逐行解說</span><b>→</b></div></a>
+<a class="card" href="system.html"><span class="no">07 · 5 月</span><h3>Full Stack AI</h3><div class="zh">系統設計與評估</div><p>前後端溝通、串接模型 API、資料庫、認證與授權、工具呼叫、部署、安全、Evaluation。</p><div class="mini">React → FastAPI → PostgreSQL
+              └→ Model API</div><div class="ft"><span>9 節 · 8 張圖 · 逐步實作</span><b>→</b></div></a>
+<a class="card" href="git.html"><span class="no">08 · 必備工具</span><h3>Git &amp; GitHub</h3><div class="zh">版本控制與協作</div><p>存檔點的概念、分支與衝突、PR、不能進 Git 的東西、Pages 與 Actions、Git 3.0 時程。</p><div class="mini">git add → git commit → git push</div><div class="ft"><span>7 節 · 6 張圖 · 逐步實作</span><b>→</b></div></a>
+<a class="card" href="docker.html"><span class="no">09 · 必備工具</span><h3>Docker</h3><div class="zh">容器化</div><p>Image 與 container、Dockerfile 逐行解說、layer 快取、埠與 volume、Compose。</p><div class="mini">docker compose up -d --build</div><div class="ft"><span>7 節 · 7 張圖 · 逐步實作</span><b>→</b></div></a>
+<a class="card" href="medai.html"><span class="no">10 · 6 月</span><h3>Medical AI &amp; MLOps</h3><div class="zh">醫療 AI 與維運</div><p>資料洩漏、外部驗證、校準與重新校準、TRIPOD+AI、模型版本化與監測。</p><div class="mini">discrimination ≠ calibration</div><div class="ft"><span>6 節 · 6 張圖 · 逐步實作</span><b>→</b></div></a>
 </div>
 
-<div class="box n" style="margin-top:30px"><b class="t">關於內容的時效</b>
-<p>各單元的版本與規格資訊查證於 2026 年 12 月 10 日，並在每頁末列出來源，標示為「官方／一手」或「二手整理、報導、預印本」。這個領域每幾個月就有變動，實作前請回到來源確認，特別是 MCP 規格（預定 2027 年 3 月改版）與 Git 3.0（預定 2027 年春季）。</p></div>
+<div class="box n" style="margin-top:30px"><b class="t">關於內容的可信度</b>
+<p><b>程式與輸出</b>：標示「你應該會看到」的輸出，除了 Docker 那一頁與需要模型 API 金鑰的步驟之外，都在 2026-12-10 實際執行過（Python 3.13、scikit-learn 1.9、XGBoost 3.4、PyTorch 2.15、TypeScript 7.0、FastAPI 0.166、Vite 8.4、Git 2.43）。沒有執行的地方，頁面上都有註明。</p>
+<p><b>版本與規格</b>：查證於同一天，每頁末列出來源並區分官方資料與二手整理。這個領域變動很快，特別是 MCP 規格（預定 2027 年 3 月改版）與 Git 3.0（預定 2027 年春季），實作前請回到來源確認。</p>
+<p><b>圖解與例子中的數字</b>：標示「示意」的是為了說明概念而設計的數值，不是真實資料。</p></div>
 </div>
 <script src="assets/app.js"></script>
 </body>

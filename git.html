@@ -4,20 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050912">
-<title>07 Git & GitHub｜AI 系統學習地圖</title>
+<title>08 Git & GitHub｜AI 系統學習地圖</title>
 <meta name="description" content="每個月的實作都要放進 Git。學會三個區域、分支與 Pull Request，並用 GitHub Pages 與 Actions 把成果發佈出去。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-unit="git">
 <header class="hero"><div class="in">
 <span class="tag"><i></i>全程必備工具 · VERSION CONTROL</span>
-<h1><span>07</span> Git & GitHub</h1>
+<h1><span>08</span> Git & GitHub</h1>
 <p class="lead">每個月的實作都要放進 Git。學會三個區域、分支與 Pull Request，並用 GitHub Pages 與 Actions 把成果發佈出去。</p>
 <div class="meta"><span>add · commit · push</span><span>Branch · Pull Request</span><span>GitHub Pages · Actions · AI agents</span></div>
 </div></header>
 <div class="lesson">
 <aside class="toc"></aside>
 <main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>用 Git 替你的程式與文件建立「存檔點」，隨時可以回到過去的任何一個版本，並用 GitHub 備份與分享。</p></div>
+<div><b>生活比喻</b><p>像遊戲的存檔，也像實驗紀錄簿：每完成一個段落就記一筆，寫明做了什麼、為什麼。出錯時可以讀檔重來，事後也查得到每一步。</p></div>
+<div><b>需要先會什麼</b><p>會開啟終端機（Windows 的 PowerShell 或 Git Bash、macOS 的 Terminal）並切換資料夾。</p></div>
+<div><b>學完能做到</b><p>替自己的專案做版本控制、推上 GitHub，並把一個資料夾發佈成網站。</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 720 164" role="img" aria-label="Commit 歷史像遊戲的存檔點。前面那串英數字是 Git 自動產生的編號。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="106" y1="64" x2="234" y2="64" stroke="#60a5fa" stroke-width="2" opacity="1"/><line x1="266" y1="64" x2="394" y2="64" stroke="#60a5fa" stroke-width="2" opacity="1"/><line x1="426" y1="64" x2="554" y2="64" stroke="#60a5fa" stroke-width="2" opacity="1"/><circle cx="90.0" cy="64.0" r="16" class="bb"/><text x="90.0" y="100.0" text-anchor="middle" class="k">a1b2c3d</text><text x="90.0" y="120.0" text-anchor="middle" class="s">新增 README</text><circle cx="250.0" cy="64.0" r="16" class="bb"/><text x="250.0" y="100.0" text-anchor="middle" class="k">e4f5a6b</text><text x="250.0" y="120.0" text-anchor="middle" class="s">加入分析腳本</text><circle cx="410.0" cy="64.0" r="16" class="bb"/><text x="410.0" y="100.0" text-anchor="middle" class="k">c7d8e9f</text><text x="410.0" y="120.0" text-anchor="middle" class="s">加入交叉驗證</text><circle cx="570.0" cy="64.0" r="16" class="bb"/><text x="570.0" y="100.0" text-anchor="middle" class="k">0a1b2c3</text><text x="570.0" y="120.0" text-anchor="middle" class="s">修正切分方式</text><rect x="535.0" y="10.0" width="70.0" height="24.0" rx="10" class="bg"/><text x="570.0" y="27.0" text-anchor="middle" class="s">main</text><line x1="570.0" y1="34.0" x2="570.0" y2="46.0" class="ar"/><path d="M552 54 Q410 -6 268 54" class="ar dash"/><text x="410.0" y="16.0" text-anchor="middle" class="m">可以回到任何一個存檔點</text><text x="360.0" y="152.0" text-anchor="middle" class="m">每個 commit 是一個存檔點，記錄了誰、何時、改了什麼、為什麼</text></svg><figcaption>Commit 歷史像遊戲的存檔點。前面那串英數字是 Git 自動產生的編號。</figcaption></figure>
+<div class="gloss">
+<div><b>倉庫<small>repository / repo</small></b><p>一個被 Git 管理的資料夾，裡面有你的檔案和完整的修改歷史。</p></div>
+<div><b>Commit</b><p>一個存檔點。包含一組修改、作者、時間與一句說明。</p></div>
+<div><b>分支<small>branch</small></b><p>一條獨立的修改路線。預設的主線叫 <code>main</code>。</p></div>
+<div><b>合併<small>merge</small></b><p>把一條分支的修改併入另一條。</p></div>
+<div><b>遠端<small>remote</small></b><p>放在別處（通常是 GitHub）的倉庫副本，慣例命名為 <code>origin</code>。</p></div>
+<div><b>Clone</b><p>把遠端倉庫完整複製一份到自己電腦。</p></div>
+<div><b>Push／Pull</b><p>把本機的 commit 送上遠端／把遠端的 commit 拿回本機。</p></div>
+<div><b>Pull Request<small>PR</small></b><p>在 GitHub 上提出「請把我這條分支合併進去」的請求，供人審閱。</p></div>
+</div>
 <h2><small>SECTION 1</small>為什麼研究與教學都需要 Git</h2>
 <ul>
 <li><b>可回溯</b>：每一次修改都有紀錄，改壞了可以回到任何一個版本。不再有 <code>final_v3_真的最終版.R</code>。</li>
@@ -28,6 +46,8 @@
 <p>Git 是在你電腦上運作的版本控制工具；GitHub 是放 Git 倉庫的雲端平台，另外提供協作、自動化與網站託管。</p>
 
 <h2><small>SECTION 2</small>三個區域與基本循環</h2>
+<figure class="fig"><svg viewBox="0 0 720 206" role="img" aria-label="Git 的四個位置與搬移指令。比喻：寫紀錄 → 挑出要歸檔的頁 → 蓋章歸檔 → 送一份到總部。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="180.0" y="44.0" text-anchor="middle" class="k">git add</text><text x="362.0" y="44.0" text-anchor="middle" class="k">git commit</text><text x="544.0" y="44.0" text-anchor="middle" class="k">git push</text><rect x="14.0" y="56.0" width="150.0" height="70.0" rx="10" class="bx"/><text x="89.0" y="88.0" text-anchor="middle" class="t">工作目錄</text><text x="89.0" y="105.0" text-anchor="middle" class="m">你正在編輯的檔案</text><line x1="166.0" y1="82.0" x2="194.0" y2="82.0" class="ar"/><rect x="196.0" y="56.0" width="150.0" height="70.0" rx="10" class="bw"/><text x="271.0" y="88.0" text-anchor="middle" class="t">暫存區</text><text x="271.0" y="105.0" text-anchor="middle" class="m">挑好要存檔的修改</text><line x1="348.0" y1="82.0" x2="376.0" y2="82.0" class="ar"/><rect x="378.0" y="56.0" width="150.0" height="70.0" rx="10" class="bb"/><text x="453.0" y="88.0" text-anchor="middle" class="t">本機倉庫</text><text x="453.0" y="105.0" text-anchor="middle" class="m">所有存檔點的歷史</text><line x1="530.0" y1="82.0" x2="558.0" y2="82.0" class="ar"/><rect x="560.0" y="56.0" width="146.0" height="70.0" rx="10" class="bc"/><text x="633.0" y="88.0" text-anchor="middle" class="t">GitHub</text><text x="633.0" y="105.0" text-anchor="middle" class="m">雲端備份與分享</text><line x1="194.0" y1="106.0" x2="166.0" y2="106.0" class="ar dash"/><text x="180.0" y="146.0" text-anchor="middle" class="k">git restore</text><path d="M633 128 V172 H89 V130" class="art"/><text x="380.0" y="192.0" text-anchor="middle" class="m ca">git pull：把 GitHub 上的新版本拿回來</text></svg><figcaption>Git 的四個位置與搬移指令。比喻：寫紀錄 → 挑出要歸檔的頁 → 蓋章歸檔 → 送一份到總部。</figcaption></figure>
+<p>為什麼要多一個「暫存區」？因為你可能同時改了五個檔案，但只想把其中三個相關的修改存成一個 commit。暫存區讓你挑選。</p>
 <div class="widget"><div class="wt">INTERACTIVE · GIT 模擬器</div>
 <div class="row"><button class="btn" id="g1">編輯檔案</button><button class="btn g" id="g2">git add</button><button class="btn g" id="g3">git commit</button><button class="btn g" id="g4">git push</button><button class="btn g" id="g0">重設</button></div>
 <div class="areas">
@@ -63,6 +83,7 @@ git clone &lt;網址&gt;            <span class="c"># 或者複製既有的倉�
 </table>
 
 <h2><small>SECTION 3</small>分支與合併</h2>
+<figure class="fig"><svg viewBox="0 0 720 200" role="img" aria-label="分支讓你在不影響 main 的情況下實驗。這張圖對應下方逐步操作實際跑出來的歷史。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><line x1="70" y1="70" x2="590" y2="70" stroke="#60a5fa" stroke-width="2.5" opacity="1"/><path d="M190 70 C250 70 250 140 310 140" fill="none" stroke="#fbbf24" stroke-width="2.5" /><path d="M310 140 C450 140 500 70 590 70" fill="none" stroke="#fbbf24" stroke-width="2.5" /><circle cx="70.0" cy="70.0" r="13" class="bb"/><circle cx="190.0" cy="70.0" r="13" class="bb"/><circle cx="430.0" cy="70.0" r="13" class="bb"/><circle cx="590.0" cy="70.0" r="13" class="bg"/><circle cx="310.0" cy="140.0" r="13" class="bw"/><text x="70.0" y="44.0" text-anchor="middle" class="m">新增 README</text><text x="190.0" y="44.0" text-anchor="middle" class="m">加入分析腳本</text><text x="430.0" y="44.0" text-anchor="middle" class="m">問候語加上 lab</text><text x="590.0" y="44.0" text-anchor="middle" class="m cg">合併</text><text x="640.0" y="74.0" text-anchor="start" class="s cb">main</text><text x="310.0" y="172.0" text-anchor="middle" class="m">改成中文問候</text><text x="310.0" y="190.0" text-anchor="middle" class="k">feature/greeting</text><text x="206.0" y="122.0" text-anchor="end" class="m ca">① 開分支</text><text x="372.0" y="160.0" text-anchor="start" class="m ca">② 在分支上修改</text><text x="520.0" y="128.0" text-anchor="start" class="m ca">③ 合併回 main</text></svg><figcaption>分支讓你在不影響 main 的情況下實驗。這張圖對應下方逐步操作實際跑出來的歷史。</figcaption></figure>
 <p>分支是一條獨立的開發線。在分支上實驗不會影響 <code>main</code>。</p>
 <pre><code>git switch -c feature/shap-plot   <span class="c"># 建立並切換到新分支</span>
 <span class="c"># ...修改、add、commit...</span>
@@ -75,6 +96,21 @@ git branch -d feature/shap-plot   <span class="c"># 刪除已合併的分支</sp
 <li><b>rebase</b> 能整理出線性歷史，但會改寫 commit；原則是<b>不要 rebase 已經 push 給別人的分支</b>。</li>
 </ul>
 
+<div class="eg"><b class="t">例子：遇到衝突時畫面長這樣（實際輸出）</b>
+<p>兩條分支都改了 <code>analysis.py</code> 的同一行，合併時 Git 無法自動決定要哪一個：</p>
+<pre class="out err"><code>Auto-merging analysis.py
+CONFLICT (content): Merge conflict in analysis.py
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+<p>打開檔案會看到 Git 把兩個版本都留下來，並用記號標出：</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+print("Hello, lab")            <span class="c"># 目前分支（main）的版本</span>
+=======
+print("你好，檢驗室")           <span class="c"># 要合併進來的版本</span>
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/greeting</code></pre>
+<p>解決方法：把這一段改成你要的最終內容，<b>刪掉三行記號</b>，然後：</p>
+<pre><code>git add analysis.py
+git commit -m "合併 feature/greeting：採用中文問候"</code></pre>
+<p>衝突不是錯誤，只是 Git 請你做決定。想放棄這次合併可以執行 <code>git merge --abort</code>。</p></div>
 <h2><small>SECTION 4</small>.gitignore 與絕不能進 Git 的東西</h2>
 <pre><code><span class="c"># .gitignore</span>
 .env
@@ -93,6 +129,8 @@ data/raw/            <span class="c"># 原始資料，尤其是含病人資訊�
 <p>GitHub 的 secret scanning 與 push protection 會攔下常見格式的金鑰，但不要依賴它。</p>
 
 <h2><small>SECTION 5</small>GitHub 協作流程</h2>
+<figure class="fig"><svg viewBox="0 0 720 190" role="img" aria-label="Git 是分散式的：每台電腦都有完整歷史，GitHub 是大家同步的中心。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="20.0" y="56.0" width="170.0" height="70.0" rx="10" class="bb"/><text x="105.0" y="88.0" text-anchor="middle" class="t">你的電腦</text><text x="105.0" y="105.0" text-anchor="middle" class="m">本機倉庫</text><rect x="275.0" y="36.0" width="170.0" height="110.0" rx="10" class="bc"/><text x="360.0" y="88.0" text-anchor="middle" class="t">GitHub</text><text x="360.0" y="105.0" text-anchor="middle" class="m">遠端倉庫（origin）</text><rect x="530.0" y="56.0" width="170.0" height="70.0" rx="10" class="bb"/><text x="615.0" y="88.0" text-anchor="middle" class="t">同事的電腦</text><text x="615.0" y="105.0" text-anchor="middle" class="m">本機倉庫</text><line x1="192.0" y1="78.0" x2="271.0" y2="78.0" class="ar"/><text x="231.5" y="71.0" text-anchor="middle" class="m">git push</text><line x1="271.0" y1="108.0" x2="192.0" y2="108.0" class="art"/><text x="231.5" y="124.0" text-anchor="middle" class="m">git pull</text><line x1="447.0" y1="78.0" x2="526.0" y2="78.0" class="art"/><text x="486.5" y="71.0" text-anchor="middle" class="m">git clone / pull</text><line x1="526.0" y1="108.0" x2="447.0" y2="108.0" class="ar"/><text x="486.5" y="124.0" text-anchor="middle" class="m">git push</text><text x="360.0" y="176.0" text-anchor="middle" class="m">push 是把你的 commit 送上去；pull 是把別人的 commit 拿下來</text></svg><figcaption>Git 是分散式的：每台電腦都有完整歷史，GitHub 是大家同步的中心。</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 720 140" role="img" aria-label="Pull Request 流程。main 永遠保持可運作，所有修改先在分支上通過檢查。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="10.0" y="30.0" width="120.0" height="56.0" rx="10" class="bx"/><text x="70.0" y="55.0" text-anchor="middle" class="t">① 開分支</text><text x="70.0" y="72.0" text-anchor="middle" class="k">git switch -c</text><line x1="132.0" y1="58.0" x2="140.0" y2="58.0" class="ar"/><rect x="142.0" y="30.0" width="120.0" height="56.0" rx="10" class="bx"/><text x="202.0" y="55.0" text-anchor="middle" class="t">② 推上 GitHub</text><text x="202.0" y="72.0" text-anchor="middle" class="k">git push</text><line x1="264.0" y1="58.0" x2="272.0" y2="58.0" class="ar"/><rect x="274.0" y="30.0" width="146.0" height="56.0" rx="10" class="bb"/><text x="347.0" y="55.0" text-anchor="middle" class="t">③ 開 Pull Request</text><text x="347.0" y="72.0" text-anchor="middle" class="m">說明改了什麼</text><line x1="422.0" y1="58.0" x2="430.0" y2="58.0" class="ar"/><rect x="432.0" y="30.0" width="134.0" height="56.0" rx="10" class="bw"/><text x="499.0" y="55.0" text-anchor="middle" class="t">④ 檢查與審閱</text><text x="499.0" y="72.0" text-anchor="middle" class="m">CI 通過 + review</text><line x1="568.0" y1="58.0" x2="576.0" y2="58.0" class="ar"/><rect x="578.0" y="30.0" width="132.0" height="56.0" rx="10" class="bg"/><text x="644.0" y="55.0" text-anchor="middle" class="t">⑤ 合併</text><text x="644.0" y="72.0" text-anchor="middle" class="m">併入 main</text><text x="360.0" y="122.0" text-anchor="middle" class="m">一個 PR 只做一件事，越小越容易審閱</text></svg><figcaption>Pull Request 流程。main 永遠保持可運作，所有修改先在分支上通過檢查。</figcaption></figure>
 <ol>
 <li>從 <code>main</code> 開分支，完成一個小而完整的修改。</li>
 <li><code>git push -u origin 分支名</code>，在 GitHub 開 <b>Pull Request（PR）</b>。</li>
@@ -106,15 +144,133 @@ data/raw/            <span class="c"># 原始資料，尤其是含病人資訊�
 <li><b>gh CLI</b>：<code>gh repo create</code>、<code>gh pr create</code> 讓這些動作不用離開終端機。</li>
 </ul>
 
+<div class="eg"><b class="t">例子：commit 訊息的好與壞</b>
+<div class="cmp">
+<div class="no"><b class="t">✗ 三個月後看不懂</b><pre><code>update
+fix
+改了一些東西
+final 版</code></pre></div>
+<div class="yes"><b class="t">✓ 說明做了什麼、為什麼</b><pre><code>改用 StratifiedGroupKFold 切分
+
+同一位病人的多筆檢體原本會跨摺，
+造成驗證 AUROC 虛高。</code></pre></div>
+</div>
+<p>第一行是 50 字以內的摘要；需要解釋原因時空一行再寫。</p></div>
 <h2><small>SECTION 6</small>GitHub Pages 與 Actions</h2>
+<figure class="fig"><svg viewBox="0 0 720 140" role="img" aria-label="GitHub Pages：把倉庫裡的靜態檔案直接變成網站。這份教材就是這樣發佈的。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="189.0" y="24.0" text-anchor="middle" class="k">git push</text><text x="379.0" y="24.0" text-anchor="middle" class="m">自動建置</text><rect x="14.0" y="34.0" width="150.0" height="56.0" rx="10" class="bx"/><text x="89.0" y="59.0" text-anchor="middle" class="t">你的資料夾</text><text x="89.0" y="76.0" text-anchor="middle" class="m">index.html、assets/</text><line x1="166.0" y1="62.0" x2="210.0" y2="62.0" class="ar"/><rect x="214.0" y="34.0" width="140.0" height="56.0" rx="10" class="bb"/><text x="284.0" y="59.0" text-anchor="middle" class="t">GitHub 倉庫</text><text x="284.0" y="76.0" text-anchor="middle" class="m">main 分支</text><line x1="356.0" y1="62.0" x2="400.0" y2="62.0" class="ar"/><rect x="404.0" y="34.0" width="130.0" height="56.0" rx="10" class="bc"/><text x="469.0" y="59.0" text-anchor="middle" class="t">GitHub Pages</text><text x="469.0" y="76.0" text-anchor="middle" class="m">約 1 分鐘</text><line x1="536.0" y1="62.0" x2="560.0" y2="62.0" class="ar"/><rect x="564.0" y="34.0" width="146.0" height="56.0" rx="10" class="bg"/><text x="637.0" y="59.0" text-anchor="middle" class="t">公開網址</text><text x="637.0" y="76.0" text-anchor="middle" class="m">帳號.github.io/倉庫名</text><text x="360.0" y="122.0" text-anchor="middle" class="m">之後每次 push，網站都會自動更新</text></svg><figcaption>GitHub Pages：把倉庫裡的靜態檔案直接變成網站。這份教材就是這樣發佈的。</figcaption></figure>
 <p><b>GitHub Pages</b> 把倉庫裡的靜態檔案（HTML、CSS、JS）變成網站，這個教材就是這樣發佈的。</p>
 <ol>
 <li>倉庫根目錄放 <code>index.html</code>，push 到 <code>main</code>。</li>
 <li>Settings → Pages → Source 選 Deploy from a branch → <code>main</code> / <code>(root)</code> → Save。</li>
 <li>一兩分鐘後網址為 <code>https://帳號.github.io/倉庫名/</code>。</li>
 </ol>
-<p><b>GitHub Actions</b> 在 push 或 PR 時自動執行工作流程：跑測試、跑 evals、建置 Docker image、部署。設定檔放在 <code>.github/workflows/*.yml</code>（範例見 <a href="system.html">06 的部署章節</a>）。金鑰存在倉庫的 Secrets，不寫進 yml。</p>
+<p><b>GitHub Actions</b> 在 push 或 PR 時自動執行工作流程：跑測試、跑 evals、建置 Docker image、部署。設定檔放在 <code>.github/workflows/*.yml</code>（範例見 <a href="system.html">07 的部署章節</a>）。金鑰存在倉庫的 Secrets，不寫進 yml。</p>
 
+<h2><small>HANDS-ON</small>一步一步：第一個倉庫到發佈網站</h2>
+<p>以下第 3 到第 9 步的輸出是實際執行的結果（commit 編號已換成示意值，每個人的都不同）。</p>
+<ol class="steps">
+<li><h4>安裝 Git</h4>
+<p>Windows 到 <a href="https://git-scm.com/">git-scm.com</a> 下載安裝（一路按下一步即可）；macOS 在終端機輸入 <code>git --version</code> 會提示安裝。完成後確認：</p>
+<pre><code>git --version</code></pre>
+<pre class="out"><code>git version 2.52.0.windows.1</code></pre></li>
+<li><h4>告訴 Git 你是誰（只需做一次）</h4>
+<pre><code>git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre>
+<p>這些資料會記錄在每個 commit 上。</p></li>
+<li><h4>建立倉庫</h4>
+<pre><code>git init my-first-repo
+cd my-first-repo</code></pre>
+<pre class="out"><code>Initialized empty Git repository in /Users/you/my-first-repo/.git/</code></pre>
+<p>資料夾裡多了一個隱藏的 <code>.git</code> 資料夾，所有歷史都存在裡面。不要手動改它。</p></li>
+<li><h4>新增檔案，看狀態</h4>
+<p>在資料夾裡建立 <code>README.md</code>，內容寫一行 <code># 我的第一個專案</code>。然後：</p>
+<pre><code>git status</code></pre>
+<pre class="out"><code>On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	README.md
+
+nothing added to commit but untracked files present (use "git add" to track)</code></pre>
+<p>Untracked 表示 Git 看到這個檔案，但還沒開始管它。Git 的訊息通常會直接告訴你下一步可以打什麼指令。</p></li>
+<li><h4>加入暫存區</h4>
+<pre><code>git add README.md
+git status</code></pre>
+<pre class="out"><code>On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached &lt;file&gt;..." to unstage)
+	new file:   README.md</code></pre></li>
+<li><h4>建立第一個 commit</h4>
+<pre><code>git commit -m "新增 README"</code></pre>
+<pre class="out"><code>[main (root-commit) a1b2c3d] 新增 README
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md</code></pre></li>
+<li><h4>再做一次循環，然後看歷史</h4>
+<p>新增 <code>analysis.py</code>（內容 <code>print("hello")</code>），add、commit，然後：</p>
+<pre><code>git log --oneline</code></pre>
+<pre class="out"><code>e4f5a6b 加入分析腳本
+a1b2c3d 新增 README</code></pre>
+<p>最新的在最上面。這就是你的兩個存檔點。</p></li>
+<li><h4>開分支、修改、合併</h4>
+<p>這裡刻意讓兩條線改到同一行，練習處理衝突：</p>
+<pre><code>git switch -c feature/greeting       <span class="c"># 建立並切到新分支</span>
+<span class="c"># 把 analysis.py 的 hello 改成「你好，檢驗室」</span>
+git commit -am "改成中文問候"         <span class="c"># -a：已追蹤的檔案自動 add</span>
+
+git switch main                      <span class="c"># 回到主線，檔案內容會變回原本的 hello</span>
+<span class="c"># 在 main 上把同一行改成 Hello, lab（模擬同事也改了這一行）</span>
+git commit -am "問候語加上 lab"
+
+git merge feature/greeting</code></pre>
+<pre class="out"><code>Switched to a new branch 'feature/greeting'
+Switched to branch 'main'
+Auto-merging analysis.py
+CONFLICT (content): Merge conflict in analysis.py
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+<p>照第 3 節的例子打開 <code>analysis.py</code>，留下要的那一行、刪掉記號，然後：</p>
+<pre><code>git add analysis.py
+git commit -m "合併 feature/greeting：採用中文問候"</code></pre>
+<p>如果兩條線改的是不同的檔案或不同的行，Git 會自動合併，不會出現衝突。</p></li>
+<li><h4>看分支圖</h4>
+<pre><code>git log --oneline --graph</code></pre>
+<pre class="out"><code>*   0a1b2c3 合併 feature/greeting：採用中文問候
+|\
+| * c7d8e9f 改成中文問候
+* | 9e8d7c6 問候語加上 lab
+|/
+* e4f5a6b 加入分析腳本
+* a1b2c3d 新增 README</code></pre>
+<p>左邊的線就是第 3 節那張分支圖，只是轉成直的：分岔、各自前進、再合併。</p></li>
+<li><h4>推上 GitHub</h4>
+<p>先到 <a href="https://github.com/">github.com</a> 註冊帳號，並安裝 <a href="https://cli.github.com/">GitHub CLI</a>（<code>gh</code>）後登入一次：<code>gh auth login</code>。接著在倉庫資料夾裡：</p>
+<pre><code>gh repo create my-first-repo --public --source . --remote origin
+git push -u origin main</code></pre>
+<pre class="out"><code>https://github.com/你的帳號/my-first-repo
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</code></pre>
+<p>之後每次修改只要 <code>git add</code>、<code>git commit</code>、<code>git push</code> 三步。不想用指令的話，也可以在 GitHub 網站按「New repository」建立後，照頁面顯示的指令操作。</p></li>
+<li><h4>發佈成網站</h4>
+<p>倉庫裡有 <code>index.html</code> 的話，到 GitHub 上該倉庫的 Settings → Pages，Source 選 Deploy from a branch，Branch 選 <code>main</code> 與 <code>/ (root)</code>，按 Save。約一分鐘後就能從 <code>https://你的帳號.github.io/my-first-repo/</code> 看到。</p>
+<p>這份教材就是用同樣的流程發佈的，實際用到的指令是 <code>git init -b main</code>、<code>git add -A</code>、<code>git commit</code>、<code>gh repo create … --public --source . --remote origin</code>、<code>git push -u origin main</code>，再開啟 Pages。</p></li>
+</ol>
+<h3>常見訊息與排除</h3>
+<table>
+<tr><th>訊息</th><th>意思</th><th>處理</th></tr>
+<tr><td><code>fatal: not a git repository (or any of the parent directories): .git</code></td><td>你不在倉庫資料夾裡</td><td>先 <code>cd</code> 到專案資料夾</td></tr>
+<tr><td><code>nothing to commit, working tree clean</code></td><td>沒有任何修改，不是錯誤</td><td>不用處理</td></tr>
+<tr><td><code>Author identity unknown</code></td><td>還沒設定姓名與 email</td><td>執行第 2 步的 <code>git config</code></td></tr>
+<tr><td><code>warning: LF will be replaced by CRLF</code></td><td>Windows 與其他系統的換行符號不同，Git 自動轉換</td><td>可以忽略</td></tr>
+<tr><td><code>! [rejected] main -&gt; main (fetch first)</code></td><td>遠端有你本機沒有的新 commit</td><td>先 <code>git pull</code>，再 push</td></tr>
+<tr><td><code>CONFLICT (content): Merge conflict in …</code></td><td>兩邊改了同一段</td><td>照第 3 節的例子手動解決</td></tr>
+<tr><td>push 時要求帳號密碼或被拒絕</td><td>還沒登入 GitHub</td><td><code>gh auth login</code>，再 <code>gh auth setup-git</code></td></tr>
+<tr><td>不小心 commit 了不該進去的檔案（尚未 push）</td><td></td><td><code>git rm --cached 檔名</code>，把它加進 <code>.gitignore</code>，再 commit</td></tr>
+</table>
 <h2><small>SECTION 7</small>2026 年的 Git 與 GitHub</h2>
 <div class="box n"><b class="t">Git 版本現況（2026-12 查證）</b>
 <ul>
@@ -133,20 +289,20 @@ data/raw/            <span class="c"># 原始資料，尤其是含病人資訊�
 <ul>
 <li>開工前工作目錄是乾淨的（先 commit），方便整批還原。</li>
 <li>讓 agent 在獨立分支或 <code>git worktree</code> 中工作，不直接動 <code>main</code>。</li>
-<li>在 <code>AGENTS.md</code> 寫下測試指令與專案慣例（見 <a href="context.html">03</a>）。</li>
+<li>在 <code>AGENTS.md</code> 寫下測試指令與專案慣例（見 <a href="context.html">03 Context Engineering</a>）。</li>
 <li>合併前自己讀過 diff；CI 必須通過。</li>
 </ul>
 
-<h2><small>QUIZ</small>隨堂測驗</h2>
-<div id="quiz"></div>
-<script type="application/json" id="quiz-data">[
-{"q":"git add 的作用是？","o":["把修改上傳到 GitHub","把修改放進暫存區，準備納入下一個 commit","建立新分支","刪除檔案"],"a":1,"e":"add 是挑選要進入下一個版本的修改；commit 才建立版本；push 才上傳。"},
-{"q":"不小心把 API 金鑰 push 到公開倉庫，第一件事是？","o":["刪掉那個 commit 就好","立刻到供應商後台作廢該金鑰並重新產生","把倉庫改名","等 GitHub 通知"],"a":1,"e":"公開過的金鑰就當作已外洩，歷史即使改寫也可能已被複製。"},
-{"q":"想撤銷一個已經 push 且別人可能已取用的 commit，最安全的是？","o":["git reset --hard 後強制推送","git revert 產生一個抵銷的新 commit","刪除整個倉庫","git rebase -i"],"a":1,"e":"revert 不改寫歷史，對協作者安全。"},
-{"q":"依 Git 專案公布的時程，Git 3.0 預定何時發布？","o":["2026 年 9 月已發布","2026 年 12 月","2027 年春季","尚無任何規劃"],"a":2,"e":"2026 年 12 月是 2.98；2.99 與 3.0 預定在 2027 年春季。"},
-{"q":"下列哪一項最不應該放進 Git 倉庫？","o":["README.md","分析程式碼","含病人識別資訊的原始資料","requirements.txt"],"a":2,"e":"病人資料與金鑰一樣，永遠不進版本控制。"}
-]</script>
 
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>Git 管理存檔點；GitHub 是放倉庫的雲端平台。</li>
+<li>日常循環：修改 → <code>git add</code> → <code>git commit</code> → <code>git push</code>。隨時用 <code>git status</code> 看現況。</li>
+<li>在分支上實驗，確認沒問題再合併回 main；衝突只是請你做選擇。</li>
+<li>金鑰、病人資料、大型檔案永遠不進 Git；先寫好 <code>.gitignore</code>。</li>
+<li>GitHub Pages 能把倉庫裡的靜態檔案直接變成網站。</li>
+<li>讓 AI agent 改程式之前先 commit，合併前自己讀過 diff。</li>
+</ul>
 <h2><small>SOURCES</small>資料來源</h2>
 <ul class="src">
 <li><span class="p1">一手</span><a href="https://about.gitlab.com/blog/whats-new-in-git-2-56-0/">GitLab：What's new in Git 2.56.0?（含 Git 3.0 時程表）</a></li>

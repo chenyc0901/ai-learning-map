@@ -18,6 +18,24 @@
 <div class="lesson">
 <aside class="toc"></aside>
 <main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>讓 LLM 回答問題前，先去你的文件裡找出相關段落，再根據那些段落作答。</p></div>
+<div><b>生活比喻</b><p>閉書考只能靠記憶，可能記錯或記到舊版；開書考可以先翻到對的那一頁再作答，還能註明出自第幾頁。RAG 就是讓模型開書考。</p></div>
+<div><b>需要先會什麼</b><p><a href="context.html">03 Context Engineering</a> 的 context window 概念；<a href="math.html">00 數學</a> 的向量與 cosine 相似度。</p></div>
+<div><b>學完能做到</b><p>把一批講義或文獻做成可以提問的知識庫，並用數字說明它找得準不準、答得對不對。</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 720 214" role="img" aria-label="RAG 把閉書考變成開書考：先翻到對的那一頁，再根據那一頁作答。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="20.0" y="26.0" text-anchor="start" class="h">沒有 RAG：閉書考</text><rect x="20.0" y="38.0" width="150.0" height="44.0" rx="10" class="bx"/><text x="95.0" y="65.0" text-anchor="middle" class="t">問題</text><line x1="172.0" y1="60.0" x2="226.0" y2="60.0" class="ar"/><rect x="230.0" y="38.0" width="170.0" height="44.0" rx="10" class="ba"/><text x="315.0" y="57.0" text-anchor="middle" class="t">LLM</text><text x="315.0" y="74.0" text-anchor="middle" class="m">只憑訓練時的記憶</text><line x1="402.0" y1="60.0" x2="456.0" y2="60.0" class="ar"/><rect x="460.0" y="38.0" width="240.0" height="44.0" rx="10" class="br"/><text x="580.0" y="65.0" text-anchor="middle" class="t">可能答錯、過時或編造</text><text x="20.0" y="124.0" text-anchor="start" class="h">有 RAG：開書考</text><rect x="20.0" y="136.0" width="100.0" height="54.0" rx="10" class="bx"/><text x="70.0" y="168.0" text-anchor="middle" class="t">問題</text><line x1="122.0" y1="163.0" x2="146.0" y2="163.0" class="ar"/><rect x="150.0" y="136.0" width="130.0" height="54.0" rx="10" class="bw"/><text x="215.0" y="160.0" text-anchor="middle" class="t">檢索</text><text x="215.0" y="177.0" text-anchor="middle" class="m">翻你的文件</text><line x1="282.0" y1="163.0" x2="306.0" y2="163.0" class="ar"/><rect x="310.0" y="136.0" width="160.0" height="54.0" rx="10" class="bc"/><text x="390.0" y="160.0" text-anchor="middle" class="t">相關段落 + 問題</text><text x="390.0" y="177.0" text-anchor="middle" class="m">一起放進 context</text><line x1="472.0" y1="163.0" x2="496.0" y2="163.0" class="ar"/><rect x="500.0" y="136.0" width="80.0" height="54.0" rx="10" class="ba"/><text x="540.0" y="168.0" text-anchor="middle" class="t">LLM</text><line x1="582.0" y1="163.0" x2="602.0" y2="163.0" class="ar"/><rect x="606.0" y="136.0" width="100.0" height="54.0" rx="10" class="bg"/><text x="656.0" y="160.0" text-anchor="middle" class="t">答案</text><text x="656.0" y="177.0" text-anchor="middle" class="m">附出處、可查證</text></svg><figcaption>RAG 把閉書考變成開書考：先翻到對的那一頁，再根據那一頁作答。</figcaption></figure>
+<div class="gloss">
+<div><b>LLM</b><p>大型語言模型，如 Claude、GPT、Gemini。根據輸入的文字產生接續的文字。</p></div>
+<div><b>幻覺<small>hallucination</small></b><p>模型產生看似合理、實際上沒有依據或錯誤的內容。</p></div>
+<div><b>Chunk<small>片段</small></b><p>把長文件切成的小段，是檢索的單位。</p></div>
+<div><b>Embedding</b><p>把一段文字轉成一個向量，語意相近的文字向量也相近。</p></div>
+<div><b>向量資料庫</b><p>專門存放向量、並能快速找出「最相近的幾個」的資料庫。</p></div>
+<div><b>檢索<small>retrieval</small></b><p>依問題找出最相關的幾個片段。</p></div>
+<div><b>Rerank</b><p>對初步找到的片段，用更精準但較慢的模型重新排序。</p></div>
+<div><b>Grounding</b><p>要求答案必須有檢索內容作為依據。</p></div>
+</div>
 <h2><small>SECTION 1</small>LLM 的基本事實</h2>
 <ul>
 <li><b>Token</b>：模型讀寫的單位，計費與長度上限都以 token 計。中文一個字常是 1–2 個 token。</li>
@@ -29,8 +47,15 @@
 <div class="box"><b class="t">什麼時候不需要 RAG</b>
 <p>如果全部資料只有幾十頁，直接整份放進 context（配合 prompt caching）通常更簡單也更準。資料量大、常更新、需要權限控管或需要引用出處時，才值得建檢索系統。</p></div>
 
+<h3>RAG 的兩個階段</h3>
+<figure class="fig"><svg viewBox="0 0 720 222" role="img" aria-label="RAG 分成兩個階段：事先把文件整理進資料庫，之後每次提問再去查。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="20.0" y="24.0" text-anchor="start" class="h">階段一：建庫（事先做，文件更新時重做）</text><rect x="20.0" y="36.0" width="92.0" height="48.0" rx="10" class="bx"/><text x="66.0" y="57.0" text-anchor="middle" class="t">文件</text><text x="66.0" y="74.0" text-anchor="middle" class="m">PDF、講義</text><line x1="114.0" y1="60.0" x2="126.0" y2="60.0" class="ar"/><rect x="130.0" y="36.0" width="96.0" height="48.0" rx="10" class="bx"/><text x="178.0" y="57.0" text-anchor="middle" class="t">解析</text><text x="178.0" y="74.0" text-anchor="middle" class="m">轉成乾淨文字</text><line x1="228.0" y1="60.0" x2="240.0" y2="60.0" class="ar"/><rect x="244.0" y="36.0" width="92.0" height="48.0" rx="10" class="bx"/><text x="290.0" y="57.0" text-anchor="middle" class="t">切塊</text><text x="290.0" y="74.0" text-anchor="middle" class="m">分成小段</text><line x1="338.0" y1="60.0" x2="350.0" y2="60.0" class="ar"/><rect x="354.0" y="36.0" width="116.0" height="48.0" rx="10" class="bb"/><text x="412.0" y="57.0" text-anchor="middle" class="t">Embedding</text><text x="412.0" y="74.0" text-anchor="middle" class="m">每段變成向量</text><line x1="472.0" y1="60.0" x2="484.0" y2="60.0" class="ar"/><rect x="488.0" y="36.0" width="140.0" height="48.0" rx="10" class="bw"/><text x="558.0" y="57.0" text-anchor="middle" class="t">向量資料庫</text><text x="558.0" y="74.0" text-anchor="middle" class="m">存起來備查</text><path d="M558 86 V110 H322 V134" class="ar dash"/><text x="20.0" y="128.0" text-anchor="start" class="h">階段二：查詢（每次有人提問）</text><rect x="20.0" y="138.0" width="84.0" height="48.0" rx="10" class="bx"/><text x="62.0" y="167.0" text-anchor="middle" class="t">問題</text><line x1="106.0" y1="162.0" x2="118.0" y2="162.0" class="ar"/><rect x="122.0" y="138.0" width="116.0" height="48.0" rx="10" class="bb"/><text x="180.0" y="159.0" text-anchor="middle" class="t">Embedding</text><text x="180.0" y="176.0" text-anchor="middle" class="m">問題也變向量</text><line x1="240.0" y1="162.0" x2="252.0" y2="162.0" class="ar"/><rect x="256.0" y="138.0" width="134.0" height="48.0" rx="10" class="bw"/><text x="323.0" y="159.0" text-anchor="middle" class="t">找最相近的 k 段</text><text x="323.0" y="176.0" text-anchor="middle" class="m">到資料庫比對</text><line x1="392.0" y1="162.0" x2="404.0" y2="162.0" class="ar"/><rect x="408.0" y="138.0" width="118.0" height="48.0" rx="10" class="bc"/><text x="467.0" y="159.0" text-anchor="middle" class="t">組成 prompt</text><text x="467.0" y="176.0" text-anchor="middle" class="m">段落 + 問題</text><line x1="528.0" y1="162.0" x2="540.0" y2="162.0" class="ar"/><rect x="544.0" y="138.0" width="64.0" height="48.0" rx="10" class="ba"/><text x="576.0" y="167.0" text-anchor="middle" class="t">LLM</text><line x1="610.0" y1="162.0" x2="622.0" y2="162.0" class="ar"/><rect x="626.0" y="138.0" width="80.0" height="48.0" rx="10" class="bg"/><text x="666.0" y="159.0" text-anchor="middle" class="t">答案</text><text x="666.0" y="176.0" text-anchor="middle" class="m">附出處</text></svg><figcaption>RAG 分成兩個階段：事先把文件整理進資料庫，之後每次提問再去查。</figcaption></figure>
 <h2><small>SECTION 2</small>Embedding 與向量資料庫</h2>
 <p>Embedding 模型把一段文字轉成一個向量（幾百到幾千維）。語意相近的文字，向量的方向也相近，所以「找相關段落」變成「找最近的向量」，常用餘弦相似度衡量。</p>
+<figure class="fig"><svg viewBox="0 0 720 292" role="img" aria-label="Embedding 把文字放進一個「語意空間」。檢索就是找出離問題最近的幾個點（位置為示意）。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="20.0" y="16.0" width="460.0" height="262.0" rx="10" class="bx"/><circle cx="145.0" cy="100.0" r="66" class="bd"/><circle cx="366.0" cy="100.0" r="60" class="bd"/><circle cx="245.0" cy="214.0" r="56" class="bd"/><text x="145.0" y="54.0" text-anchor="middle" class="m ca">肝臟相關</text><text x="366.0" y="58.0" text-anchor="middle" class="m ca">腎臟相關</text><text x="245.0" y="176.0" text-anchor="middle" class="m ca">血糖相關</text><circle cx="112.0" cy="84.0" r="5" fill="#60a5fa"/><text x="121.0" y="88.0" text-anchor="start" class="s">ALT</text><circle cx="168.0" cy="78.0" r="5" fill="#60a5fa"/><text x="177.0" y="82.0" text-anchor="start" class="s">AST</text><circle cx="104.0" cy="124.0" r="5" fill="#60a5fa"/><text x="113.0" y="128.0" text-anchor="start" class="s">膽紅素</text><circle cx="176.0" cy="118.0" r="5" fill="#60a5fa"/><text x="185.0" y="122.0" text-anchor="start" class="s">肝炎</text><circle cx="340.0" cy="86.0" r="5" fill="#60a5fa"/><text x="349.0" y="90.0" text-anchor="start" class="s">肌酸酐</text><circle cx="392.0" cy="104.0" r="5" fill="#60a5fa"/><text x="401.0" y="108.0" text-anchor="start" class="s">eGFR</text><circle cx="344.0" cy="126.0" r="5" fill="#60a5fa"/><text x="353.0" y="130.0" text-anchor="start" class="s">BUN</text><circle cx="214.0" cy="206.0" r="5" fill="#60a5fa"/><text x="223.0" y="210.0" text-anchor="start" class="s">HbA1c</text><circle cx="268.0" cy="198.0" r="5" fill="#60a5fa"/><text x="277.0" y="202.0" text-anchor="start" class="s">血糖</text><circle cx="236.0" cy="240.0" r="5" fill="#60a5fa"/><text x="245.0" y="244.0" text-anchor="start" class="s">胰島素</text><circle cx="140.0" cy="146.0" r="7" fill="#fbbf24"/><text x="152.0" y="150.0" text-anchor="start" class="s cw">問：肝功能異常</text><text x="600.0" y="52.0" text-anchor="middle" class="s">每段文字變成空間中的一個點</text><text x="600.0" y="74.0" text-anchor="middle" class="s ca">意思相近 → 距離近</text><text x="600.0" y="124.0" text-anchor="middle" class="m">「肝功能異常」和 ALT、AST</text><text x="600.0" y="142.0" text-anchor="middle" class="m">沒有共用任何字，</text><text x="600.0" y="160.0" text-anchor="middle" class="m">但落在同一區，</text><text x="600.0" y="178.0" text-anchor="middle" class="m cw">所以語意檢索找得到</text><text x="600.0" y="232.0" text-anchor="middle" class="m">實際的向量有上千維，</text><text x="600.0" y="250.0" text-anchor="middle" class="m">這裡壓成 2 維示意</text></svg><figcaption>Embedding 把文字放進一個「語意空間」。檢索就是找出離問題最近的幾個點（位置為示意）。</figcaption></figure>
+<div class="eg"><b class="t">例子：用兩個數字的向量算相似度</b>
+<p>假設三段文字的 embedding 只有 2 維：a = (0.9, 0.2)、b = (0.8, 0.3)、c = (0.1, 0.9)。</p>
+<div class="calc">cos(a, b) = (0.9×0.8 + 0.2×0.3) / (0.922 × 0.854) = 0.78 / 0.787 = <b>0.99</b>　→ 幾乎同方向，很相似<br>cos(a, c) = (0.9×0.1 + 0.2×0.9) / (0.922 × 0.906) = 0.27 / 0.835 = <b>0.32</b>　→ 不太相關</div>
+<p>如果 a 是問題，檢索就會把 b 排在 c 前面。實際的向量有上千個數字，算法完全一樣。圖解見 <a href="math.html">00 數學</a> 第 1 節。</p></div>
 <div class="cols">
 <div><h4>選 embedding 模型</h4><p>看三件事：是否支援你的語言（繁中與英文醫學術語混用）、向量維度與成本、在<b>你自己的題目</b>上的檢索表現。公開排行榜只能當初選。</p></div>
 <div><h4>向量資料庫</h4><p>用 HNSW 等近似最近鄰索引加速搜尋。入門首選是 PostgreSQL + pgvector（資料與向量同一個資料庫）；也有 Qdrant、Milvus、Weaviate、Chroma 等專用系統。</p></div>
@@ -58,6 +83,13 @@
 <li><b>補上脈絡</b>：片段單獨看常常語意不全（「該酵素的活性在此條件下降低」是哪個酵素？）。在每個片段前加上文件標題與章節，或用 LLM 產生一句定位說明再做 embedding（Anthropic 在 2024 年提出的 contextual retrieval）。</li>
 <li><b>embedding 並寫入索引</b>，同時建立關鍵字索引。</li>
 </ol>
+<figure class="fig"><svg viewBox="0 0 720 150" role="img" aria-label="切塊時讓相鄰片段重疊一小段，避免一句話剛好被切在邊界而兩邊都不完整。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="360.0" y="28.0" text-anchor="middle" class="m">原始文件</text><rect x="20.0" y="36.0" width="680.0" height="24.0" rx="4" class="bx"/><rect x="230.0" y="36.0" width="50.0" height="24.0" rx="0" class="bw"/><rect x="440.0" y="36.0" width="50.0" height="24.0" rx="0" class="bw"/><text x="255.0" y="76.0" text-anchor="middle" class="m cw">重疊</text><text x="465.0" y="76.0" text-anchor="middle" class="m cw">重疊</text><rect x="20.0" y="86.0" width="260.0" height="24.0" rx="4" class="bb"/><text x="150.0" y="103.0" text-anchor="middle" class="s">chunk 1</text><rect x="230.0" y="116.0" width="260.0" height="24.0" rx="4" class="ba"/><text x="360.0" y="133.0" text-anchor="middle" class="s">chunk 2</text><rect x="440.0" y="86.0" width="260.0" height="24.0" rx="4" class="bb"/><text x="570.0" y="103.0" text-anchor="middle" class="s">chunk 3</text></svg><figcaption>切塊時讓相鄰片段重疊一小段，避免一句話剛好被切在邊界而兩邊都不完整。</figcaption></figure>
+<div class="eg"><b class="t">例子：為什麼片段要補上脈絡</b>
+<div class="cmp">
+<div class="no"><b class="t">✗ 原始片段</b><p>「該酵素的活性在此條件下降低約 40%，因此建議檢體在 2 小時內完成分析。」</p><p>哪個酵素？什麼條件？單獨看這段，檢索和模型都無從判斷。</p></div>
+<div class="yes"><b class="t">✓ 補上定位說明後</b><p>「【臨床生化學 第 7 章 酵素分析／檢體保存】本段說明乳酸去氫酶（LDH）在室溫全血中的穩定性。該酵素的活性在此條件下降低約 40%……」</p><p>問「LDH 檢體可以放多久」就找得到了。</p></div>
+</div>
+<p>（文字為教學示意，非實際數據。）</p></div>
 <div class="widget"><div class="wt">INTERACTIVE · 切塊大小</div>
 <div class="sl"><label>每塊字數</label><input type="range" id="cs" min="20" max="140" value="60" step="10"><span id="csv"></span></div>
 <div id="cso"></div>
@@ -72,12 +104,29 @@
 <li><b>Reranker</b>：cross-encoder 模型把「問題 + 片段」一起讀，判斷相關性比向量比對準，但較慢，所以只用在候選名單上。</li>
 <li><b>中文注意</b>：PostgreSQL 內建的全文檢索不會做中文斷詞，需要加裝斷詞擴充或改用 bigram／trigram 索引。</li>
 </ul>
+<h3>RRF 怎麼把兩份排名合起來</h3>
+<figure class="fig"><svg viewBox="0 0 720 226" role="img" aria-label="Reciprocal Rank Fusion：只看名次、不看原始分數，把兩份排名合成一份。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="90.0" y="30.0" text-anchor="middle" class="h">關鍵字（BM25）排名</text><text x="250.0" y="30.0" text-anchor="middle" class="h">向量排名</text><text x="620.0" y="30.0" text-anchor="middle" class="h">融合後的排名</text><rect x="30.0" y="44.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="90.0" y="63.0" text-anchor="middle" class="t">1. 文件 A</text><rect x="30.0" y="80.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="90.0" y="99.0" text-anchor="middle" class="t">2. 文件 B</text><rect x="30.0" y="116.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="90.0" y="135.0" text-anchor="middle" class="t">3. 文件 C</text><rect x="30.0" y="152.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="90.0" y="171.0" text-anchor="middle" class="t">4. 文件 D</text><rect x="190.0" y="44.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="250.0" y="63.0" text-anchor="middle" class="t">1. 文件 C</text><rect x="190.0" y="80.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="250.0" y="99.0" text-anchor="middle" class="t">2. 文件 A</text><rect x="190.0" y="116.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="250.0" y="135.0" text-anchor="middle" class="t">3. 文件 E</text><rect x="190.0" y="152.0" width="120.0" height="28.0" rx="10" class="bx"/><text x="250.0" y="171.0" text-anchor="middle" class="t">4. 文件 B</text><rect x="540.0" y="44.0" width="160.0" height="27.0" rx="10" class="bg"/><text x="620.0" y="62.5" text-anchor="middle" class="t">1. 文件 A　0.0325</text><rect x="540.0" y="78.0" width="160.0" height="27.0" rx="10" class="bg"/><text x="620.0" y="96.5" text-anchor="middle" class="t">2. 文件 C　0.0323</text><rect x="540.0" y="112.0" width="160.0" height="27.0" rx="10" class="bg"/><text x="620.0" y="130.5" text-anchor="middle" class="t">3. 文件 B　0.0318</text><rect x="540.0" y="146.0" width="160.0" height="27.0" rx="10" class="bx"/><text x="620.0" y="164.5" text-anchor="middle" class="t">4. 文件 E　0.0159</text><rect x="540.0" y="180.0" width="160.0" height="27.0" rx="10" class="bx"/><text x="620.0" y="198.5" text-anchor="middle" class="t">5. 文件 D　0.0156</text><line x1="314.0" y1="76.0" x2="348.0" y2="76.0" class="ar"/><rect x="352.0" y="46.0" width="146.0" height="60.0" rx="10" class="bc"/><text x="425.0" y="73.0" text-anchor="middle" class="t">RRF 分數</text><text x="425.0" y="90.0" text-anchor="middle" class="m">Σ 1 / (60 + 名次)</text><line x1="500.0" y1="76.0" x2="536.0" y2="76.0" class="ar"/><text x="425.0" y="140.0" text-anchor="middle" class="k">A：1/61 + 1/62 = 0.0325</text><text x="425.0" y="160.0" text-anchor="middle" class="k">C：1/63 + 1/61 = 0.0323</text><text x="425.0" y="180.0" text-anchor="middle" class="k">B：1/62 + 1/64 = 0.0318</text><text x="425.0" y="200.0" text-anchor="middle" class="k">E：只出現一次 = 0.0159</text><text x="170.0" y="206.0" text-anchor="middle" class="m">兩邊都排前面的文件，分數最高</text></svg><figcaption>Reciprocal Rank Fusion：只看名次、不看原始分數，把兩份排名合成一份。</figcaption></figure>
 <div class="widget"><div class="wt">INTERACTIVE · 迷你檢索器</div>
 <div class="row"><input class="q" id="rq" value="ALT 升高代表什麼"><button class="btn" id="rb">檢索</button></div>
 <div id="rr"></div>
 <p style="font-size:13px;color:var(--mut);margin:8px 0 0">這是簡化的關鍵字比對（字元 bigram + IDF 加權），用來體會「檢索 = 排序」。試試「肝功能異常」：沒有共同字詞就找不到，這正是需要向量檢索的原因。片段為教學示意文字。</p>
 </div>
 
+<h3>最後一步：把片段交給模型</h3>
+<div class="eg"><b class="t">例子：生成階段的 prompt 與理想的回答</b>
+<pre><code>你是臨床生化學課程的助教。只根據 &lt;資料&gt; 內的片段回答，
+每個重點後面用 [編號] 標出依據的片段。資料中找不到答案時，直接說「資料中沒有提到」。
+
+&lt;資料&gt;
+[1]（肝功能檢驗 p.3）ALT 主要存在於肝細胞，肝細胞受損時血清 ALT 活性升高……
+[2]（肝功能檢驗 p.4）AST 存在於肝臟、心肌與骨骼肌，升高時需搭配 ALT 判讀來源。
+&lt;/資料&gt;
+
+問題：ALT 和 AST 哪一個對肝臟比較專一？</code></pre>
+<p>理想的回答：</p>
+<pre class="out"><code>ALT 對肝臟比較專一。ALT 主要存在於肝細胞 [1]，而 AST 除了肝臟也存在於心肌與骨骼肌，
+所以 AST 升高時需要搭配 ALT 才能判斷來源 [2]。</code></pre>
+<p>使用者可以點 [1]、[2] 回到原始段落查證。這是 RAG 相對於直接問模型最大的價值。</p></div>
 <h2><small>SECTION 5</small>進階架構：先有證據再加複雜度</h2>
 <table>
 <tr><th>做法</th><th>解決什麼</th><th>代價</th></tr>
@@ -90,6 +139,7 @@
 
 <h2><small>SECTION 6</small>RAG Evaluation</h2>
 <p>RAG 有兩個會壞的地方，要分開量。</p>
+<figure class="fig"><svg viewBox="0 0 720 222" role="img" aria-label="RAG 有兩個會出錯的地方，要分開評估，才知道該修哪一段。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="175.0" y="24.0" text-anchor="middle" class="h">① 檢索評估：找對了嗎？</text><rect x="20.0" y="42.0" width="120.0" height="40.0" rx="10" class="bx"/><text x="80.0" y="67.0" text-anchor="middle" class="t">問題</text><line x1="142.0" y1="62.0" x2="186.0" y2="62.0" class="ar"/><rect x="190.0" y="42.0" width="150.0" height="40.0" rx="10" class="bw"/><text x="265.0" y="67.0" text-anchor="middle" class="t">檢索出的前 k 段</text><line x1="265.0" y1="84.0" x2="265.0" y2="108.0" class="ln dash"/><text x="300.0" y="100.0" text-anchor="middle" class="m">比對</text><rect x="190.0" y="110.0" width="150.0" height="40.0" rx="10" class="bg"/><text x="265.0" y="135.0" text-anchor="middle" class="t">應該命中的段落</text><text x="175.0" y="182.0" text-anchor="middle" class="m">Recall@k：正確段落有進前 k 名嗎？</text><text x="175.0" y="202.0" text-anchor="middle" class="m">MRR：正確段落排在第幾名？</text><line x1="360.0" y1="10.0" x2="360.0" y2="212.0" class="ln dash"/><text x="540.0" y="24.0" text-anchor="middle" class="h">② 生成評估：答對了嗎？</text><rect x="380.0" y="42.0" width="130.0" height="40.0" rx="10" class="bw"/><text x="445.0" y="67.0" text-anchor="middle" class="t">檢索出的段落</text><rect x="380.0" y="110.0" width="130.0" height="40.0" rx="10" class="bg"/><text x="445.0" y="135.0" text-anchor="middle" class="t">標準答案</text><rect x="566.0" y="74.0" width="130.0" height="46.0" rx="10" class="ba"/><text x="631.0" y="102.0" text-anchor="middle" class="t">模型的回答</text><line x1="564" y1="90" x2="512" y2="66" stroke="#93a4bf" stroke-width="1.5" opacity="1"/><line x1="564" y1="106" x2="512" y2="128" stroke="#93a4bf" stroke-width="1.5" opacity="1"/><text x="540.0" y="182.0" text-anchor="middle" class="m">Faithfulness：每一句在段落裡都有依據嗎？</text><text x="540.0" y="202.0" text-anchor="middle" class="m">Correctness：和標準答案一致嗎？</text></svg><figcaption>RAG 有兩個會出錯的地方，要分開評估，才知道該修哪一段。</figcaption></figure>
 <table>
 <tr><th>階段</th><th>指標</th><th>問的問題</th></tr>
 <tr><td rowspan="2">檢索</td><td>Recall@k、Hit rate</td><td>正確段落有沒有進入前 k 名？</td></tr>
@@ -104,6 +154,22 @@
 <li><b>每次改動都重跑</b>（換切塊、換模型、改 prompt），用數字決定，而不是看幾個例子的感覺。Ragas、DeepEval 等工具有現成的指標實作。</li>
 </ol>
 
+<div class="eg"><b class="t">例子：手算 Recall@3 與 MRR</b>
+<p>三個測試題，每題都知道「正確答案在哪一個片段」。檢索結果如下：</p>
+<table>
+<tr><th>題目</th><th>正確片段排在第幾名</th><th>有進前 3 名嗎</th><th>1 / 名次</th></tr>
+<tr><td>Q1</td><td>第 1 名</td><td>有</td><td>1.000</td></tr>
+<tr><td>Q2</td><td>第 3 名</td><td>有</td><td>0.333</td></tr>
+<tr><td>Q3</td><td>第 5 名</td><td>沒有</td><td>0.200</td></tr>
+</table>
+<div class="calc">Recall@3 = 有進前 3 名的題數 / 總題數 = 2 / 3 = <b>0.67</b><br>MRR = (1.000 + 0.333 + 0.200) / 3 = <b>0.51</b></div>
+<p>Recall@3 告訴你「如果只把前 3 段交給模型，有三分之一的題目根本沒拿到正確資料」。這種題目不管模型多強都答不好，要修的是檢索。</p></div>
+<div class="eg"><b class="t">例子：Faithfulness 的好與壞</b>
+<p>檢索到的片段只有：「HbA1c 反映過去約二到三個月的平均血糖，不受單次進食影響。」</p>
+<div class="cmp">
+<div class="yes"><b class="t">✓ 忠實</b><p>「HbA1c 反映過去兩到三個月的平均血糖，所以不需要空腹抽血。」</p><p>每一句都能從片段推得。</p></div>
+<div class="no"><b class="t">✗ 不忠實</b><p>「HbA1c 反映過去兩到三個月的平均血糖，診斷糖尿病的標準是 6.5% 以上。」</p><p>後半句也許是對的，但片段裡沒有。這就是模型用自己的記憶補充，在 RAG 系統裡算缺失。</p></div>
+</div></div>
 <h2><small>SECTION 7</small>安全與權限</h2>
 <ul>
 <li><b>權限過濾在檢索層做</b>：使用者無權看的文件不能被檢索出來，不能只靠 prompt 叫模型不要說。</li>
@@ -111,6 +177,63 @@
 <li><b>個資</b>：含病人資訊的文件必須先去識別化，並確認資料能否送到外部 API。</li>
 </ul>
 
+<h2><small>HANDS-ON</small>一步一步：十分鐘做出最小的檢索器</h2>
+<p>先不用 API 金鑰、不用向量資料庫，只用 scikit-learn 做一個關鍵字檢索器，體會「建索引 → 檢索 → 組 prompt」的流程。前四步的輸出是實際執行的結果。</p>
+<ol class="steps">
+<li><h4>準備幾個片段</h4>
+<pre><code>chunks = [
+    <span class="s">"ALT 主要存在於肝細胞，肝細胞受損時血清 ALT 活性升高，是肝臟損傷較專一的指標。"</span>,
+    <span class="s">"AST 存在於肝臟、心肌與骨骼肌，升高時需搭配 ALT 判讀來源。"</span>,
+    <span class="s">"血清肌酸酐由肌肉代謝產生並經腎絲球過濾，常用來估算 eGFR。"</span>,
+    <span class="s">"HbA1c 反映過去約二到三個月的平均血糖，不受單次進食影響。"</span>,
+    <span class="s">"Westgard 多規則用於判斷品管結果是否失控，例如 1-3s 與 2-2s 規則。"</span>,
+]</code></pre></li>
+<li><h4>建立索引</h4>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> sklearn.feature_extraction.text <span class="k">import</span> TfidfVectorizer
+<span class="k">from</span> sklearn.metrics.pairwise <span class="k">import</span> cosine_similarity
+
+<span class="c"># 中文沒有空格，所以用「連續 2–3 個字」當作詞</span>
+vec = TfidfVectorizer(analyzer=<span class="s">"char"</span>, ngram_range=(2, 3))
+M = vec.fit_transform(chunks)
+<span class="k">print</span>(M.shape)</code></pre>
+<pre class="out"><code>(5, 320)</code></pre>
+<p>5 個片段，每個變成一個 320 維的向量（每一維對應一個字詞組合）。這就是一個迷你的「向量資料庫」。</p></li>
+<li><h4>寫檢索函式並提問</h4>
+<pre><code><span class="k">def</span> search(q, k=2):
+    s = cosine_similarity(vec.transform([q]), M)[0]      <span class="c"># 問題和每個片段的相似度</span>
+    top = np.argsort(s)[::-1][:k]                        <span class="c"># 取分數最高的 k 個</span>
+    <span class="k">return</span> [(int(i), round(float(s[i]), 3)) <span class="k">for</span> i <span class="k">in</span> top]
+
+<span class="k">for</span> q <span class="k">in</span> [<span class="s">"ALT 升高代表什麼"</span>, <span class="s">"HbA1c 可以看多久的血糖"</span>, <span class="s">"品管失控怎麼判斷"</span>]:
+    <span class="k">print</span>(q, <span class="s">"-&gt;"</span>, search(q))</code></pre>
+<pre class="out"><code>ALT 升高代表什麼 -&gt; [(0, 0.385), (1, 0.301)]
+HbA1c 可以看多久的血糖 -&gt; [(3, 0.412), (4, 0.0)]
+品管失控怎麼判斷 -&gt; [(4, 0.186), (3, 0.0)]</code></pre>
+<p>每一組是（片段編號, 分數）。三題的第一名都是正確的片段。</p></li>
+<li><h4>找一個會失敗的問題</h4>
+<pre><code><span class="k">print</span>(search(<span class="s">"肝功能異常"</span>))</code></pre>
+<pre class="out"><code>[(4, 0.0), (3, 0.0)]</code></pre>
+<p>分數全部是 0。片段 0 明明在講肝臟，但裡面沒有「肝功能」或「異常」這些字，關鍵字檢索就找不到。這正是需要 embedding（語意檢索）的原因，也是實務上兩種並用的理由。</p></li>
+<li><h4>把檢索結果組成 prompt 交給 LLM</h4>
+<pre><code>q = <span class="s">"ALT 升高代表什麼"</span>
+context = <span class="s">"\n"</span>.join(f<span class="s">"[{i}] {chunks[i]}"</span> <span class="k">for</span> i, _ <span class="k">in</span> search(q))
+prompt = f<span class="s">"只根據下列資料回答，並標出依據的編號。\n&lt;資料&gt;\n{context}\n&lt;/資料&gt;\n問題：{q}"</span>
+<span class="c"># 接著把 prompt 送給模型 API，寫法見 07 Full Stack AI</span></code></pre>
+<p>這一步需要模型的 API 金鑰，沒有在此實際呼叫。</p></li>
+<li><h4>升級路線</h4>
+<p>把第 2 步的 TF-IDF 換成 embedding 模型、把 <code>M</code> 換成 pgvector，就是正式的向量檢索；兩者並用再加 rerank，就是本頁第 4 節的完整流程。每換一個元件，都用同一組測試題比較 Recall@k。</p></li>
+</ol>
+<h3>常見問題與排除</h3>
+<table>
+<tr><th>狀況</th><th>可能原因</th><th>先檢查什麼</th></tr>
+<tr><td>明明文件有寫，卻檢索不到</td><td>切塊把關鍵句切斷；用詞不同；解析時漏掉表格</td><td>直接搜尋原文字串，看它落在哪個片段、內容是否完整</td></tr>
+<tr><td>找到了正確片段，答案還是錯</td><td>片段太多互相干擾；prompt 沒要求依據資料</td><td>只給那一個片段再問一次</td></tr>
+<tr><td>答案有超出資料的內容</td><td>模型用自己的知識補充</td><td>prompt 加上「找不到就說沒有」，並量 faithfulness</td></tr>
+<tr><td>PDF 解析出來是亂碼或順序錯亂</td><td>掃描檔、雙欄排版、表格</td><td>換解析工具或先 OCR；表格轉成 Markdown</td></tr>
+<tr><td>中文關鍵字搜尋沒有結果</td><td>全文檢索沒有做中文斷詞</td><td>改用 bigram／trigram，或加裝斷詞擴充</td></tr>
+<tr><td>專有名詞、縮寫查不到</td><td>純向量檢索對精確字串不敏感</td><td>加入關鍵字檢索做混合</td></tr>
+</table>
 <h2><small>PROJECT · 3 月</small>實作：醫學專業知識庫</h2>
 <table>
 <tr><th>週次</th><th>目標</th><th>產出</th></tr>
@@ -122,16 +245,16 @@
 <div class="box"><b class="t">完成標準</b>
 <p>能用數字回答「加了 rerank 之後 Recall@5 從多少變成多少」，並且每個答案都能點回原始段落。</p></div>
 
-<h2><small>QUIZ</small>隨堂測驗</h2>
-<div id="quiz"></div>
-<script type="application/json" id="quiz-data">[
-{"q":"使用者查詢「HbA1c」這個縮寫時，哪種檢索最可靠地命中含有該字串的段落？","o":["純向量檢索","關鍵字檢索（BM25）","隨機抽樣","把問題翻成英文"],"a":1,"e":"精確字串是關鍵字檢索的強項，所以實務上會用混合檢索。"},
-{"q":"Reranker 通常放在流程的哪裡？","o":["切塊之前","對全部文件逐一評分","對初步檢索出的候選片段重新排序","生成答案之後"],"a":2,"e":"Reranker 準但慢，只用在幾十個候選上。"},
-{"q":"答案很流暢但內容在檢索片段中找不到依據，哪個指標會變差？","o":["Recall@k","Faithfulness","MRR","索引建立時間"],"a":1,"e":"Faithfulness 檢查答案的主張是否被檢索內容支持。"},
-{"q":"Recall@5 很低但 faithfulness 很高，應該先改善？","o":["生成用的 prompt","檢索階段（切塊、embedding、hybrid、rerank）","換更大的 LLM","增加輸出長度"],"a":1,"e":"正確段落根本沒被找到，問題在檢索。"},
-{"q":"要確保學生查不到未公開的考題文件，最正確的做法是？","o":["在 system prompt 寫「不要透露考題」","在檢索層依使用者權限過濾","把文件切得更小","降低 temperature"],"a":1,"e":"權限必須在資料存取層強制執行，prompt 不是安全邊界。"}
-]</script>
 
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>RAG = 先檢索、再生成。它解決的是「模型不知道你的資料」與「答案無法查證」。</li>
+<li>建庫：解析 → 切塊（補上脈絡）→ embedding → 存入索引。</li>
+<li>檢索：關鍵字與向量並用，RRF 融合，再 rerank。</li>
+<li>評估要分兩段：檢索看 Recall@k、MRR；生成看 faithfulness 與正確性。</li>
+<li>先建基線與測試題，再依失敗案例決定要不要加複雜的元件。</li>
+<li>權限過濾做在檢索層；檢索回來的內容一律視為資料而非指令。</li>
+</ul>
 <h2><small>SOURCES</small>資料來源</h2>
 <ul class="src">
 <li><span class="p1">一手</span><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic：Introducing Contextual Retrieval（2024）</a></li>

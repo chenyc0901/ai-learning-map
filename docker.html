@@ -4,20 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050912">
-<title>08 Docker｜AI 系統學習地圖</title>
+<title>09 Docker｜AI 系統學習地圖</title>
 <meta name="description" content="把程式連同它需要的環境一起打包。學會 Dockerfile、layer 快取與 Compose，讓你的分析流程與 AI 網站在任何機器上都跑得起來。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-unit="docker">
 <header class="hero"><div class="in">
 <span class="tag"><i></i>5–6 月的部署基礎 · CONTAINERS</span>
-<h1><span>08</span> Docker</h1>
+<h1><span>09</span> Docker</h1>
 <p class="lead">把程式連同它需要的環境一起打包。學會 Dockerfile、layer 快取與 Compose，讓你的分析流程與 AI 網站在任何機器上都跑得起來。</p>
 <div class="meta"><span>Image · Container · Dockerfile</span><span>Compose · Volume · Network</span><span>Model Runner · MCP Toolkit</span></div>
 </div></header>
 <div class="lesson">
 <aside class="toc"></aside>
 <main class="body">
+<h2><small>START HERE</small>新手導讀</h2>
+<div class="intro">
+<div><b>這一頁在學什麼</b><p>把程式和它需要的整個執行環境打包成一個可以搬來搬去的單位，在任何電腦上都跑出相同的結果。</p></div>
+<div><b>生活比喻</b><p>Dockerfile 是食譜，image 是照食譜做好、封裝起來的冷凍料理包，container 是拿出來加熱後正在吃的那一份。同一包料理，在誰家加熱味道都一樣。</p></div>
+<div><b>需要先會什麼</b><p>會用終端機執行指令。有 <a href="system.html">07 Full Stack AI</a> 的 FastAPI 範例會更好，逐步教學會把它包成容器。</p></div>
+<div><b>學完能做到</b><p>替自己的分析流程或網站寫 Dockerfile，並用一個指令啟動「後端 + 資料庫」整套系統。</p></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 720 214" role="img" aria-label="容器要解決的問題：同一份程式，在環境不同的電腦上結果不同。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="175.0" y="24.0" text-anchor="middle" class="h">沒有容器：環境不同，結果不同</text><rect x="20.0" y="40.0" width="150.0" height="92.0" rx="10" class="bx"/><text x="95.0" y="62.0" text-anchor="middle" class="s">我的電腦</text><text x="95.0" y="82.0" text-anchor="middle" class="k">Python 3.13</text><text x="95.0" y="100.0" text-anchor="middle" class="k">pandas 2.x</text><text x="95.0" y="122.0" text-anchor="middle" class="s cg">✓ 可以跑</text><rect x="190.0" y="40.0" width="150.0" height="92.0" rx="10" class="bx"/><text x="265.0" y="62.0" text-anchor="middle" class="s">同事的電腦</text><text x="265.0" y="82.0" text-anchor="middle" class="k">Python 3.9</text><text x="265.0" y="100.0" text-anchor="middle" class="k">pandas 1.x</text><text x="265.0" y="122.0" text-anchor="middle" class="s cr">✗ 出現錯誤</text><text x="175.0" y="160.0" text-anchor="middle" class="m cr">同一份程式，換一台就壞</text><line x1="360.0" y1="10.0" x2="360.0" y2="204.0" class="ln dash"/><text x="545.0" y="24.0" text-anchor="middle" class="h">有容器：環境跟著程式走</text><rect x="470.0" y="38.0" width="150.0" height="36.0" rx="10" class="bc"/><text x="545.0" y="61.0" text-anchor="middle" class="t">同一個 image</text><line x1="520.0" y1="76.0" x2="470.0" y2="98.0" class="ar"/><line x1="570.0" y1="76.0" x2="630.0" y2="98.0" class="ar"/><rect x="390.0" y="100.0" width="150.0" height="64.0" rx="10" class="bx"/><text x="465.0" y="120.0" text-anchor="middle" class="s">我的電腦</text><rect x="402.0" y="128.0" width="126.0" height="28.0" rx="10" class="ba"/><text x="465.0" y="147.0" text-anchor="middle" class="s">容器　✓ 可以跑</text><rect x="560.0" y="100.0" width="150.0" height="64.0" rx="10" class="bx"/><text x="635.0" y="120.0" text-anchor="middle" class="s">同事的電腦</text><rect x="572.0" y="128.0" width="126.0" height="28.0" rx="10" class="ba"/><text x="635.0" y="147.0" text-anchor="middle" class="s">容器　✓ 可以跑</text><text x="545.0" y="190.0" text-anchor="middle" class="m cg">image 裡已經包好 Python 與所有套件</text></svg><figcaption>容器要解決的問題：同一份程式，在環境不同的電腦上結果不同。</figcaption></figure>
+<div class="gloss">
+<div><b>Image<small>映像檔</small></b><p>打包好的唯讀範本，內含作業系統基底、套件與你的程式。</p></div>
+<div><b>Container<small>容器</small></b><p>image 執行起來的實例。可以同時開很多個，刪掉也不影響 image。</p></div>
+<div><b>Dockerfile</b><p>一個文字檔，一行一行寫出如何做出 image。</p></div>
+<div><b>Tag<small>標籤</small></b><p>image 的版本名稱，寫在冒號後面，例如 <code>python:3.13-slim</code>。</p></div>
+<div><b>Registry</b><p>存放與分享 image 的地方，例如 Docker Hub。</p></div>
+<div><b>埠對應<small>port mapping</small></b><p>把主機的某個埠接到容器裡的埠，外面才連得進去。</p></div>
+<div><b>Volume</b><p>存在容器之外的資料空間，容器刪掉資料還在。</p></div>
+<div><b>Compose</b><p>用一個 YAML 檔描述多個容器，一次啟動整套系統。</p></div>
+</div>
 <h2><small>SECTION 1</small>容器解決什麼問題</h2>
 <p>「在我的電腦上可以跑」是科學運算最常見的問題：Python 版本、套件版本、系統函式庫只要有一個不同，結果就可能不一樣或根本跑不起來。容器把<b>程式 + 相依套件 + 系統函式庫</b>包成一個可攜的單位。</p>
 <div class="cols">
@@ -26,9 +44,12 @@
 <div><h4>Registry</h4><p>放 image 的倉庫，如 Docker Hub、GitHub Container Registry（ghcr.io）。</p></div>
 </div>
 <p>容器與虛擬機不同：容器共用主機的作業系統核心，只隔離行程與檔案系統，所以啟動只要幾秒、佔用資源少。</p>
+<figure class="fig"><svg viewBox="0 0 720 266" role="img" aria-label="容器不是迷你虛擬機。它共用主機的作業系統核心，只隔離程式與檔案，所以輕很多。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="175.0" y="24.0" text-anchor="middle" class="h">虛擬機（VM）</text><text x="545.0" y="24.0" text-anchor="middle" class="h">容器（Container）</text><line x1="360.0" y1="10.0" x2="360.0" y2="240.0" class="ln dash"/><rect x="40.0" y="206.0" width="270.0" height="28.0" rx="10" class="bx"/><text x="175.0" y="225.0" text-anchor="middle" class="s">硬體</text><rect x="40.0" y="174.0" width="270.0" height="28.0" rx="10" class="bx"/><text x="175.0" y="193.0" text-anchor="middle" class="s">主機作業系統</text><rect x="40.0" y="142.0" width="270.0" height="28.0" rx="10" class="bx"/><text x="175.0" y="161.0" text-anchor="middle" class="s">Hypervisor</text><rect x="40.0" y="110.0" width="131.0" height="28.0" rx="10" class="br"/><text x="105.5" y="129.0" text-anchor="middle" class="s">Guest OS（完整系統）</text><rect x="40.0" y="78.0" width="131.0" height="28.0" rx="10" class="bw"/><text x="105.5" y="97.0" text-anchor="middle" class="s">函式庫</text><rect x="40.0" y="46.0" width="131.0" height="28.0" rx="10" class="ba"/><text x="105.5" y="65.0" text-anchor="middle" class="s">App A</text><rect x="179.0" y="110.0" width="131.0" height="28.0" rx="10" class="br"/><text x="244.5" y="129.0" text-anchor="middle" class="s">Guest OS（完整系統）</text><rect x="179.0" y="78.0" width="131.0" height="28.0" rx="10" class="bw"/><text x="244.5" y="97.0" text-anchor="middle" class="s">函式庫</text><rect x="179.0" y="46.0" width="131.0" height="28.0" rx="10" class="ba"/><text x="244.5" y="65.0" text-anchor="middle" class="s">App B</text><text x="175.0" y="256.0" text-anchor="middle" class="m">每台 VM 都帶一套完整作業系統：佔空間、啟動慢</text><rect x="410.0" y="206.0" width="270.0" height="28.0" rx="10" class="bx"/><text x="545.0" y="225.0" text-anchor="middle" class="s">硬體</text><rect x="410.0" y="174.0" width="270.0" height="28.0" rx="10" class="bx"/><text x="545.0" y="193.0" text-anchor="middle" class="s">主機作業系統（核心共用）</text><rect x="410.0" y="142.0" width="270.0" height="28.0" rx="10" class="bc"/><text x="545.0" y="161.0" text-anchor="middle" class="s">Docker Engine</text><rect x="410.0" y="110.0" width="86.0" height="28.0" rx="10" class="bw"/><text x="453.0" y="129.0" text-anchor="middle" class="s">函式庫</text><rect x="410.0" y="78.0" width="86.0" height="28.0" rx="10" class="ba"/><text x="453.0" y="97.0" text-anchor="middle" class="s">App A</text><rect x="502.0" y="110.0" width="86.0" height="28.0" rx="10" class="bw"/><text x="545.0" y="129.0" text-anchor="middle" class="s">函式庫</text><rect x="502.0" y="78.0" width="86.0" height="28.0" rx="10" class="ba"/><text x="545.0" y="97.0" text-anchor="middle" class="s">App B</text><rect x="594.0" y="110.0" width="86.0" height="28.0" rx="10" class="bw"/><text x="637.0" y="129.0" text-anchor="middle" class="s">函式庫</text><rect x="594.0" y="78.0" width="86.0" height="28.0" rx="10" class="ba"/><text x="637.0" y="97.0" text-anchor="middle" class="s">App C</text><text x="545.0" y="256.0" text-anchor="middle" class="m">只打包程式與函式庫：輕巧，幾秒內啟動</text></svg><figcaption>容器不是迷你虛擬機。它共用主機的作業系統核心，只隔離程式與檔案，所以輕很多。</figcaption></figure>
 <div class="box n"><b class="t">版本現況（2026-12 查證）</b>
 <p>Docker Desktop 最新版為 <b>4.102</b>（2026-12-07）；Docker Engine 為 29 系列。Docker 自家的虛擬機管理器 Docker VMM 在 4.101 成為正式功能，支援 Apple silicon 的 macOS、x86-64 的 Windows 與 Linux。Docker Desktop 對個人、教育與小型組織免費，大型企業需付費訂閱；替代方案有 Podman、Rancher Desktop 等。</p></div>
 
+<h3>三個名詞的關係</h3>
+<figure class="fig"><svg viewBox="0 0 720 204" role="img" aria-label="Docker 的三個名詞與三個指令。Dockerfile 建成 image，image 跑成 container。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="179.0" y="50.0" text-anchor="middle" class="k">docker build</text><text x="372.0" y="24.0" text-anchor="middle" class="k">docker run</text><rect x="14.0" y="60.0" width="130.0" height="60.0" rx="10" class="bx"/><text x="79.0" y="87.0" text-anchor="middle" class="t">Dockerfile</text><text x="79.0" y="104.0" text-anchor="middle" class="m">建置步驟（文字檔）</text><line x1="146.0" y1="90.0" x2="210.0" y2="90.0" class="ar"/><rect x="214.0" y="60.0" width="120.0" height="60.0" rx="10" class="bc"/><text x="274.0" y="87.0" text-anchor="middle" class="t">Image</text><text x="274.0" y="104.0" text-anchor="middle" class="m">唯讀範本</text><line x1="336.0" y1="84.0" x2="406.0" y2="54.0" class="ar"/><line x1="336.0" y1="90.0" x2="406.0" y2="92.0" class="ar"/><line x1="336.0" y1="96.0" x2="406.0" y2="130.0" class="ar"/><rect x="410.0" y="36.0" width="116.0" height="34.0" rx="10" class="ba"/><text x="468.0" y="58.0" text-anchor="middle" class="s">Container 1</text><rect x="410.0" y="76.0" width="116.0" height="34.0" rx="10" class="ba"/><text x="468.0" y="98.0" text-anchor="middle" class="s">Container 2</text><rect x="410.0" y="116.0" width="116.0" height="34.0" rx="10" class="ba"/><text x="468.0" y="138.0" text-anchor="middle" class="s">Container 3</text><text x="626.0" y="56.0" text-anchor="middle" class="s cw">比喻</text><text x="626.0" y="76.0" text-anchor="middle" class="m">Dockerfile = 食譜</text><text x="626.0" y="94.0" text-anchor="middle" class="m">Image = 做好的冷凍料理包</text><text x="626.0" y="112.0" text-anchor="middle" class="m">Container = 加熱上桌的那一份</text><line x1="254.0" y1="122.0" x2="254.0" y2="156.0" class="ar"/><line x1="294.0" y1="156.0" x2="294.0" y2="122.0" class="art"/><text x="246.0" y="144.0" text-anchor="end" class="k">push</text><text x="302.0" y="144.0" text-anchor="start" class="k">pull</text><rect x="214.0" y="158.0" width="120.0" height="36.0" rx="10" class="bw"/><text x="274.0" y="181.0" text-anchor="middle" class="t">Registry</text><line x1="336.0" y1="176.0" x2="556.0" y2="176.0" class="ar"/><text x="446.0" y="169.0" text-anchor="middle" class="m">docker pull → 一模一樣的環境</text><rect x="560.0" y="158.0" width="146.0" height="36.0" rx="10" class="bx"/><text x="633.0" y="181.0" text-anchor="middle" class="t">另一台機器</text></svg><figcaption>Docker 的三個名詞與三個指令。Dockerfile 建成 image，image 跑成 container。</figcaption></figure>
 <h2><small>SECTION 2</small>基本指令</h2>
 <pre><code>docker run --rm -it python:3.13-slim python   <span class="c"># 下載 image 並進入 Python</span>
 docker ps                                     <span class="c"># 執行中的容器</span>
@@ -39,6 +60,17 @@ docker logs -f api                            <span class="c"># 看輸出</span>
 docker exec -it api bash                      <span class="c"># 進到容器裡</span>
 docker stop api &amp;&amp; docker rm api</code></pre>
 <p><code>-p 主機埠:容器埠</code> 對外開放；<code>--rm</code> 結束後自動刪除容器；<code>-d</code> 背景執行。</p>
+<div class="eg"><b class="t">例子：把一行指令拆開來讀</b>
+<pre><code>docker run -d -p 8000:8000 --name api myapp:0.1</code></pre>
+<table>
+<tr><th>片段</th><th>意思</th></tr>
+<tr><td><code>docker run</code></td><td>用某個 image 啟動一個新容器</td></tr>
+<tr><td><code>-d</code></td><td>在背景執行（detached），終端機可以繼續用</td></tr>
+<tr><td><code>-p 8000:8000</code></td><td>主機的 8000 埠接到容器的 8000 埠</td></tr>
+<tr><td><code>--name api</code></td><td>替容器取名字，之後可以用 <code>docker logs api</code>、<code>docker stop api</code></td></tr>
+<tr><td><code>myapp:0.1</code></td><td>要用的 image：名稱 <code>myapp</code>、標籤 <code>0.1</code></td></tr>
+</table></div>
+<figure class="fig"><svg viewBox="0 0 720 176" role="img" aria-label="-p 8000:8000 的意思是「主機埠 : 容器埠」。沒有這個對應，瀏覽器就連不到容器裡的程式。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="20.0" y="24.0" width="680.0" height="112.0" rx="10" class="bd"/><text x="40.0" y="46.0" text-anchor="start" class="s">你的電腦（主機）</text><rect x="40.0" y="64.0" width="170.0" height="54.0" rx="10" class="bx"/><text x="125.0" y="88.0" text-anchor="middle" class="t">瀏覽器</text><text x="125.0" y="105.0" text-anchor="middle" class="k">localhost:8000</text><line x1="212.0" y1="91.0" x2="300.0" y2="91.0" class="ar"/><rect x="304.0" y="72.0" width="84.0" height="38.0" rx="10" class="bw"/><text x="346.0" y="96.0" text-anchor="middle" class="t">埠 8000</text><line x1="390.0" y1="91.0" x2="446.0" y2="91.0" class="ar"/><rect x="450.0" y="50.0" width="230.0" height="78.0" rx="10" class="ba"/><text x="565.0" y="74.0" text-anchor="middle" class="h">容器</text><text x="565.0" y="94.0" text-anchor="middle" class="m">程式在容器內聽 8000</text><text x="565.0" y="114.0" text-anchor="middle" class="k">uvicorn --port 8000</text><text x="360.0" y="162.0" text-anchor="middle" class="m">例：-p 8080:80 表示瀏覽器連 localhost:8080，會被轉到容器裡的 80</text></svg><figcaption>-p 8000:8000 的意思是「主機埠 : 容器埠」。沒有這個對應，瀏覽器就連不到容器裡的程式。</figcaption></figure>
 
 <h2><small>SECTION 3</small>Dockerfile 與 layer 快取</h2>
 <pre><code><span class="c"># syntax=docker/dockerfile:1</span>
@@ -59,7 +91,27 @@ docker stop api &amp;&amp; docker rm api</code></pre>
 
 <span class="k">EXPOSE</span> 8000
 <span class="k">CMD</span> [<span class="s">"uvicorn"</span>, <span class="s">"main:app"</span>, <span class="s">"--host"</span>, <span class="s">"0.0.0.0"</span>, <span class="s">"--port"</span>, <span class="s">"8000"</span>]</code></pre>
+<div class="widget anno"><div class="wt">逐行解說 · 點任一行</div>
+<script type="application/json">[
+["# syntax=docker/dockerfile:1","指定使用新版的 Dockerfile 語法。照抄即可。"],
+["FROM python:3.13-slim","從哪個基底開始。這個 image 已經裝好 Python 3.13；slim 是精簡版，體積小。每個 Dockerfile 都從 FROM 開始。"],
+["",""],
+["WORKDIR /app","在容器裡建立並進入 /app 資料夾，後面的指令都在這裡執行。相當於 mkdir 加 cd。"],
+["",""],
+["COPY requirements.txt .","把你電腦上的 requirements.txt 複製進容器的目前資料夾。只複製這一個檔案，是為了讓下一步可以被快取。"],
+["RUN pip install --no-cache-dir -r requirements.txt","在建置時執行指令：安裝套件。這一步最花時間，所以希望它能被快取。--no-cache-dir 是不留下 pip 的下載暫存，讓 image 小一點。"],
+["",""],
+["COPY . .","把專案的其他檔案全部複製進去。程式碼常常改，所以放在安裝套件之後。"],
+["",""],
+["RUN useradd --create-home appuser","建立一個一般使用者。"],
+["USER appuser","之後的指令與程式都用這個使用者執行，而不是權限最大的 root。萬一程式被入侵，損害範圍較小。"],
+["",""],
+["EXPOSE 8000","說明這個容器的程式會聽 8000 埠。它只是文件性質，真正要對外開放還是靠 docker run 的 -p。"],
+["CMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]","容器啟動時要執行的指令。--host 0.0.0.0 表示接受來自容器外部的連線；如果用預設的 127.0.0.1，從主機會連不進去。"]
+]</script>
+<div class="acode"></div><div class="stxt"></div></div>
 <p>Dockerfile 的每個指令產生一層（layer）。建置時，若某一層的指令與輸入檔案都沒變就直接用快取；<b>一旦某層失效，它之後的所有層都要重建</b>。所以順序很重要。</p>
+<figure class="fig"><svg viewBox="0 0 720 256" role="img" aria-label="Image 是一層層疊起來的。理解這張圖，就能理解為什麼 Dockerfile 的指令順序會影響建置速度。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="50.0" y="196.0" width="350.0" height="32.0" rx="6" class="bb"/><text x="225.0" y="217.0" text-anchor="middle" class="k">FROM python:3.13-slim</text><text x="34.0" y="217.0" text-anchor="middle" class="m">1</text><rect x="50.0" y="158.0" width="350.0" height="32.0" rx="6" class="bb"/><text x="225.0" y="179.0" text-anchor="middle" class="k">COPY requirements.txt .</text><text x="34.0" y="179.0" text-anchor="middle" class="m">2</text><rect x="50.0" y="120.0" width="350.0" height="32.0" rx="6" class="bb"/><text x="225.0" y="141.0" text-anchor="middle" class="k">RUN pip install -r requirements.txt</text><text x="34.0" y="141.0" text-anchor="middle" class="m">3</text><rect x="50.0" y="82.0" width="350.0" height="32.0" rx="6" class="bb"/><text x="225.0" y="103.0" text-anchor="middle" class="k">COPY . .</text><text x="34.0" y="103.0" text-anchor="middle" class="m">4</text><rect x="50.0" y="38.0" width="350.0" height="36.0" rx="6" class="bd"/><text x="225.0" y="61.0" text-anchor="middle" class="s cw">容器的可寫層（執行時才有）</text><text x="424.0" y="56.0" text-anchor="start" class="s cw">執行時加上的一層：可寫</text><text x="424.0" y="74.0" text-anchor="start" class="m">容器刪掉，這一層就消失</text><text x="424.0" y="130.0" text-anchor="start" class="s cb">Image 的各層：唯讀</text><text x="424.0" y="150.0" text-anchor="start" class="m">由下往上一層層疊起來</text><text x="424.0" y="168.0" text-anchor="start" class="m">內容沒變的層直接用快取</text><text x="424.0" y="186.0" text-anchor="start" class="m">多個容器共用同一份</text><text x="225.0" y="246.0" text-anchor="middle" class="m">Dockerfile 的每一行指令 = 一層</text></svg><figcaption>Image 是一層層疊起來的。理解這張圖，就能理解為什麼 Dockerfile 的指令順序會影響建置速度。</figcaption></figure>
 <div class="widget"><div class="wt">INTERACTIVE · LAYER 快取</div>
 <div class="row"><label style="font-size:14px">Dockerfile 寫法：</label><button class="btn" id="o1">先 COPY 相依清單（好）</button><button class="btn g" id="o2">一開始就 COPY 全部（差）</button></div>
 <div class="row" style="margin-top:10px"><label style="font-size:14px">這次改了：</label><button class="btn" id="c1">只改 main.py</button><button class="btn g" id="c2">改了 requirements.txt</button></div>
@@ -87,6 +139,7 @@ docker stop api &amp;&amp; docker rm api</code></pre>
 
 <h2><small>SECTION 4</small>資料：Volume 與 Bind mount</h2>
 <p>容器刪掉後，裡面寫入的檔案就消失。要保存的資料必須放在容器外：</p>
+<figure class="fig"><svg viewBox="0 0 720 222" role="img" aria-label="容器是用完即丟的。要保留的資料（例如資料庫）必須放在容器之外的 volume。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><text x="175.0" y="24.0" text-anchor="middle" class="h">沒有 volume</text><rect x="60.0" y="40.0" width="230.0" height="84.0" rx="10" class="ba"/><text x="175.0" y="62.0" text-anchor="middle" class="s">容器</text><rect x="80.0" y="74.0" width="190.0" height="36.0" rx="10" class="br"/><text x="175.0" y="97.0" text-anchor="middle" class="s">資料寫在容器裡</text><line x1="175.0" y1="128.0" x2="175.0" y2="154.0" class="arr"/><text x="175.0" y="178.0" text-anchor="middle" class="s cr">刪掉容器 → 資料一起消失</text><line x1="360.0" y1="10.0" x2="360.0" y2="212.0" class="ln dash"/><text x="545.0" y="24.0" text-anchor="middle" class="h">使用 volume</text><rect x="430.0" y="40.0" width="230.0" height="56.0" rx="10" class="ba"/><text x="545.0" y="65.0" text-anchor="middle" class="t">容器</text><text x="545.0" y="82.0" text-anchor="middle" class="m">可以隨時刪掉重建</text><line x1="520.0" y1="98.0" x2="520.0" y2="128.0" class="ar"/><line x1="570.0" y1="128.0" x2="570.0" y2="98.0" class="art"/><rect x="430.0" y="130.0" width="230.0" height="50.0" rx="10" class="bw"/><text x="545.0" y="152.0" text-anchor="middle" class="t">Volume：pgdata</text><text x="545.0" y="169.0" text-anchor="middle" class="m">存在容器之外</text><text x="545.0" y="204.0" text-anchor="middle" class="s cg">新容器掛上同一個 volume → 資料還在</text></svg><figcaption>容器是用完即丟的。要保留的資料（例如資料庫）必須放在容器之外的 volume。</figcaption></figure>
 <table>
 <tr><th>方式</th><th>語法</th><th>用途</th></tr>
 <tr><td>Named volume</td><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td>資料庫等需要持久化、由 Docker 管理的資料</td></tr>
@@ -96,6 +149,7 @@ docker stop api &amp;&amp; docker rm api</code></pre>
 
 <h2><small>SECTION 5</small>Docker Compose：一次啟動整套系統</h2>
 <p>AI 網站至少有前端、後端、資料庫三個服務。Compose 用一個 <code>compose.yaml</code> 描述它們，一行指令全部啟動。</p>
+<figure class="fig"><svg viewBox="0 0 720 266" role="img" aria-label="Compose 把多個服務放進同一個內部網路。服務之間用名稱互連，只有需要的才對外開放。"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93a4bf"/></marker><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5eead4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker></defs><rect x="20.0" y="36.0" width="560.0" height="186.0" rx="10" class="bd"/><text x="40.0" y="58.0" text-anchor="start" class="s">Compose 建立的內部網路</text><text x="207.0" y="84.0" text-anchor="middle" class="k">http://api:8000</text><text x="392.0" y="84.0" text-anchor="middle" class="k">db:5432</text><rect x="50.0" y="92.0" width="130.0" height="60.0" rx="10" class="bb"/><text x="115.0" y="119.0" text-anchor="middle" class="t">web</text><text x="115.0" y="136.0" text-anchor="middle" class="m">前端（nginx）</text><line x1="182.0" y1="122.0" x2="231.0" y2="122.0" class="ar"/><rect x="235.0" y="92.0" width="130.0" height="60.0" rx="10" class="ba"/><text x="300.0" y="119.0" text-anchor="middle" class="t">api</text><text x="300.0" y="136.0" text-anchor="middle" class="m">後端（FastAPI）</text><line x1="367.0" y1="122.0" x2="416.0" y2="122.0" class="ar"/><rect x="420.0" y="92.0" width="130.0" height="60.0" rx="10" class="bw"/><text x="485.0" y="119.0" text-anchor="middle" class="t">db</text><text x="485.0" y="136.0" text-anchor="middle" class="m">PostgreSQL</text><line x1="485.0" y1="154.0" x2="485.0" y2="174.0" class="ln"/><rect x="420.0" y="176.0" width="130.0" height="34.0" rx="10" class="bc"/><text x="485.0" y="198.0" text-anchor="middle" class="s">volume：pgdata</text><line x1="115.0" y1="230.0" x2="115.0" y2="156.0" class="ar"/><rect x="50.0" y="232.0" width="130.0" height="26.0" rx="6" class="bx"/><text x="115.0" y="250.0" text-anchor="middle" class="k">localhost:8080</text><line x1="300.0" y1="230.0" x2="300.0" y2="156.0" class="ar"/><rect x="235.0" y="232.0" width="130.0" height="26.0" rx="6" class="bx"/><text x="300.0" y="250.0" text-anchor="middle" class="k">localhost:8000</text><text x="485.0" y="250.0" text-anchor="middle" class="m cr">db 不對外開放</text><text x="648.0" y="112.0" text-anchor="middle" class="m">服務之間用</text><text x="648.0" y="130.0" text-anchor="middle" class="m cw">「服務名稱」</text><text x="648.0" y="148.0" text-anchor="middle" class="m">當主機名互連</text></svg><figcaption>Compose 把多個服務放進同一個內部網路。服務之間用名稱互連，只有需要的才對外開放。</figcaption></figure>
 <pre><code><span class="k">services</span>:
   api:
     <span class="k">build</span>: ./backend
@@ -130,6 +184,64 @@ docker compose logs -f api      <span class="c"># 看某個服務的輸出</span
 docker compose down             <span class="c"># 停止並移除（加 -v 會連 volume 一起刪，小心）</span></code></pre>
 <p>同一個 Compose 專案裡的服務在同一個虛擬網路，彼此用<b>服務名稱</b>當主機名（上例後端連 <code>db:5432</code>）。資料庫不需要對主機開放埠。</p>
 
+<h2><small>HANDS-ON</small>一步一步：把 FastAPI 後端包成容器</h2>
+<div class="box w"><b class="t">關於這一節的輸出</b>
+<p>製作這份教材的雲端環境只有 Docker 的指令工具、沒有可用的 Docker 引擎，所以這一節的指令<b>沒有實際執行</b>。「你應該會看到」的內容是依 Docker 的標準行為整理的，實際文字可能略有不同。版本字串與「引擎沒啟動」的錯誤訊息則是實際取得的。</p></div>
+<ol class="steps">
+<li><h4>安裝並啟動 Docker Desktop</h4>
+<p>到 <a href="https://www.docker.com/products/docker-desktop/">docker.com</a> 下載安裝。Windows 會要求啟用 WSL 2，照安裝程式的指示做即可。安裝後<b>要先開啟 Docker Desktop</b>（工作列出現鯨魚圖示），指令才能用。</p>
+<pre><code>docker --version
+docker compose version</code></pre>
+<pre class="out"><code>Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.1</code></pre></li>
+<li><h4>跑第一個容器</h4>
+<pre><code>docker run hello-world</code></pre>
+<p>Docker 會發現本機沒有這個 image，自動從 Docker Hub 下載，執行後印出一段以 <code>Hello from Docker!</code> 開頭的說明文字，然後結束。看到它就表示安裝成功。</p></li>
+<li><h4>進到一個有 Python 的容器裡</h4>
+<pre><code>docker run --rm -it python:3.13-slim python</code></pre>
+<p>你會進入 Python 的互動模式（出現 <code>&gt;&gt;&gt;</code>）。這個 Python 在容器裡，和你電腦上有沒有裝 Python、裝哪一版完全無關。輸入 <code>exit()</code> 離開，<code>--rm</code> 會自動把容器刪掉。</p></li>
+<li><h4>準備三個檔案</h4>
+<p>在 <a href="system.html">07 Full Stack AI</a> 逐步教學的 <code>backend/</code> 資料夾裡，除了 <code>main.py</code>，再加兩個檔案。</p>
+<p><code>requirements.txt</code>：</p>
+<pre><code>fastapi
+uvicorn</code></pre>
+<p><code>Dockerfile</code>（沒有副檔名）：內容就是第 3 節逐行解說的那一份。正式專案請在套件名稱後面鎖定版本，例如 <code>fastapi==0.166.0</code>。</p></li>
+<li><h4>建置 image</h4>
+<pre><code>docker build -t myapp:0.1 .</code></pre>
+<p>最後的 <code>.</code> 表示「用目前資料夾當作建置的範圍」。第一次會下載基底 image 並安裝套件，需要一兩分鐘；畫面會逐步顯示每一層。完成後：</p>
+<pre><code>docker images</code></pre>
+<p>清單裡應該有 <code>myapp</code>、標籤 <code>0.1</code>。</p></li>
+<li><h4>啟動容器並測試</h4>
+<pre><code>docker run -d -p 8000:8000 --name api myapp:0.1
+docker ps</code></pre>
+<p><code>docker ps</code> 會列出執行中的容器，STATUS 欄顯示 <code>Up …</code>。用瀏覽器開 <code>http://localhost:8000/api/health</code>，應該看到：</p>
+<pre class="out"><code>{"status":"ok"}</code></pre></li>
+<li><h4>看紀錄、停止、刪除</h4>
+<pre><code>docker logs api        <span class="c"># 看程式印出的內容，出問題時第一個看這裡</span>
+docker stop api        <span class="c"># 停止</span>
+docker rm api          <span class="c"># 刪除容器（image 還在）</span></code></pre></li>
+<li><h4>改一行程式，重新建置，觀察快取</h4>
+<p>修改 <code>main.py</code> 的任何一行，再執行一次 <code>docker build -t myapp:0.2 .</code>。這次很快就完成，而且安裝套件那一步會顯示 <code>CACHED</code>，因為 <code>requirements.txt</code> 沒有變。這就是第 3 節互動區示範的效果。</p></li>
+<li><h4>用 Compose 加上資料庫</h4>
+<p>在專案根目錄建立第 5 節的 <code>compose.yaml</code>（先拿掉 <code>web</code> 服務），以及一個 <code>.env</code>：</p>
+<pre><code>DB_PASSWORD=換成你自己的密碼</code></pre>
+<pre><code>docker compose up -d --build
+docker compose ps
+docker compose logs -f api</code></pre>
+<p><code>docker compose ps</code> 應該列出 <code>api</code> 與 <code>db</code> 兩個服務。結束時用 <code>docker compose down</code>；資料庫的內容存在 volume 裡，下次 <code>up</code> 還在。</p></li>
+</ol>
+<h3>常見錯誤與排除</h3>
+<table>
+<tr><th>訊息或狀況</th><th>原因</th><th>處理</th></tr>
+<tr><td><code>failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running</code></td><td>Docker 引擎沒有啟動</td><td>開啟 Docker Desktop，等鯨魚圖示停止轉動</td></tr>
+<tr><td><code>port is already allocated</code></td><td>主機的那個埠已被佔用（常常是舊的容器還在跑）</td><td><code>docker ps</code> 找出來後 <code>docker stop</code>，或換一個主機埠如 <code>-p 8001:8000</code></td></tr>
+<tr><td><code>container name "/api" is already in use</code></td><td>同名的容器還存在（即使已停止）</td><td><code>docker rm api</code> 後再 run</td></tr>
+<tr><td>容器一啟動就結束</td><td>程式一執行就出錯</td><td><code>docker logs 容器名稱</code> 看錯誤訊息</td></tr>
+<tr><td>瀏覽器連不到，但容器在執行</td><td>忘了 <code>-p</code>，或程式只聽 127.0.0.1</td><td>加上 <code>-p</code>；程式的 host 設為 <code>0.0.0.0</code></td></tr>
+<tr><td>COPY 時說找不到檔案</td><td>檔案不在建置範圍內，或被 <code>.dockerignore</code> 排除</td><td>確認執行 build 的資料夾與檔名</td></tr>
+<tr><td>磁碟空間不足</td><td>累積了很多舊的 image 與容器</td><td><code>docker system prune</code>（會刪除沒在使用的資源，先確認）</td></tr>
+<tr><td>在 Apple silicon 的 Mac 建的 image 到伺服器不能跑</td><td>CPU 架構不同（arm64 與 amd64）</td><td>建置時加 <code>--platform linux/amd64</code></td></tr>
+</table>
 <h2><small>SECTION 6</small>Docker 的 AI 功能</h2>
 <p>Docker 自 2025 年起陸續加入針對 AI 應用的功能，方向是讓「模型、工具、你的程式」三者都能用同一份 Compose 檔描述。</p>
 <div class="cols">
@@ -158,16 +270,16 @@ docker compose down             <span class="c"># 停止並移除（加 -v 會�
 <li>HPC 叢集通常不允許 Docker，改用 Apptainer（Singularity），它可以直接執行 Docker image。</li>
 </ul>
 
-<h2><small>QUIZ</small>隨堂測驗</h2>
-<div id="quiz"></div>
-<script type="application/json" id="quiz-data">[
-{"q":"Image 與 container 的關係最接近？","o":["資料夾與捷徑","範本與依範本執行起來的實例","原始碼與註解","兩者是同一件事"],"a":1,"e":"image 是唯讀範本；container 是它的執行實例，可隨時刪除重建。"},
-{"q":"為什麼 Dockerfile 要先 COPY requirements.txt 並安裝，再 COPY 其餘程式碼？","o":["語法規定","改程式碼時不必重新安裝套件，建置更快","讓 image 變大","避免使用 root"],"a":1,"e":"某層失效後其後各層都要重建，所以把少變動的放前面。"},
-{"q":"容器刪除後仍要保留資料庫內容，應該？","o":["把資料寫在容器的 /tmp","使用 volume","每次重新匯入","把資料寫進 Dockerfile"],"a":1,"e":"容器的可寫層隨容器消失；持久資料要放 volume 或 bind mount。"},
-{"q":"下列哪一種做法會讓金鑰外洩？","o":["執行時用環境變數注入","在 Dockerfile 寫 ENV API_KEY=...","把 .env 加進 .dockerignore","使用 secret 管理服務"],"a":1,"e":"寫進 image 的內容可以從 layer 讀出來，推到 registry 就等於公開。"},
-{"q":"在 Compose 中，api 服務要連到 db 服務的 PostgreSQL，主機名稱應填？","o":["localhost","127.0.0.1","db","主機的 IP"],"a":2,"e":"同一個 Compose 網路內用服務名稱互連；localhost 指的是容器自己。"}
-]</script>
 
+<h2><small>RECAP</small>重點回顧</h2>
+<ul>
+<li>Dockerfile → <code>docker build</code> → image → <code>docker run</code> → container。</li>
+<li>image 是一層層疊起來的；少變動的指令放前面，才能利用快取。</li>
+<li>容器用完即丟；要保留的資料放 volume。</li>
+<li><code>-p 主機埠:容器埠</code> 才能從外面連進去；容器內的程式要聽 0.0.0.0。</li>
+<li>Compose 用一個檔案啟動整套系統；服務之間用服務名稱互連。</li>
+<li>金鑰不寫進 image；固定版本；用非 root 使用者執行。</li>
+</ul>
 <h2><small>SOURCES</small>資料來源</h2>
 <ul class="src">
 <li><span class="p1">官方</span><a href="https://docs.docker.com/desktop/release-notes/">Docker Desktop release notes</a>（4.102，2026-12-07）</li>

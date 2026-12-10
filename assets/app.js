@@ -1,13 +1,15 @@
 const UNITS=[
- {id:'ml',no:'01',t:'Machine Learning',zh:'機器學習'},
- {id:'dl',no:'02',t:'Deep Learning',zh:'深度學習'},
- {id:'context',no:'03',t:'Context Engineering',zh:'脈絡工程'},
- {id:'rag',no:'04',t:'LLM & RAG',zh:'檢索增強知識庫'},
- {id:'agentic',no:'05',t:'AI Agent',zh:'代理式工作流'},
- {id:'system',no:'06',t:'Full Stack AI',zh:'系統設計與評估'},
- {id:'git',no:'07',t:'Git & GitHub',zh:'版本控制'},
- {id:'docker',no:'08',t:'Docker',zh:'容器化'},
- {id:'medai',no:'09',t:'Medical AI & MLOps',zh:'醫療 AI 與維運'}];
+ {id:'math',no:'00',t:'AI 必備數學'},
+ {id:'ml',no:'01',t:'Machine Learning'},
+ {id:'dl',no:'02',t:'Deep Learning'},
+ {id:'context',no:'03',t:'Context Engineering'},
+ {id:'rag',no:'04',t:'LLM & RAG'},
+ {id:'agentic',no:'05',t:'AI Agent'},
+ {id:'ts',no:'06',t:'TypeScript'},
+ {id:'system',no:'07',t:'Full Stack AI'},
+ {id:'git',no:'08',t:'Git & GitHub'},
+ {id:'docker',no:'09',t:'Docker'},
+ {id:'medai',no:'10',t:'Medical AI'}];
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k){try{return JSON.parse(localStorage.getItem('ailearn:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('ailearn:'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -34,30 +36,10 @@ const cur=document.body.dataset.unit||'';
     const links=$$('a',toc);
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}}),{rootMargin:'-80px 0px -70% 0px'});
     hs.forEach(h=>io.observe(h));}
-  $$('pre',main).forEach(p=>{const b=document.createElement('button');b.className='copy';b.textContent='複製';b.onclick=()=>{const t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製',1200)}).catch(()=>{b.textContent='請手動選取'})};p.append(b)});
+  $$('pre',main).forEach(p=>{if(p.classList.contains('out'))return;const b=document.createElement('button');b.className='copy';b.textContent='複製';b.onclick=()=>{const t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製',1200)}).catch(()=>{b.textContent='請手動選取'})};p.append(b)});
   const i=UNITS.findIndex(u=>u.id===cur),pn=document.createElement('div');pn.className='pn';
   const a=(u,l)=>u?`<a href="${u.id}.html"><small>${l}</small>${u.no} ${u.t}</a>`:`<a href="index.html"><small>${l}</small>回首頁</a>`;
   pn.innerHTML=a(UNITS[i-1],'← 上一單元')+a(UNITS[i+1],'下一單元 →');main.append(pn);
-})();
-
-/* quiz */
-(function(){
-  const el=$('#quiz'),data=$('#quiz-data');if(!el||!data)return;
-  const qs=JSON.parse(data.textContent);let right=0,ans=0;
-  el.classList.add('quiz');
-  qs.forEach((q,qi)=>{
-    const d=document.createElement('div');d.className='qq';
-    d.innerHTML=`<p>Q${qi+1}. ${esc(q.q)}</p>`+q.o.map((o,oi)=>[o,oi]).sort(()=>Math.random()-.5).map(([o,oi])=>`<button class="o" data-i="${oi}">${esc(o)}</button>`).join('')+`<div class="ex" hidden>${esc(q.e)}</div>`;
-    $$('button',d).forEach(b=>b.onclick=()=>{
-      const ok=+b.dataset.i===q.a;ans++;if(ok)right++;
-      $$('button',d).forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add('y')});
-      if(!ok)b.classList.add('x');
-      const ex=$('.ex',d);ex.hidden=false;ex.textContent=(ok?'✔ 答對了。':'✘ 再想想。')+q.e;
-      if(ans===qs.length){sc.textContent=`得分 ${right} / ${qs.length}`+(right===qs.length?'　全對！':'');store.set('quiz:'+cur,{right,total:qs.length})}
-    });
-    el.append(d)});
-  const sc=document.createElement('div');sc.className='score';el.append(sc);
-  const prev=store.get('quiz:'+cur);if(prev)sc.textContent=`上次得分 ${prev.right} / ${prev.total}（可重新作答）`;
 })();
 
 /* generic stepper: <div class="stepper"><script type="application/json">[{on:[0],t:"html"}]</script> */
@@ -67,5 +49,11 @@ $$('.stepper').forEach(w=>{
   nx.onclick=()=>{i++;show()};rs.onclick=()=>{i=-1;show()};show();
 });
 
-/* index badges */
-$$('[data-badge]').forEach(b=>{const r=store.get('quiz:'+b.dataset.badge);if(r){b.innerHTML=`<span class="done">測驗 ${r.right}/${r.total}</span>`}});
+/* annotated code: <div class="anno"><script type="application/json">[["code","note"],...]</script><div class="acode"></div><div class="stxt"></div></div> */
+$$('.anno').forEach(w=>{
+  const rows=JSON.parse($('script',w).textContent),box=$('.acode',w),txt=$('.stxt',w);
+  box.innerHTML=rows.map((r,i)=>`<div class="aline${r[1]?' has':''}" data-i="${i}"><span class="ano">${r[1]?'●':''}</span><code>${esc(r[0])||' '}</code></div>`).join('');
+  const sel=i=>{$$('.aline',box).forEach(l=>l.classList.toggle('on',+l.dataset.i===i));txt.innerHTML=`<code>${esc(rows[i][0].trim())}</code><br>${esc(rows[i][1])}`};
+  $$('.aline.has',box).forEach(l=>l.onclick=()=>sel(+l.dataset.i));
+  const first=rows.findIndex(r=>r[1]);if(first>=0)sel(first);
+});
