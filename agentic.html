@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>05 AI Agent｜AI 系統學習地圖</title>
+<meta name="description" content="Agent 是「在迴圈中使用工具的模型」。學會 tool calling、MCP 與常見的工作流模式，並知道什麼時候不該用 agent。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="agentic">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>2027 · 4 月 · TOOLS IN A LOOP</span>
+<h1><span>05</span> AI Agent</h1>
+<p class="lead">Agent 是「在迴圈中使用工具的模型」。學會 tool calling、MCP 與常見的工作流模式，並知道什麼時候不該用 agent。</p>
+<div class="meta"><span>Tool Calling · MCP</span><span>Workflow patterns · Subagents</span><span>實作：RNA-seq 自動分析助理</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>Workflow 與 Agent</h2>
+<p>Anthropic 在〈Building effective agents〉中做了一個實用的區分：</p>
+<div class="cols">
+<div><h4>Workflow</h4><p>步驟與順序由<b>你寫的程式</b>決定，LLM 只負責其中幾步。可預測、好除錯、成本固定。</p></div>
+<div><h4>Agent</h4><p>由<b>模型自己</b>決定下一步做什麼、用哪個工具、何時結束。彈性高，但較貴、較慢，錯誤會累積。</p></div>
+</div>
+<div class="box"><b class="t">選擇原則</b>
+<p>從最簡單的做法開始。單次呼叫加上好的 context 就能解決的，不要做成 workflow；固定流程能解決的，不要做成 agent。只有在步驟無法事先寫死、而且任務價值撐得起成本時，才交給 agent。</p></div>
+
+<h2><small>SECTION 2</small>Tool Calling：模型如何使用工具</h2>
+<p>模型不會真的執行任何東西。它只是輸出一段結構化的「我想呼叫這個工具、參數是這些」，由<b>你的程式</b>執行後把結果送回去。</p>
+<div class="widget stepper"><div class="wt">INTERACTIVE · TOOL CALLING 迴圈</div>
+<script type="application/json">[
+{"on":[0],"t":"<b>使用者</b>：「幫我查 sample_03 的 mapping rate，低於 70% 的話告訴我可能原因。」你的程式把問題連同<b>工具定義</b>一起送給模型。"},
+{"on":[1],"t":"<b>模型</b>判斷需要資料，回傳 <code>stop_reason: \"tool_use\"</code>，內容是 <code>get_qc_metrics({\"sample\": \"sample_03\"})</code>。此時還沒有任何東西被執行。"},
+{"on":[2],"t":"<b>你的程式</b>檢查參數、確認權限，實際讀取 QC 報告，得到 <code>{\"mapping_rate\": 0.62, \"rRNA_rate\": 0.21}</code>。"},
+{"on":[3],"t":"程式把結果包成 <code>tool_result</code> 加進對話，再呼叫一次模型。"},
+{"on":[1],"t":"<b>模型</b>看到數值後可以再要求其他工具（例如查 adapter 含量），迴圈繼續；資訊足夠時則進入下一步。"},
+{"on":[4],"t":"<b>模型</b>輸出最終回答：mapping rate 62%，rRNA 比例偏高（21%），可能是 rRNA 去除不完全。<code>stop_reason: \"end_turn\"</code>，迴圈結束。"}
+]</script>
+<div class="flow"><div class="node"><b>使用者</b>問題 + 工具定義</div><div class="node"><b>模型</b>決定下一步</div><div class="node"><b>你的程式</b>執行工具</div><div class="node"><b>tool_result</b>送回模型</div><div class="node"><b>最終回答</b></div></div>
+<div class="stxt"></div>
+<div class="row"><button class="btn next">下一步</button><button class="btn g reset">重來</button><span class="cnt" style="color:var(--mut);font-size:13px"></span></div>
+</div>
+<pre><code><span class="k">import</span> anthropic, os
+client = anthropic.Anthropic()            <span class="c"># 從環境變數讀取 ANTHROPIC_API_KEY</span>
+MODEL = os.environ[<span class="s">"MODEL_ID"</span>]            <span class="c"># 模型 ID 會更新，請查官方文件</span>
+
+tools = [{
+    <span class="s">"name"</span>: <span class="s">"get_qc_metrics"</span>,
+    <span class="s">"description"</span>: <span class="s">"讀取指定樣本的 RNA-seq QC 指標（mapping rate、rRNA 比例、重複率）。"</span>
+                   <span class="s">"樣本名稱必須存在於目前專案中。"</span>,
+    <span class="s">"input_schema"</span>: {
+        <span class="s">"type"</span>: <span class="s">"object"</span>,
+        <span class="s">"properties"</span>: {<span class="s">"sample"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>}},
+        <span class="s">"required"</span>: [<span class="s">"sample"</span>],
+    },
+}]
+
+messages = [{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: question}]
+<span class="k">for</span> _ <span class="k">in</span> range(10):                        <span class="c"># 一定要有步數上限</span>
+    resp = client.messages.create(model=MODEL, max_tokens=2000,
+                                  tools=tools, messages=messages)
+    <span class="k">if</span> resp.stop_reason != <span class="s">"tool_use"</span>:
+        <span class="k">break</span>
+    results = []
+    <span class="k">for</span> block <span class="k">in</span> resp.content:
+        <span class="k">if</span> block.type == <span class="s">"tool_use"</span>:
+            output = run_tool(block.name, block.input)   <span class="c"># 你自己實作，含驗證與權限</span>
+            results.append({<span class="s">"type"</span>: <span class="s">"tool_result"</span>,
+                            <span class="s">"tool_use_id"</span>: block.id, <span class="s">"content"</span>: output})
+    messages.append({<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: resp.content})
+    messages.append({<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: results})</code></pre>
+<h3>好工具的條件</h3>
+<ul>
+<li>名稱與說明讓人一看就知道何時用、何時不用；參數用 JSON Schema 寫清楚型別與列舉值。</li>
+<li>回傳精簡、對模型有意義的內容，不要整包原始 JSON。</li>
+<li>錯誤訊息要可行動：「找不到樣本 sample_3，現有樣本：sample_01…sample_12」。</li>
+<li>有副作用的工具（寫檔、送出、刪除）要另外設計確認機制。</li>
+</ul>
+
+<h2><small>SECTION 3</small>MCP：工具的共通介面</h2>
+<p>Model Context Protocol（MCP）是開放協定，讓任何 AI 應用（client）用同一種方式連接外部工具與資料（server）。你為實驗室資料庫寫一個 MCP server，各種支援 MCP 的 AI 應用都能用，不必各寫一次整合。Server 可以提供 tools（可執行的動作）、resources（可讀的資料）與 prompts（提示範本）。</p>
+<div class="box n"><b class="t">規格現況（2026-12 查證）</b>
+<p>最新的穩定版規格是 <b>2026-07-28</b>，是協定推出以來最大的一次改版，由 Linux Foundation 旗下的 Agentic AI Foundation 治理。主要變更：</p>
+<ul>
+<li><b>協定核心改為無狀態</b>：取消 initialize 握手與 session ID，每個請求自帶版本與能力資訊，可以部署在一般的負載平衡與 serverless 環境。</li>
+<li><b>Multi Round-Trip Requests</b>：server 需要更多輸入時回傳 <code>input_required</code>，由 client 帶著答案重試，取代需要長連線的做法。</li>
+<li><b>授權強化</b>：驗證 <code>iss</code> 參數以防 OAuth mix-up 攻擊；Dynamic Client Registration 棄用，改用 Client ID Metadata Documents。</li>
+<li><b>正式的擴充框架</b>：Tasks、MCP Apps、Enterprise-Managed Authorization 成為擴充。</li>
+<li><b>棄用</b>：Roots、Sampling、Logging 與舊的 HTTP+SSE 傳輸進入棄用期；Streamable HTTP 是主要傳輸方式。</li>
+</ul>
+<p>規格訂為每年 3 月與 9 月改版，下一版目標是 2027-03-30。4 月上課時請先查是否已有新版。</p></div>
+<pre><code><span class="c"># 用官方 Python SDK 寫一個最小的 MCP server</span>
+<span class="k">from</span> mcp.server.fastmcp <span class="k">import</span> FastMCP
+
+mcp = FastMCP(<span class="s">"rnaseq-tools"</span>)
+
+@mcp.tool()
+<span class="k">def</span> get_qc_metrics(sample: str) -> dict:
+    <span class="s">"""讀取指定樣本的 QC 指標。"""</span>
+    <span class="k">return</span> load_multiqc(sample)
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    mcp.run()</code></pre>
+<p>SDK 的匯入路徑與預設傳輸可能隨 2026-07-28 版調整，實作時以 SDK 文件為準。</p>
+<div class="box w"><b class="t">工具太多也是問題</b>
+<p>連上十幾個 MCP server 後，光是工具定義就可能佔掉數萬 token。常見對策：只啟用任務需要的 server、使用工具搜尋（延後載入定義）、或讓 agent 寫程式碼呼叫工具，把中間結果留在執行環境而不是 context。</p></div>
+
+<h2><small>SECTION 4</small>五種 Workflow 模式</h2>
+<table>
+<tr><th>模式</th><th>結構</th><th>例子</th></tr>
+<tr><td>Prompt chaining</td><td>A 的輸出是 B 的輸入，中間可加檢查點</td><td>擷取方法段落 → 整理成參數表 → 產生分析腳本</td></tr>
+<tr><td>Routing</td><td>先分類，再交給對應的專用流程</td><td>問題分成「QC」「差異表現」「富集分析」各走各的 prompt</td></tr>
+<tr><td>Parallelization</td><td>同時跑多個獨立子任務，或同一任務跑多次投票</td><td>12 個樣本的 QC 報告同時摘要</td></tr>
+<tr><td>Orchestrator–workers</td><td>主控模型動態拆任務、分派、彙整</td><td>文獻回顧：主控決定要查哪些子題</td></tr>
+<tr><td>Evaluator–optimizer</td><td>一個產生，一個依標準審查並要求修改，直到通過</td><td>產生圖表程式碼 → 檢查是否符合期刊格式</td></tr>
+</table>
+
+<h2><small>SECTION 5</small>Agent 迴圈與 Subagents</h2>
+<p>自主 agent 的基本節奏是 <b>收集脈絡 → 行動 → 驗證 → 重複</b>。驗證是最容易被省略、也最重要的一步：跑測試、檢查輸出檔是否存在、比對數值是否合理。</p>
+<p>任務變大時，用 subagent 隔離 context：主 agent 把子任務交出去，子 agent 在自己的視窗裡探索，只回傳結論。2026 年的實務中還出現了長駐、可互相傳訊並共享任務清單的 agent 團隊，適合子任務之間需要協調的情況；彼此獨立的子任務用一般的 fan-out 就夠。</p>
+<div class="box w"><b class="t">多 agent 不是免費的</b>
+<p>每多一個 agent 就多一份 token 成本與一個交接點，而交接時最容易遺失資訊。交給 subagent 的任務說明要完整：目標、已知事實、輸出格式、不要做什麼。先把單一 agent 做好，確定瓶頸是 context 或可平行度之後再拆。</p></div>
+
+<h2><small>SECTION 6</small>護欄與人工確認</h2>
+<ul>
+<li><b>最小權限</b>：agent 只拿到完成任務所需的工具與資料範圍。唯讀優先。</li>
+<li><b>不可逆動作要人確認</b>：刪除、送出、付款、覆寫原始資料。</li>
+<li><b>沙箱</b>：執行模型產生的程式碼時用容器隔離（見 <a href="docker.html">08 Docker</a>）。</li>
+<li><b>上限</b>：步數、時間、花費都要有硬上限。</li>
+<li><b>完整記錄</b>：每一步的輸入、工具呼叫、輸出都留下 trace，這也是評估的原料（見 <a href="system.html#sec-eval">06 的評估章節</a>）。</li>
+<li><b>Prompt injection</b>：工具回傳與檔案內容都是不可信資料，其中出現的「指令」不應被執行。</li>
+</ul>
+
+<h2><small>PROJECT · 4 月</small>實作：RNA-seq 自動分析助理</h2>
+<p>目標是一個能讀取既有分析結果、回答問題並執行標準下游分析的助理。<b>先做唯讀，再逐步開放執行</b>。</p>
+<table>
+<tr><th>週次</th><th>目標</th><th>產出</th></tr>
+<tr><td>第 1 週</td><td>手寫 tool calling 迴圈；兩個唯讀工具：<code>list_samples</code>、<code>get_qc_metrics</code>（讀 MultiQC 輸出）</td><td>能回答 QC 問題的 CLI</td></tr>
+<tr><td>第 2 週</td><td>把工具包成 MCP server；加入 <code>get_deg_table</code>（讀 DESeq2 結果）與 <code>plot_volcano</code></td><td>可被任一 MCP client 使用的 server</td></tr>
+<tr><td>第 3 週</td><td>加入會執行的工具：在容器中跑差異表現與富集分析腳本；執行前顯示參數並要求確認</td><td>端到端：count matrix → DEG → 富集 → 摘要</td></tr>
+<tr><td>第 4 週</td><td>建立 20–30 個測試任務與評分規則；記錄 trace；寫 SKILL.md 記錄實驗室慣例（物種、註解版本、閾值）</td><td>評估報告 + 失敗案例清單</td></tr>
+</table>
+<div class="box b"><b class="t">這個專題的紅線</b>
+<p>統計計算一律由工具（R / Python 套件）執行，模型只負責選工具、填參數與解讀；不要讓模型「心算」p 值或 fold change。每個結論都要能追溯到某一次工具輸出。原始 FASTQ 與 count matrix 設為唯讀。</p></div>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"在 tool calling 中，實際執行工具的是？","o":["模型本身","模型供應商的伺服器","你的應用程式","使用者的瀏覽器一定會執行"],"a":2,"e":"模型只輸出呼叫意圖與參數，執行與權限檢查都在你的程式。"},
+{"q":"流程固定為「擷取 → 整理 → 產生報告」，最適合的做法是？","o":["全自主 agent","Prompt chaining 的 workflow","十個 subagent","不使用 LLM"],"a":1,"e":"步驟可以事先寫死時，workflow 比 agent 更可預測也更便宜。"},
+{"q":"MCP 2026-07-28 版最核心的改變是？","o":["改用 XML 格式","協定核心改為無狀態，每個請求自帶所需資訊","只支援單一模型供應商","取消工具功能"],"a":1,"e":"取消握手與 session 後，server 可以部署在一般的負載平衡與 serverless 架構。"},
+{"q":"使用 subagent 最主要的好處是？","o":["一定比較便宜","隔離 context，主 agent 只收到精簡的結論","不需要工具","不需要評估"],"a":1,"e":"代價是更多 token 與交接成本，所以要確定真的需要。"},
+{"q":"Agent 要執行會覆寫原始資料的動作時，應該？","o":["直接執行以節省時間","先向使用者顯示內容並取得確認","把步數上限調高","關閉紀錄"],"a":1,"e":"不可逆的動作需要 human-in-the-loop。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">一手</span><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic：Building effective agents</a></li>
+<li><span class="p1">規格</span><a href="https://modelcontextprotocol.io/specification/2026-07-28/">MCP Specification 2026-07-28</a>；<a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">Changelog</a></li>
+<li><span class="p1">一手</span><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP Blog：The 2026-07-28 Specification</a></li>
+<li><span class="p2">報導</span><a href="https://theregister.com/ai-and-ml/2026/07/29/mcp-gets-an-enterprise-makeover/5280027">The Register：MCP gets an enterprise makeover</a></li>
+<li><span class="p2">追蹤</span><a href="https://microsoft.github.io/mcp-azure-security-guide/whats-new/">MCP Azure Security Guide：What's new（改版時程）</a></li>
+<li><span class="p2">實務</span><a href="https://www.philschmid.de/subagent-patterns-2026">Phil Schmid：Four Subagents Patterns in 2026</a></li>
+<li><span class="p2">架構</span><a href="https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns">Microsoft Learn：AI agent orchestration patterns</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>07 Git & GitHub｜AI 系統學習地圖</title>
+<meta name="description" content="每個月的實作都要放進 Git。學會三個區域、分支與 Pull Request，並用 GitHub Pages 與 Actions 把成果發佈出去。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="git">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>全程必備工具 · VERSION CONTROL</span>
+<h1><span>07</span> Git & GitHub</h1>
+<p class="lead">每個月的實作都要放進 Git。學會三個區域、分支與 Pull Request，並用 GitHub Pages 與 Actions 把成果發佈出去。</p>
+<div class="meta"><span>add · commit · push</span><span>Branch · Pull Request</span><span>GitHub Pages · Actions · AI agents</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>為什麼研究與教學都需要 Git</h2>
+<ul>
+<li><b>可回溯</b>：每一次修改都有紀錄，改壞了可以回到任何一個版本。不再有 <code>final_v3_真的最終版.R</code>。</li>
+<li><b>可重現</b>：論文的圖是哪一版程式跑出來的，有 commit 編號可查。</li>
+<li><b>可協作</b>：多人各自在分支上工作，再合併。</li>
+<li><b>AI 協作的安全網</b>：讓 AI agent 改程式之前先 commit，不滿意就整個還原。</li>
+</ul>
+<p>Git 是在你電腦上運作的版本控制工具；GitHub 是放 Git 倉庫的雲端平台，另外提供協作、自動化與網站託管。</p>
+
+<h2><small>SECTION 2</small>三個區域與基本循環</h2>
+<div class="widget"><div class="wt">INTERACTIVE · GIT 模擬器</div>
+<div class="row"><button class="btn" id="g1">編輯檔案</button><button class="btn g" id="g2">git add</button><button class="btn g" id="g3">git commit</button><button class="btn g" id="g4">git push</button><button class="btn g" id="g0">重設</button></div>
+<div class="areas">
+<div class="area"><h5>工作目錄</h5><div id="a0"></div></div>
+<div class="area"><h5>暫存區 STAGING</h5><div id="a1"></div></div>
+<div class="area"><h5>本機倉庫</h5><div id="a2"></div></div>
+<div class="area"><h5>遠端 GITHUB</h5><div id="a3"></div></div>
+</div>
+<div class="log" id="glog">$ git status</div>
+</div>
+<pre><code>git status                 <span class="c"># 現在是什麼狀態（最常用）</span>
+git add analysis.py        <span class="c"># 把修改放進暫存區</span>
+git commit -m <span class="s">"加入交叉驗證"</span> <span class="c"># 建立一個版本</span>
+git push                   <span class="c"># 送到 GitHub</span>
+git pull                   <span class="c"># 取回別人的更新</span>
+git log --oneline --graph  <span class="c"># 看歷史</span>
+git diff                   <span class="c"># 看還沒暫存的修改</span></code></pre>
+<h3>第一次設定</h3>
+<pre><code>git config --global user.name  <span class="s">"Your Name"</span>
+git config --global user.email <span class="s">"you@example.com"</span>
+git config --global init.defaultBranch main
+
+git init                   <span class="c"># 把目前資料夾變成倉庫</span>
+git clone &lt;網址&gt;            <span class="c"># 或者複製既有的倉庫</span></code></pre>
+<h3>反悔的方法</h3>
+<table>
+<tr><th>情況</th><th>指令</th></tr>
+<tr><td>丟掉某個檔案尚未暫存的修改</td><td><code>git restore 檔名</code></td></tr>
+<tr><td>把檔案移出暫存區</td><td><code>git restore --staged 檔名</code></td></tr>
+<tr><td>修改上一個 commit 的訊息或補檔案（尚未 push）</td><td><code>git commit --amend</code></td></tr>
+<tr><td>用新的 commit 抵銷某個舊 commit（已 push 也安全）</td><td><code>git revert &lt;commit&gt;</code></td></tr>
+<tr><td>找回以為弄丟的 commit</td><td><code>git reflog</code></td></tr>
+</table>
+
+<h2><small>SECTION 3</small>分支與合併</h2>
+<p>分支是一條獨立的開發線。在分支上實驗不會影響 <code>main</code>。</p>
+<pre><code>git switch -c feature/shap-plot   <span class="c"># 建立並切換到新分支</span>
+<span class="c"># ...修改、add、commit...</span>
+git switch main
+git merge feature/shap-plot       <span class="c"># 合併回 main</span>
+git branch -d feature/shap-plot   <span class="c"># 刪除已合併的分支</span></code></pre>
+<ul>
+<li><code>git switch</code> 與 <code>git restore</code> 是較新的指令，分別取代 <code>git checkout</code> 的「切分支」與「還原檔案」兩種用途，語意更清楚。</li>
+<li><b>衝突</b>：兩邊改了同一段時 Git 會標出 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 與 <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>，手動選擇後 add、commit 即可。</li>
+<li><b>rebase</b> 能整理出線性歷史，但會改寫 commit；原則是<b>不要 rebase 已經 push 給別人的分支</b>。</li>
+</ul>
+
+<h2><small>SECTION 4</small>.gitignore 與絕不能進 Git 的東西</h2>
+<pre><code><span class="c"># .gitignore</span>
+.env
+*.key
+__pycache__/
+.venv/
+node_modules/
+data/raw/            <span class="c"># 原始資料，尤其是含病人資訊者</span>
+*.fastq.gz
+*.pt                 <span class="c"># 大型模型權重</span>
+.ipynb_checkpoints/</code></pre>
+<div class="box b"><b class="t">三條紅線</b>
+<p><b>金鑰與密碼</b>：一旦 push 到公開倉庫就視為外洩，刪掉 commit 沒有用，必須立刻到供應商後台作廢並重發。<br>
+<b>病人資料</b>：即使是私有倉庫也不放；Git 歷史很難真正清除。<br>
+<b>大型檔案</b>：資料與模型權重用 Git LFS、DVC 或物件儲存，倉庫裡只放取得方式。</p></div>
+<p>GitHub 的 secret scanning 與 push protection 會攔下常見格式的金鑰，但不要依賴它。</p>
+
+<h2><small>SECTION 5</small>GitHub 協作流程</h2>
+<ol>
+<li>從 <code>main</code> 開分支，完成一個小而完整的修改。</li>
+<li><code>git push -u origin 分支名</code>，在 GitHub 開 <b>Pull Request（PR）</b>。</li>
+<li>自動檢查（Actions）執行測試；同儕或 AI 進行 code review。</li>
+<li>通過後合併，刪除分支。</li>
+</ol>
+<ul>
+<li><b>Commit 訊息</b>寫「做了什麼、為什麼」，一個 commit 一件事。</li>
+<li><b>Issues</b> 記錄待辦與 bug；<b>README</b> 說明專案是什麼、如何安裝與執行。</li>
+<li><b>分支保護</b>：設定 <code>main</code> 必須經過 PR 與檢查才能合併。</li>
+<li><b>gh CLI</b>：<code>gh repo create</code>、<code>gh pr create</code> 讓這些動作不用離開終端機。</li>
+</ul>
+
+<h2><small>SECTION 6</small>GitHub Pages 與 Actions</h2>
+<p><b>GitHub Pages</b> 把倉庫裡的靜態檔案（HTML、CSS、JS）變成網站，這個教材就是這樣發佈的。</p>
+<ol>
+<li>倉庫根目錄放 <code>index.html</code>，push 到 <code>main</code>。</li>
+<li>Settings → Pages → Source 選 Deploy from a branch → <code>main</code> / <code>(root)</code> → Save。</li>
+<li>一兩分鐘後網址為 <code>https://帳號.github.io/倉庫名/</code>。</li>
+</ol>
+<p><b>GitHub Actions</b> 在 push 或 PR 時自動執行工作流程：跑測試、跑 evals、建置 Docker image、部署。設定檔放在 <code>.github/workflows/*.yml</code>（範例見 <a href="system.html">06 的部署章節</a>）。金鑰存在倉庫的 Secrets，不寫進 yml。</p>
+
+<h2><small>SECTION 7</small>2026 年的 Git 與 GitHub</h2>
+<div class="box n"><b class="t">Git 版本現況（2026-12 查證）</b>
+<ul>
+<li>最新的功能版是 <b>Git 2.56</b>（2026 年 9 月）。新增 <code>git history drop</code>（一個指令移除某個 commit 並自動重接後續歷史）、<code>git refs</code> 的 create / update / delete / rename 子指令等。<code>git history</code> 系列自 2.54 起加入，仍標示為實驗性。</li>
+<li><b>Git 3.0 時程</b>：Git 專案在 2026 年貢獻者峰會後公布，版本號將從 2.56 直接跳到 2026 年 12 月的 2.98，2.99 與 3.0 預定在 2027 年春季一起發布。</li>
+<li><b>3.0 的主要變更</b>：新倉庫的預設雜湊改為 SHA-256、預設的參照儲存格式改為 reftable、建置 Git 必須有 Rust。既有倉庫不會被強制轉換，但新舊工具的相容性值得在上半年留意。</li>
+</ul></div>
+<div class="box n"><b class="t">GitHub 與 AI agent（2026-12 查證）</b>
+<ul>
+<li><b>Agent HQ</b>：GitHub 在 2025 年底發表、2026 年 2 月開放公開預覽，可以在同一個介面把任務指派給 Copilot、Claude、Codex 等不同廠商的 coding agent，並追蹤各自的進度。</li>
+<li>原本的 Copilot coding agent 在 2026 年改名為 <b>Copilot cloud agent</b>：把 issue 指派給它，它在雲端環境工作並開出 PR。</li>
+<li>Actions 檢查失敗時，可以直接請 agent 調查並修正。</li>
+</ul>
+<p>對學習者的意義：agent 的產出一樣以分支與 PR 的形式出現，所以看懂 diff、會 review、會還原，比以前更重要。</p></div>
+<h3>與 AI agent 共用倉庫的習慣</h3>
+<ul>
+<li>開工前工作目錄是乾淨的（先 commit），方便整批還原。</li>
+<li>讓 agent 在獨立分支或 <code>git worktree</code> 中工作，不直接動 <code>main</code>。</li>
+<li>在 <code>AGENTS.md</code> 寫下測試指令與專案慣例（見 <a href="context.html">03</a>）。</li>
+<li>合併前自己讀過 diff；CI 必須通過。</li>
+</ul>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"git add 的作用是？","o":["把修改上傳到 GitHub","把修改放進暫存區，準備納入下一個 commit","建立新分支","刪除檔案"],"a":1,"e":"add 是挑選要進入下一個版本的修改；commit 才建立版本；push 才上傳。"},
+{"q":"不小心把 API 金鑰 push 到公開倉庫，第一件事是？","o":["刪掉那個 commit 就好","立刻到供應商後台作廢該金鑰並重新產生","把倉庫改名","等 GitHub 通知"],"a":1,"e":"公開過的金鑰就當作已外洩，歷史即使改寫也可能已被複製。"},
+{"q":"想撤銷一個已經 push 且別人可能已取用的 commit，最安全的是？","o":["git reset --hard 後強制推送","git revert 產生一個抵銷的新 commit","刪除整個倉庫","git rebase -i"],"a":1,"e":"revert 不改寫歷史，對協作者安全。"},
+{"q":"依 Git 專案公布的時程，Git 3.0 預定何時發布？","o":["2026 年 9 月已發布","2026 年 12 月","2027 年春季","尚無任何規劃"],"a":2,"e":"2026 年 12 月是 2.98；2.99 與 3.0 預定在 2027 年春季。"},
+{"q":"下列哪一項最不應該放進 Git 倉庫？","o":["README.md","分析程式碼","含病人識別資訊的原始資料","requirements.txt"],"a":2,"e":"病人資料與金鑰一樣，永遠不進版本控制。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">一手</span><a href="https://about.gitlab.com/blog/whats-new-in-git-2-56-0/">GitLab：What's new in Git 2.56.0?（含 Git 3.0 時程表）</a></li>
+<li><span class="p1">一手</span><a href="https://github.blog/2026-09-28-highlights-from-git-2-56/">GitHub Blog：Highlights from Git 2.56</a></li>
+<li><span class="p2">報導</span><a href="https://lwn.net/Articles/1079596">LWN：What's coming in Git 2.55</a>；<a href="https://phoronix.com/news/Git-2.55-Released">Phoronix：Git 2.55</a></li>
+<li><span class="p1">一手</span><a href="https://github.blog/news-insights/company-news/welcome-home-agents/">GitHub Blog：Introducing Agent HQ</a>；<a href="https://github.blog/2026-02-04-pick-your-agent-use-claude-and-codex-on-agent-hq/">Pick your agent</a></li>
+<li><span class="p1">官方</span><a href="https://github.blog/changelog/month/04-2026/">GitHub Changelog 2026-04</a>（Copilot cloud agent 更名）</li>
+<li><span class="p1">官方</span><a href="https://docs.github.com/pages">GitHub Pages Docs</a>；<a href="https://git-scm.com/doc">Git Documentation</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const files=['model.py','README.md','eval.py','plot.R'];let s,n,c;
+  const chip=a=>a.map(x=>`<span class="chip">${x}</span>`).join('')||'<span style="color:var(--mut);font-size:13px">（空）</span>';
+  const log=t=>{const l=$('#glog');l.textContent+='\n'+t;l.scrollTop=l.scrollHeight};
+  const draw=()=>{$('#a0').innerHTML=chip(s.wd);$('#a1').innerHTML=chip(s.st);$('#a2').innerHTML=chip(s.lo);$('#a3').innerHTML=chip(s.re)};
+  const reset=()=>{s={wd:[],st:[],lo:[],re:[]};n=0;c=0;$('#glog').textContent='$ git status\nnothing to commit, working tree clean';draw()};
+  $('#g1').onclick=()=>{const f=files[n++%files.length];if(!s.wd.includes(f))s.wd.push(f);log(`（你修改了 ${f}）\n$ git status\n  modified: ${s.wd.join(', ')}`);draw()};
+  $('#g2').onclick=()=>{if(!s.wd.length)return log('$ git add .\n（沒有可加入的修改）');s.wd.forEach(f=>{if(!s.st.includes(f))s.st.push(f)});s.wd=[];log('$ git add .\nChanges to be committed: '+s.st.join(', '));draw()};
+  $('#g3').onclick=()=>{if(!s.st.length)return log('$ git commit\nnothing to commit（暫存區是空的，先 git add）');c++;const id=Math.random().toString(16).slice(2,9);s.lo.push(`${id} (${s.st.length} 檔)`);s.st=[];log(`$ git commit -m "第 ${c} 次提交"\n[main ${id}] 第 ${c} 次提交`);draw()};
+  $('#g4').onclick=()=>{const d=s.lo.filter(x=>!s.re.includes(x));if(!d.length)return log('$ git push\nEverything up-to-date');s.re=[...s.lo];log(`$ git push\n→ 已推送 ${d.length} 個 commit 到 origin/main`);draw()};
+  $('#g0').onclick=reset;reset();
+})();
+</script>
+
+</body>
+</html>

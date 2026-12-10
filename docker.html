@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>08 Docker｜AI 系統學習地圖</title>
+<meta name="description" content="把程式連同它需要的環境一起打包。學會 Dockerfile、layer 快取與 Compose，讓你的分析流程與 AI 網站在任何機器上都跑得起來。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="docker">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>5–6 月的部署基礎 · CONTAINERS</span>
+<h1><span>08</span> Docker</h1>
+<p class="lead">把程式連同它需要的環境一起打包。學會 Dockerfile、layer 快取與 Compose，讓你的分析流程與 AI 網站在任何機器上都跑得起來。</p>
+<div class="meta"><span>Image · Container · Dockerfile</span><span>Compose · Volume · Network</span><span>Model Runner · MCP Toolkit</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>容器解決什麼問題</h2>
+<p>「在我的電腦上可以跑」是科學運算最常見的問題：Python 版本、套件版本、系統函式庫只要有一個不同，結果就可能不一樣或根本跑不起來。容器把<b>程式 + 相依套件 + 系統函式庫</b>包成一個可攜的單位。</p>
+<div class="cols">
+<div><h4>Image（映像檔）</h4><p>唯讀的範本，像安裝光碟。由 Dockerfile 建置而成，可以推到 registry 分享。</p></div>
+<div><h4>Container（容器）</h4><p>image 執行起來的實例，像開機後的電腦。可以隨時刪掉重建。</p></div>
+<div><h4>Registry</h4><p>放 image 的倉庫，如 Docker Hub、GitHub Container Registry（ghcr.io）。</p></div>
+</div>
+<p>容器與虛擬機不同：容器共用主機的作業系統核心，只隔離行程與檔案系統，所以啟動只要幾秒、佔用資源少。</p>
+<div class="box n"><b class="t">版本現況（2026-12 查證）</b>
+<p>Docker Desktop 最新版為 <b>4.102</b>（2026-12-07）；Docker Engine 為 29 系列。Docker 自家的虛擬機管理器 Docker VMM 在 4.101 成為正式功能，支援 Apple silicon 的 macOS、x86-64 的 Windows 與 Linux。Docker Desktop 對個人、教育與小型組織免費，大型企業需付費訂閱；替代方案有 Podman、Rancher Desktop 等。</p></div>
+
+<h2><small>SECTION 2</small>基本指令</h2>
+<pre><code>docker run --rm -it python:3.13-slim python   <span class="c"># 下載 image 並進入 Python</span>
+docker ps                                     <span class="c"># 執行中的容器</span>
+docker images                                 <span class="c"># 本機的 image</span>
+docker build -t myapp:0.1 .                   <span class="c"># 用目前資料夾的 Dockerfile 建置</span>
+docker run -d -p 8000:8000 --name api myapp:0.1
+docker logs -f api                            <span class="c"># 看輸出</span>
+docker exec -it api bash                      <span class="c"># 進到容器裡</span>
+docker stop api &amp;&amp; docker rm api</code></pre>
+<p><code>-p 主機埠:容器埠</code> 對外開放；<code>--rm</code> 結束後自動刪除容器；<code>-d</code> 背景執行。</p>
+
+<h2><small>SECTION 3</small>Dockerfile 與 layer 快取</h2>
+<pre><code><span class="c"># syntax=docker/dockerfile:1</span>
+<span class="k">FROM</span> python:3.13-slim
+
+<span class="k">WORKDIR</span> /app
+
+<span class="c"># 先只複製相依清單 → 這一層很少變，可以被快取</span>
+<span class="k">COPY</span> requirements.txt .
+<span class="k">RUN</span> pip install --no-cache-dir -r requirements.txt
+
+<span class="c"># 最後才複製常常修改的程式碼</span>
+<span class="k">COPY</span> . .
+
+<span class="c"># 不要用 root 執行</span>
+<span class="k">RUN</span> useradd --create-home appuser
+<span class="k">USER</span> appuser
+
+<span class="k">EXPOSE</span> 8000
+<span class="k">CMD</span> [<span class="s">"uvicorn"</span>, <span class="s">"main:app"</span>, <span class="s">"--host"</span>, <span class="s">"0.0.0.0"</span>, <span class="s">"--port"</span>, <span class="s">"8000"</span>]</code></pre>
+<p>Dockerfile 的每個指令產生一層（layer）。建置時，若某一層的指令與輸入檔案都沒變就直接用快取；<b>一旦某層失效，它之後的所有層都要重建</b>。所以順序很重要。</p>
+<div class="widget"><div class="wt">INTERACTIVE · LAYER 快取</div>
+<div class="row"><label style="font-size:14px">Dockerfile 寫法：</label><button class="btn" id="o1">先 COPY 相依清單（好）</button><button class="btn g" id="o2">一開始就 COPY 全部（差）</button></div>
+<div class="row" style="margin-top:10px"><label style="font-size:14px">這次改了：</label><button class="btn" id="c1">只改 main.py</button><button class="btn g" id="c2">改了 requirements.txt</button></div>
+<div id="ly" style="margin-top:12px"></div>
+<div class="stxt" id="lymsg"></div>
+</div>
+<h3>寫好 Dockerfile 的要點</h3>
+<ul>
+<li><b>固定版本</b>：基礎 image 用明確的 tag（<code>python:3.13-slim</code>，不用 <code>latest</code>）；套件版本鎖在 <code>requirements.txt</code> 或 lock 檔。研究用途可進一步固定 image digest。</li>
+<li><b>.dockerignore</b>：排除 <code>.git</code>、<code>.env</code>、<code>data/</code>、<code>node_modules</code>，避免把密鑰與大檔案包進 image。</li>
+<li><b>Multi-stage build</b>：用一個階段編譯或 build 前端，最後階段只複製成品，image 小又少攻擊面。</li>
+<li><b>密鑰不寫進 image</b>：不要 <code>ENV API_KEY=...</code> 或 <code>COPY .env</code>；執行時才用環境變數或 secret 注入。image 的每一層都能被讀出來。</li>
+<li><b>非 root 使用者</b>執行；定期重建以取得安全更新；用 <code>docker scout</code> 或 Trivy 掃描弱點。</li>
+</ul>
+<pre><code><span class="c"># Multi-stage：前端 build 完只留靜態檔</span>
+<span class="k">FROM</span> node:24-slim <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /web
+<span class="k">COPY</span> package*.json .
+<span class="k">RUN</span> npm ci
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> npm run build
+
+<span class="k">FROM</span> nginx:alpine
+<span class="k">COPY</span> --from=build /web/dist /usr/share/nginx/html</code></pre>
+
+<h2><small>SECTION 4</small>資料：Volume 與 Bind mount</h2>
+<p>容器刪掉後，裡面寫入的檔案就消失。要保存的資料必須放在容器外：</p>
+<table>
+<tr><th>方式</th><th>語法</th><th>用途</th></tr>
+<tr><td>Named volume</td><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td>資料庫等需要持久化、由 Docker 管理的資料</td></tr>
+<tr><td>Bind mount</td><td><code>-v ./data:/data:ro</code></td><td>把主機資料夾掛進容器；開發時掛程式碼、分析時掛資料（<code>:ro</code> 為唯讀）</td></tr>
+</table>
+<p>生資分析的典型用法：image 裡是固定版本的工具，資料用唯讀 bind mount 進去，結果寫到另一個掛載的輸出資料夾。這樣同一個 image 加同一份資料，就能重現同一份結果。</p>
+
+<h2><small>SECTION 5</small>Docker Compose：一次啟動整套系統</h2>
+<p>AI 網站至少有前端、後端、資料庫三個服務。Compose 用一個 <code>compose.yaml</code> 描述它們，一行指令全部啟動。</p>
+<pre><code><span class="k">services</span>:
+  api:
+    <span class="k">build</span>: ./backend
+    <span class="k">ports</span>: [<span class="s">"8000:8000"</span>]
+    <span class="k">env_file</span>: .env                 <span class="c"># 金鑰在這，且 .env 不進 Git</span>
+    <span class="k">environment</span>:
+      DATABASE_URL: postgresql://app:${DB_PASSWORD}@db:5432/app
+    <span class="k">depends_on</span>:
+      db: { condition: service_healthy }
+
+  db:
+    <span class="k">image</span>: pgvector/pgvector:pg17
+    <span class="k">environment</span>:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: app
+    <span class="k">volumes</span>: [<span class="s">"pgdata:/var/lib/postgresql/data"</span>]
+    <span class="k">healthcheck</span>:
+      <span class="k">test</span>: [<span class="s">"CMD-SHELL"</span>, <span class="s">"pg_isready -U app"</span>]
+      <span class="k">interval</span>: 5s
+      <span class="k">retries</span>: 10
+
+  web:
+    <span class="k">build</span>: ./frontend
+    <span class="k">ports</span>: [<span class="s">"8080:80"</span>]
+    <span class="k">depends_on</span>: [api]
+
+<span class="k">volumes</span>:
+  pgdata:</code></pre>
+<pre><code>docker compose up -d --build    <span class="c"># 建置並啟動</span>
+docker compose logs -f api      <span class="c"># 看某個服務的輸出</span>
+docker compose down             <span class="c"># 停止並移除（加 -v 會連 volume 一起刪，小心）</span></code></pre>
+<p>同一個 Compose 專案裡的服務在同一個虛擬網路，彼此用<b>服務名稱</b>當主機名（上例後端連 <code>db:5432</code>）。資料庫不需要對主機開放埠。</p>
+
+<h2><small>SECTION 6</small>Docker 的 AI 功能</h2>
+<p>Docker 自 2025 年起陸續加入針對 AI 應用的功能，方向是讓「模型、工具、你的程式」三者都能用同一份 Compose 檔描述。</p>
+<div class="cols">
+<div><h4>Docker Model Runner</h4><p>從 Docker Hub 拉取開放權重模型，在本機執行，並提供 OpenAI 相容的 API 端點。適合離線開發，或資料不能外送時的測試。</p></div>
+<div><h4>MCP Catalog / Toolkit / Gateway</h4><p>把 MCP server 以容器形式發佈與執行，由 gateway 統一成單一端點並隔離權限，降低直接在本機執行不明 MCP server 的風險。</p></div>
+<div><h4>Compose 的 <code>models</code></h4><p>Compose 規格新增頂層的 <code>models</code> 元素，可以在同一個檔案宣告服務要用的模型。</p></div>
+</div>
+<pre><code><span class="k">services</span>:
+  app:
+    <span class="k">build</span>: .
+    <span class="k">models</span>:
+      - llm                 <span class="c"># 連線資訊會以環境變數注入服務</span>
+
+<span class="k">models</span>:
+  llm:
+    <span class="k">model</span>: ai/smollm2      <span class="c"># Docker Hub 上的模型名稱，請依需求更換</span></code></pre>
+<p>這些功能更新很快，語法與可用的模型請以 Docker 官方文件為準。</p>
+<div class="box"><b class="t">容器作為 agent 的沙箱</b>
+<p>讓 agent 執行它自己產生的程式碼時，放進一個沒有網路、只掛載必要資料夾、非 root 的容器裡執行，出錯的影響範圍就被限制住。這是 <a href="agentic.html">05 AI Agent</a> 專題第 3 週的做法。</p></div>
+
+<h2><small>SECTION 7</small>GPU 與深度學習</h2>
+<ul>
+<li>Linux 主機安裝 NVIDIA Container Toolkit 後，用 <code>docker run --gpus all ...</code> 讓容器使用 GPU。</li>
+<li>使用官方的 PyTorch image 或 NVIDIA NGC image，CUDA 版本已配好，省去最麻煩的環境問題。</li>
+<li>訓練資料與 checkpoint 用 volume 掛載，不要寫在容器裡。</li>
+<li>HPC 叢集通常不允許 Docker，改用 Apptainer（Singularity），它可以直接執行 Docker image。</li>
+</ul>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Image 與 container 的關係最接近？","o":["資料夾與捷徑","範本與依範本執行起來的實例","原始碼與註解","兩者是同一件事"],"a":1,"e":"image 是唯讀範本；container 是它的執行實例，可隨時刪除重建。"},
+{"q":"為什麼 Dockerfile 要先 COPY requirements.txt 並安裝，再 COPY 其餘程式碼？","o":["語法規定","改程式碼時不必重新安裝套件，建置更快","讓 image 變大","避免使用 root"],"a":1,"e":"某層失效後其後各層都要重建，所以把少變動的放前面。"},
+{"q":"容器刪除後仍要保留資料庫內容，應該？","o":["把資料寫在容器的 /tmp","使用 volume","每次重新匯入","把資料寫進 Dockerfile"],"a":1,"e":"容器的可寫層隨容器消失；持久資料要放 volume 或 bind mount。"},
+{"q":"下列哪一種做法會讓金鑰外洩？","o":["執行時用環境變數注入","在 Dockerfile 寫 ENV API_KEY=...","把 .env 加進 .dockerignore","使用 secret 管理服務"],"a":1,"e":"寫進 image 的內容可以從 layer 讀出來，推到 registry 就等於公開。"},
+{"q":"在 Compose 中，api 服務要連到 db 服務的 PostgreSQL，主機名稱應填？","o":["localhost","127.0.0.1","db","主機的 IP"],"a":2,"e":"同一個 Compose 網路內用服務名稱互連；localhost 指的是容器自己。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">官方</span><a href="https://docs.docker.com/desktop/release-notes/">Docker Desktop release notes</a>（4.102，2026-12-07）</li>
+<li><span class="p2">報導</span><a href="https://tecadmin.net/docker-vmm-generally-available/">Docker VMM Now Generally Available（TecAdmin）</a></li>
+<li><span class="p1">官方</span><a href="https://www.docker.com/blog/build-ai-agents-with-docker-compose/">Docker Blog：Build AI Agents with Docker Compose</a>；<a href="https://www.docker.com/solutions/docker-ai/">Docker AI</a></li>
+<li><span class="p2">報導</span><a href="https://www.techtarget.com/it-infrastructure/news/366627318/Docker-Compose-up-now-includes-AI-agents">TechTarget：Compose 新增頂層 models 元素</a></li>
+<li><span class="p1">官方</span><a href="https://docs.docker.com/build/building/best-practices/">Dockerfile best practices</a>；<a href="https://docs.docker.com/compose/">Compose Docs</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const good=[['FROM python:3.13-slim','base'],['COPY requirements.txt .','req'],['RUN pip install -r requirements.txt','dep'],['COPY . .','all'],['CMD ["uvicorn", ...]','cmd']];
+  const bad=[['FROM python:3.13-slim','base'],['COPY . .','all'],['RUN pip install -r requirements.txt','dep'],['CMD ["uvicorn", ...]','cmd']];
+  let order='good',chg='code';
+  function draw(){
+    $('#o1').className='btn'+(order==='good'?'':' g');$('#o2').className='btn'+(order==='bad'?'':' g');
+    $('#c1').className='btn'+(chg==='code'?'':' g');$('#c2').className='btn'+(chg==='req'?'':' g');
+    const L=order==='good'?good:bad;let broken=false,re=0,slow=false;
+    $('#ly').innerHTML=L.map(([t,k])=>{if(!broken&&((k==='all')||(k==='req'&&chg==='req')))broken=true;if(broken){re++;if(k==='dep')slow=true}return `<div class="layer ${broken?'r':'c'}"><span>${t}</span><span>${broken?'重建':'快取 ✓'}</span></div>`}).join('');
+    $('#lymsg').innerHTML=slow?`重建 ${re} 層，<b style="color:var(--bad)">包含重新安裝所有套件</b>（可能要好幾分鐘）。${order==='bad'&&chg==='code'?'只改了一行程式卻要重裝套件，這就是順序寫錯的代價。':'相依清單變了，重裝是必要的。'}`:`重建 ${re} 層，套件安裝層使用快取，幾秒內完成。`;
+  }
+  $('#o1').onclick=()=>{order='good';draw()};$('#o2').onclick=()=>{order='bad';draw()};
+  $('#c1').onclick=()=>{chg='code';draw()};$('#c2').onclick=()=>{chg='req';draw()};draw();
+})();
+</script>
+
+</body>
+</html>

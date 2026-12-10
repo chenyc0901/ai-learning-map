@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>01 Machine Learning｜AI 系統學習地圖</title>
+<meta name="description" content="用 Random Forest 與 XGBoost 處理表格型的臨床檢驗數據，學會用交叉驗證誠實地估計表現，並用 SHAP 解釋模型。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="ml">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>2027 · 1 月 · TABULAR DATA</span>
+<h1><span>01</span> Machine Learning</h1>
+<p class="lead">用 Random Forest 與 XGBoost 處理表格型的臨床檢驗數據，學會用交叉驗證誠實地估計表現，並用 SHAP 解釋模型。</p>
+<div class="meta"><span>XGBoost · Random Forest</span><span>交叉驗證 · SHAP</span><span>實作：臨床檢驗數據預測模型</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>為什麼表格資料先學樹模型</h2>
+<p>臨床檢驗資料大多是「一列一位病人、一欄一個檢驗項目」的表格。對這類資料，梯度提升樹（XGBoost、LightGBM）與隨機森林通常是最穩的起點：不需要特徵標準化、能處理非線性與交互作用、對缺值友善，而且訓練快。深度學習的優勢主要在影像、文字、序列（下一個單元）。</p>
+<div class="cols">
+<div><h4>Random Forest</h4><p>很多棵樹各自在隨機抽樣的資料與特徵上訓練，再平均（bagging）。不太需要調參，是很好的 baseline。</p></div>
+<div><h4>XGBoost</h4><p>一棵接一棵地訓練，每棵樹修正前面的殘差（boosting）。通常準確度更高，但要注意學習率、樹深與 early stopping。</p></div>
+<div><h4>Logistic Regression</h4><p>別跳過它。先有一個可解釋的線性 baseline，才知道複雜模型到底多賺了多少。</p></div>
+</div>
+<div class="box n"><b class="t">版本現況（2026-12 查證）</b>
+<p>XGBoost 目前在 3.4 系列（3.4.1，2026-08）。3.3 起最低支援 Python 3.12，並預設啟用類別特徵支援，所以類別欄位可以直接用 pandas 的 <code>category</code> 型別，不一定要自己做 one-hot。</p></div>
+
+<h2><small>SECTION 2</small>完整流程：從資料到模型</h2>
+<ol>
+<li><b>定義問題</b>：預測什麼（outcome）？在什麼時間點預測？那個時間點有哪些資料可用？</li>
+<li><b>切分資料</b>：先留出 test set 鎖起來；同一位病人的多筆資料必須在同一邊。</li>
+<li><b>前處理放進 Pipeline</b>：補值、編碼都只能從訓練摺（fold）學。</li>
+<li><b>交叉驗證</b>選模型與超參數。</li>
+<li><b>最後才碰 test set 一次</b>，回報區辨力與校準（校準在 09 單元細講）。</li>
+<li><b>解釋</b>：SHAP 看整體與個案。</li>
+</ol>
+<pre><code><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> StratifiedGroupKFold, cross_validate
+<span class="k">from</span> xgboost <span class="k">import</span> XGBClassifier
+
+df = pd.read_csv(<span class="s">"lab_data.csv"</span>)
+X = df.drop(columns=[<span class="s">"outcome"</span>, <span class="s">"patient_id"</span>])
+y = df[<span class="s">"outcome"</span>]
+groups = df[<span class="s">"patient_id"</span>]          <span class="c"># 同一病人不可跨摺</span>
+
+model = XGBClassifier(
+    n_estimators=500, learning_rate=0.05, max_depth=4,
+    subsample=0.8, colsample_bytree=0.8,
+    eval_metric=<span class="s">"logloss"</span>, enable_categorical=<span class="k">True</span>,
+)
+cv = StratifiedGroupKFold(n_splits=5, shuffle=<span class="k">True</span>, random_state=42)
+res = cross_validate(model, X, y, groups=groups, cv=cv,
+                     scoring=[<span class="s">"roc_auc"</span>, <span class="s">"average_precision"</span>, <span class="s">"neg_brier_score"</span>])
+<span class="k">print</span>({k: v.mean().round(3) <span class="k">for</span> k, v <span class="k">in</span> res.items() <span class="k">if</span> k.startswith(<span class="s">"test_"</span>)})</code></pre>
+<p>XGBoost 原生就能處理缺值（<code>NaN</code>），所以這裡沒有補值步驟；若換成 Logistic Regression，就要把補值與標準化包進 <code>Pipeline</code>。</p>
+
+<h2><small>SECTION 3</small>交叉驗證：誠實估計表現</h2>
+<p>只切一次 train/test，分數會受「剛好切到哪些人」影響。k-fold 交叉驗證把資料分成 k 份，輪流拿一份當驗證，其餘訓練，最後看平均與離散程度。</p>
+<div class="widget"><div class="wt">INTERACTIVE · K-FOLD</div>
+<div class="sl"><label>摺數 k</label><input type="range" id="kf" min="3" max="10" value="5"><span id="kfv">5</span></div>
+<div id="kfv2"></div>
+<p style="font-size:14px;color:var(--mut);margin:8px 0 0">每一列是一輪：<span style="color:var(--warn)">■</span> 驗證、<span style="color:var(--acc2)">■</span> 訓練。每筆資料恰好當一次驗證。</p>
+</div>
+<table>
+<tr><th>情境</th><th>該用的切法</th><th>原因</th></tr>
+<tr><td>陽性比例很低</td><td><code>StratifiedKFold</code></td><td>確保每摺的陽性比例接近</td></tr>
+<tr><td>一位病人多筆檢體</td><td><code>GroupKFold</code> / <code>StratifiedGroupKFold</code></td><td>避免同一人同時出現在訓練與驗證</td></tr>
+<tr><td>資料有時間順序</td><td><code>TimeSeriesSplit</code> 或依日期切</td><td>不能用未來預測過去</td></tr>
+<tr><td>同時要調參與估計表現</td><td>Nested CV</td><td>內圈調參、外圈估計，避免樂觀偏誤</td></tr>
+</table>
+<div class="box w"><b class="t">最常見的錯誤：資料洩漏</b>
+<p>在切分<b>之前</b>對整份資料做標準化、補值、特徵篩選或 SMOTE，等於讓驗證資料的資訊流進訓練。所有「會從資料學東西」的步驟都要放進 Pipeline，在每一摺裡重新 fit。洩漏的完整分類見 <a href="medai.html">09 Medical AI</a>。</p></div>
+
+<h2><small>SECTION 4</small>評估指標與閾值</h2>
+<p>AUROC 衡量「排序」的好壞，不受閾值影響；但臨床上真正要用時必須選一個閾值，而 PPV / NPV 會隨盛行率改變。拖動下面的滑桿感受一下。</p>
+<div class="widget"><div class="wt">INTERACTIVE · 閾值與盛行率</div>
+<div class="sl"><label>判定閾值</label><input type="range" id="th" min="5" max="95" value="50"><span id="thv"></span></div>
+<div class="sl"><label>盛行率</label><input type="range" id="pv" min="1" max="50" value="10"><span id="pvv"></span></div>
+<div id="cm"></div>
+<p style="font-size:13px;color:var(--mut);margin:8px 0 0">示範用的模擬分數分布（陽性 ~ N(0.65, 0.15)、陰性 ~ N(0.35, 0.15)），不是實際資料。</p>
+</div>
+<ul>
+<li><b>AUROC</b>：整體區辨力。類別極不平衡時搭配 <b>AUPRC</b> 一起看。</li>
+<li><b>Sensitivity / Specificity</b>：選定閾值後的表現，和檢驗醫學的概念完全相同。</li>
+<li><b>Brier score、校準曲線</b>：預測的機率準不準。</li>
+<li>類別不平衡時先試 <code>scale_pos_weight</code> 或調整閾值；重抽樣會破壞校準，要用得很小心。</li>
+</ul>
+
+<h2><small>SECTION 5</small>SHAP：解釋模型</h2>
+<p>SHAP 把每一筆預測拆成各特徵的貢獻量（Shapley value），加總後等於該筆預測與平均預測的差。樹模型有專用的快速演算法（TreeSHAP）。</p>
+<pre><code><span class="k">import</span> shap
+
+model.fit(X_train, y_train)
+explainer = shap.TreeExplainer(model)
+sv = explainer(X_valid)
+
+shap.plots.beeswarm(sv)        <span class="c"># 整體：哪些特徵重要、方向如何</span>
+shap.plots.waterfall(sv[0])    <span class="c"># 個案：這位病人為什麼被判高風險</span></code></pre>
+<div class="box w"><b class="t">解讀時的界線</b>
+<p>SHAP 解釋的是「模型怎麼用這個特徵」，不是「這個特徵在生物學上造成結果」。相關特徵之間的貢獻會互相分攤；模型若學到洩漏特徵，SHAP 也會忠實地把它排第一。它其實是很好的洩漏偵測工具：排名第一的特徵若不合理，先懷疑資料。</p></div>
+
+<h2><small>PROJECT · 1 月</small>實作：臨床檢驗數據預測模型</h2>
+<table>
+<tr><th>週次</th><th>目標</th><th>產出</th></tr>
+<tr><td>第 1 週</td><td>選定題目與資料（公開資料如 MIMIC-IV、NHANES，或已去識別化並通過 IRB 的院內資料）；寫下預測時間點與可用特徵</td><td>一頁問題定義 + 資料字典</td></tr>
+<tr><td>第 2 週</td><td>EDA、切分策略、Logistic Regression 與 Random Forest baseline</td><td>baseline notebook、CV 分數表</td></tr>
+<tr><td>第 3 週</td><td>XGBoost + 調參（Optuna 或隨機搜尋）、early stopping、nested CV</td><td>模型比較表（AUROC、AUPRC、Brier）</td></tr>
+<tr><td>第 4 週</td><td>test set 最終評估、SHAP、錯誤分析</td><td>簡短報告 + 可重現的 repo</td></tr>
+</table>
+<div class="box"><b class="t">完成標準</b>
+<p>別人 clone 你的 repo 後能用一行指令重現分數表；報告中寫明切分方式、為何沒有洩漏、以及模型的限制。這份成果在 6 月會拿來做外部驗證與校準。</p></div>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"同一位病人有多筆檢體時，交叉驗證應該怎麼切？","o":["隨機切就好","用 GroupKFold，讓同一病人只出現在同一摺","只取每位病人第一筆以外的資料當驗證","不需要驗證"],"a":1,"e":"同一病人的資料高度相似，跨摺會讓驗證分數虛高。"},
+{"q":"下列哪一個做法會造成資料洩漏？","o":["在每一摺內分別 fit 標準化","切分前先用全部資料做特徵篩選","用 Pipeline 包住補值與模型","把 test set 留到最後才用"],"a":1,"e":"特徵篩選用到了驗證資料的標籤資訊，必須放進每一摺裡做。"},
+{"q":"盛行率從 30% 降到 2%，模型與閾值不變，哪個指標變化最大？","o":["Sensitivity","Specificity","PPV","AUROC"],"a":2,"e":"Sensitivity、Specificity 與 AUROC 理論上不受盛行率影響，PPV 會大幅下降。"},
+{"q":"SHAP 值最適合回答哪個問題？","o":["這個特徵是否為疾病的病因","模型在這筆預測中如何使用各特徵","模型是否已通過外部驗證","資料是否符合常態分布"],"a":1,"e":"SHAP 解釋模型行為，不能直接推論因果。"},
+{"q":"想同時調超參數又得到不偏的表現估計，應使用？","o":["單次 train/test 切分","Nested cross-validation","在 test set 上反覆調參","Leave-one-out 後取最大值"],"a":1,"e":"內圈調參、外圈評估，才不會把調參的樂觀偏誤算進表現。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">官方</span><a href="https://xgboost.readthedocs.io/en/latest/changes/index.html">XGBoost Release Notes</a>（3.3、3.4 版本變更）</li>
+<li><span class="p1">官方</span><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn：Cross-validation</a></li>
+<li><span class="p1">官方</span><a href="https://shap.readthedocs.io/">SHAP documentation</a></li>
+<li><span class="p1">方法學</span><a href="https://doi.org/10.1136/bmj-2023-078378">TRIPOD+AI statement（BMJ 2024）</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const kf=$('#kf'),out=$('#kfv2');
+  const draw=()=>{const k=+kf.value;$('#kfv').textContent=k;let h='';for(let r=0;r<k;r++){h+='<div style="display:flex;gap:3px;margin:3px 0">';for(let c=0;c<k;c++)h+=`<div style="flex:1;height:16px;border-radius:3px;background:${c===r?'var(--warn)':'var(--acc2)'};opacity:${c===r?1:.55}"></div>`;h+='</div>'}out.innerHTML=h};
+  kf.oninput=draw;draw();
+  // threshold demo: normal CDF
+  const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+  const cdf=(x,m,sd)=>.5*(1+erf((x-m)/(sd*Math.SQRT2)));
+  const th=$('#th'),pv=$('#pv');
+  const upd=()=>{const t=th.value/100,p=pv.value/100;$('#thv').textContent=t.toFixed(2);$('#pvv').textContent=pv.value+'%';
+    const sens=1-cdf(t,.65,.15),spec=cdf(t,.35,.15);
+    const tp=p*sens,fn=p*(1-sens),tn=(1-p)*spec,fp=(1-p)*(1-spec);
+    const ppv=tp/(tp+fp),npv=tn/(tn+fn),f=x=>(x*100).toFixed(1)+'%';
+    $('#cm').innerHTML=`<div class="cols" style="margin:10px 0 0"><div><h4>Sensitivity</h4><p>${f(sens)}</p></div><div><h4>Specificity</h4><p>${f(spec)}</p></div><div><h4>PPV</h4><p>${f(ppv)}</p></div><div><h4>NPV</h4><p>${f(npv)}</p></div></div><p style="font-size:14px;margin:8px 0 0">每 1000 人：TP ${Math.round(tp*1000)}、FP ${Math.round(fp*1000)}、FN ${Math.round(fn*1000)}、TN ${Math.round(tn*1000)}</p>`};
+  th.oninput=pv.oninput=upd;upd();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>06 Full Stack AI｜AI 系統學習地圖</title>
+<meta name="description" content="把模型變成別人能用的網站：前後端如何溝通、API 如何串接模型、資料怎麼存、權限怎麼管、如何部署、如何維持安全，以及如何評估。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="system">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>2027 · 5 月 · SYSTEM DESIGN & EVALUATION</span>
+<h1><span>06</span> Full Stack AI</h1>
+<p class="lead">把模型變成別人能用的網站：前後端如何溝通、API 如何串接模型、資料怎麼存、權限怎麼管、如何部署、如何維持安全，以及如何評估。</p>
+<div class="meta"><span>TypeScript · React · FastAPI · SQL · Docker</span><span>Auth · Deploy · Security · Evals</span><span>實作：把 AI 模型整合成可使用的網站</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>整體架構</h2>
+<p>一個 AI 應用的最小架構有四塊。最重要的一條規則：<b>瀏覽器永遠不直接呼叫模型 API</b>，因為金鑰放在前端等於公開。</p>
+<div class="widget stepper"><div class="wt">INTERACTIVE · 一次請求的旅程</div>
+<script type="application/json">[
+{"on":[0],"t":"<b>1. 前端</b>（React）：使用者送出問題。瀏覽器對後端發出 <code>POST /api/chat</code>，並附上登入憑證（cookie）。"},
+{"on":[1],"t":"<b>2. 後端：驗證與授權</b>（FastAPI）。確認這個人是誰、有沒有權限、有沒有超過用量上限。未通過就回 401 / 403 / 429。"},
+{"on":[1,2],"t":"<b>3. 後端：組裝 context</b>。從資料庫讀對話歷史；需要時做檢索（RAG）取回相關段落。"},
+{"on":[1,3],"t":"<b>4. 後端呼叫模型 API</b>，用存在伺服器環境變數裡的金鑰。若模型要求使用工具，後端執行後再送回（tool calling 迴圈）。"},
+{"on":[3,1,0],"t":"<b>5. 串流回傳</b>。模型逐字產生，後端用 Server-Sent Events 轉送，前端邊收邊顯示。"},
+{"on":[1,2],"t":"<b>6. 落地與記錄</b>。把問題、回答、token 用量、延遲、trace 寫入資料庫，供日後評估與除錯。"}
+]</script>
+<div class="flow"><div class="node"><b>前端</b>React + TypeScript</div><div class="node"><b>後端</b>FastAPI</div><div class="node"><b>資料庫</b>PostgreSQL</div><div class="node"><b>模型 API</b>LLM / 自訓模型</div></div>
+<div class="stxt"></div>
+<div class="row"><button class="btn next">下一步</button><button class="btn g reset">重來</button><span class="cnt" style="color:var(--mut);font-size:13px"></span></div>
+</div>
+
+<h2><small>SECTION 2</small>前後端如何溝通</h2>
+<table>
+<tr><th>方式</th><th>特性</th><th>用在哪</th></tr>
+<tr><td>REST + JSON</td><td>一問一答；用 HTTP 動詞與狀態碼表達語意</td><td>登入、讀寫資料、上傳檔案</td></tr>
+<tr><td>Server-Sent Events（SSE）</td><td>伺服器單向持續推送；走一般 HTTP</td><td>LLM 逐字串流（最常用）</td></tr>
+<tr><td>WebSocket</td><td>雙向長連線</td><td>語音、多人協作等需要雙向即時的場景</td></tr>
+<tr><td>背景工作 + 查詢狀態</td><td>先回傳 job ID，前端輪詢或等通知</td><td>跑數分鐘的分析或 agent 任務</td></tr>
+</table>
+<ul>
+<li><b>API 契約</b>：FastAPI 由 Pydantic 型別自動產生 OpenAPI 文件；前端可由它產生 TypeScript 型別，兩邊就不會對不上。</li>
+<li><b>CORS</b>：前後端不同網域時，後端要明確列出允許的來源，不要用 <code>*</code> 搭配憑證。</li>
+<li><b>錯誤格式一致</b>：例如 <code>{"error": {"code": "...", "message": "..."}}</code>，前端才好處理。</li>
+</ul>
+<h3>前端：React + TypeScript 接收串流</h3>
+<pre><code><span class="k">import</span> { useState } <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> Msg = { role: <span class="s">"user"</span> | <span class="s">"assistant"</span>; text: string };
+
+<span class="k">export function</span> Chat() {
+  <span class="k">const</span> [msgs, setMsgs] = useState&lt;Msg[]&gt;([]);
+
+  <span class="k">async function</span> send(text: string) {
+    setMsgs(m =&gt; [...m, { role: <span class="s">"user"</span>, text }, { role: <span class="s">"assistant"</span>, text: <span class="s">""</span> }]);
+    <span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"/api/chat"</span>, {
+      method: <span class="s">"POST"</span>,
+      headers: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+      credentials: <span class="s">"include"</span>,
+      body: JSON.stringify({ message: text }),
+    });
+    <span class="k">if</span> (!res.ok || !res.body) <span class="k">throw new</span> Error(<span class="s">`HTTP ${res.status}`</span>);
+    <span class="k">const</span> reader = res.body.pipeThrough(<span class="k">new</span> TextDecoderStream()).getReader();
+    <span class="k">let</span> buf = <span class="s">""</span>;
+    <span class="k">for</span> (;;) {
+      <span class="k">const</span> { value, done } = <span class="k">await</span> reader.read();
+      <span class="k">if</span> (done) <span class="k">break</span>;
+      buf += value;
+      <span class="k">const</span> events = buf.split(<span class="s">"\n\n"</span>);
+      buf = events.pop() ?? <span class="s">""</span>;                      <span class="c">// 留下還沒收完的半個事件</span>
+      <span class="k">for</span> (<span class="k">const</span> ev <span class="k">of</span> events) {
+        <span class="k">const</span> data = ev.replace(/^data: /, <span class="s">""</span>);
+        <span class="k">if</span> (data === <span class="s">"[DONE]"</span>) <span class="k">return</span>;
+        <span class="k">const</span> { text: delta } = JSON.parse(data);
+        setMsgs(m =&gt; m.map((x, i) =&gt;
+          i === m.length - 1 ? { ...x, text: x.text + delta } : x));
+      }
+    }
+  }
+  <span class="c">// ...render</span>
+}</code></pre>
+<div class="box n"><b class="t">版本現況（2026-12 查證）</b>
+<p>TypeScript 7.0 已於 2026 年 7 月發布，編譯器改以原生程式重寫，官方稱型別檢查約快 10 倍；6.0（2026 年 3 月）是舊架構的最後一版，也是升級的過渡版。React 的主要版本仍是 19（19.2 系列）。新專案用 Vite 建立即可：<code>npm create vite@latest</code>。</p></div>
+
+<h2><small>SECTION 3</small>API 如何串 AI 模型</h2>
+<pre><code><span class="k">import</span> json, os
+<span class="k">import</span> anthropic
+<span class="k">from</span> fastapi <span class="k">import</span> FastAPI, Depends
+<span class="k">from</span> fastapi.responses <span class="k">import</span> StreamingResponse
+<span class="k">from</span> pydantic <span class="k">import</span> BaseModel, Field
+
+app = FastAPI()
+client = anthropic.AsyncAnthropic()       <span class="c"># 金鑰來自環境變數，不寫在程式裡</span>
+MODEL = os.environ[<span class="s">"MODEL_ID"</span>]
+
+<span class="k">class</span> ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=8000)
+
+@app.post(<span class="s">"/api/chat"</span>)
+<span class="k">async def</span> chat(body: ChatIn, user = Depends(current_user)):   <span class="c"># 先驗證身分</span>
+    <span class="k">async def</span> gen():
+        <span class="k">async with</span> client.messages.stream(
+            model=MODEL, max_tokens=1024,
+            system=<span class="s">"你是檢驗醫學助教，只根據提供的資料回答。"</span>,
+            messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: body.message}],
+        ) <span class="k">as</span> stream:
+            <span class="k">async for</span> text <span class="k">in</span> stream.text_stream:
+                <span class="k">yield</span> f<span class="s">"data: {json.dumps({'text': text})}\n\n"</span>
+        <span class="k">yield</span> <span class="s">"data: [DONE]\n\n"</span>
+    <span class="k">return</span> StreamingResponse(gen(), media_type=<span class="s">"text/event-stream"</span>)</code></pre>
+<p>其他供應商的 SDK 結構類似：建立 client、送出訊息陣列、取回文字或串流。各家模型 ID 更新頻繁，把它放在設定檔而不是寫死在程式裡。</p>
+<div class="cols">
+<div><h4>逾時與重試</h4><p>設定逾時；對 429 與 5xx 用指數退避重試；非串流的長請求改成背景工作。</p></div>
+<div><h4>結構化輸出</h4><p>需要 JSON 時使用 API 的結構化輸出或 tool schema，再用 Pydantic 驗證，不要用字串切割。</p></div>
+<div><h4>成本控制</h4><p>記錄每次的輸入／輸出 token；啟用 prompt caching；簡單任務用小模型；設每人每日上限。</p></div>
+<div><h4>自己的模型</h4><p>1、2 月訓練的 XGBoost 或 PyTorch 模型也一樣包成端點（如 <code>POST /api/predict</code>），啟動時載入一次，回傳機率與模型版本。</p></div>
+</div>
+
+<h2><small>SECTION 4</small>Database：資料如何儲存與管理</h2>
+<table>
+<tr><th>資料</th><th>放哪裡</th><th>說明</th></tr>
+<tr><td>使用者、對話、訊息、用量</td><td>PostgreSQL（關聯式）</td><td>有結構、要交易一致性、要 JOIN</td></tr>
+<tr><td>文件片段的向量</td><td>PostgreSQL + pgvector，或專用向量資料庫</td><td>見 <a href="rag.html">04 RAG</a></td></tr>
+<tr><td>上傳的檔案、影像、模型權重</td><td>物件儲存（S3 相容）</td><td>資料庫只存路徑與 metadata</td></tr>
+<tr><td>快取、速率限制計數</td><td>Redis</td><td>短期、可遺失</td></tr>
+<tr><td>Trace 與評估結果</td><td>觀測平台或專用資料表</td><td>量大，定期歸檔</td></tr>
+</table>
+<pre><code><span class="k">CREATE TABLE</span> users (
+  id          uuid <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  email       text <span class="k">UNIQUE NOT NULL</span>,
+  role        text <span class="k">NOT NULL DEFAULT</span> <span class="s">'student'</span>,
+  created_at  timestamptz <span class="k">NOT NULL DEFAULT</span> now()
+);
+<span class="k">CREATE TABLE</span> conversations (
+  id          uuid <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  user_id     uuid <span class="k">NOT NULL REFERENCES</span> users(id) <span class="k">ON DELETE CASCADE</span>,
+  title       text,
+  created_at  timestamptz <span class="k">NOT NULL DEFAULT</span> now()
+);
+<span class="k">CREATE TABLE</span> messages (
+  id              bigserial <span class="k">PRIMARY KEY</span>,
+  conversation_id uuid <span class="k">NOT NULL REFERENCES</span> conversations(id) <span class="k">ON DELETE CASCADE</span>,
+  role            text <span class="k">NOT NULL CHECK</span> (role <span class="k">IN</span> (<span class="s">'user'</span>,<span class="s">'assistant'</span>,<span class="s">'tool'</span>)),
+  content         jsonb <span class="k">NOT NULL</span>,
+  model           text,
+  input_tokens    int, output_tokens int,
+  created_at      timestamptz <span class="k">NOT NULL DEFAULT</span> now()
+);
+<span class="k">CREATE INDEX ON</span> messages (conversation_id, created_at);</code></pre>
+<ul>
+<li><b>永遠用參數化查詢</b>或 ORM（SQLAlchemy、SQLModel），不拼接 SQL 字串。</li>
+<li><b>Migration</b>：schema 的每次變更都寫成版本化腳本（Alembic），和程式一起進 Git。</li>
+<li><b>備份要演練還原</b>；沒還原過的備份不算備份。</li>
+<li><b>資料最小化</b>：不需要的個資不要存；訂定保存期限；敏感欄位加密。</li>
+</ul>
+
+<h2><small>SECTION 5</small>Authentication：如何管理使用者權限</h2>
+<div class="cols">
+<div><h4>Authentication（認證）</h4><p>你是誰？登入、Session、Passkey、SSO。</p></div>
+<div><h4>Authorization（授權）</h4><p>你能做什麼？角色（RBAC）、資源擁有者檢查、資料列層級權限。</p></div>
+</div>
+<ul>
+<li><b>不要自己做密碼系統</b>。用學校或機構的 SSO（OpenID Connect），或成熟的認證服務與函式庫。</li>
+<li><b>Session cookie</b> 設 <code>HttpOnly</code>、<code>Secure</code>、<code>SameSite</code>；用 JWT 時效期要短並可撤銷。</li>
+<li><b>Passkey</b>（WebAuthn）以裝置上的私鑰取代密碼，能抵抗釣魚，是消費端應用的方向。</li>
+<li><b>每個端點都檢查</b>：「這筆對話屬於這個使用者嗎？」前端隱藏按鈕不算權限控管。PostgreSQL 的 Row-Level Security 可當第二道防線。</li>
+</ul>
+<pre><code><span class="k">def</span> require_role(*roles: str):
+    <span class="k">def</span> dep(user = Depends(current_user)):
+        <span class="k">if</span> user.role <span class="k">not in</span> roles:
+            <span class="k">raise</span> HTTPException(status_code=403, detail=<span class="s">"forbidden"</span>)
+        <span class="k">return</span> user
+    <span class="k">return</span> dep
+
+@app.delete(<span class="s">"/api/documents/{doc_id}"</span>)
+<span class="k">async def</span> delete_doc(doc_id: int, user = Depends(require_role(<span class="s">"teacher"</span>, <span class="s">"admin"</span>))):
+    ...</code></pre>
+<div class="box n"><b class="t">2026 的新課題：agent 的身分</b>
+<p>當 agent 代替使用者呼叫工具時，不應沿用使用者的完整 session。業界做法是把 agent 當成獨立的身分：用 OAuth 取得<b>範圍受限、短效</b>的 token，每次工具呼叫留下稽核紀錄，高風險動作要求使用者重新確認。MCP 的授權規格即以 OAuth 2.1 加 PKCE 為基礎。注意 OAuth 2.1 本身在 IETF 仍是草案（draft-15），但其內容（強制 PKCE、移除 implicit grant、redirect URI 精確比對）現在就能照做。</p></div>
+
+<h2><small>SECTION 6</small>AI 如何呼叫其他工具</h2>
+<p>機制在 <a href="agentic.html">05 AI Agent</a> 已詳述，這裡只看它在系統裡的位置：</p>
+<ul>
+<li>工具在<b>後端</b>執行，以<b>目前使用者的權限</b>執行，不是以系統最高權限。</li>
+<li>模型給的參數要驗證（型別、範圍、是否屬於該使用者），和驗證任何外部輸入一樣。</li>
+<li>內部工具可直接寫成函式；要跨應用共用的包成 MCP server。</li>
+<li>會跑很久的工具改成背景工作，把進度推給前端。</li>
+</ul>
+
+<h2><small>SECTION 7</small>如何部署</h2>
+<ol>
+<li><b>容器化</b>：前端 build 成靜態檔，後端包成 Docker image（<a href="docker.html">08 Docker</a>）。</li>
+<li><b>設定與密鑰</b>：全部走環境變數或密鑰管理服務；<code>.env</code> 不進 Git。</li>
+<li><b>CI/CD</b>：push 後自動跑測試與評估，通過才建置 image 並部署（<a href="git.html">07 Git &amp; GitHub</a>）。</li>
+<li><b>執行環境</b>：課程專題可用一台 VM 跑 Docker Compose，或用容器託管服務（Cloud Run、Azure Container Apps、Fly.io、Render 等）；前端靜態檔可放 GitHub Pages、Vercel 或 Cloudflare Pages。含病人資料的系統只能部署在機構核准的環境。</li>
+<li><b>HTTPS、網域、健康檢查、自動重啟</b>。</li>
+</ol>
+<pre><code><span class="k">name</span>: ci
+<span class="k">on</span>: [push, pull_request]
+<span class="k">jobs</span>:
+  test:
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v4          <span class="c"># action 版本請用當時最新的主版號</span>
+      - <span class="k">uses</span>: actions/setup-python@v5
+        <span class="k">with</span>: { python-version: <span class="s">"3.13"</span> }
+      - <span class="k">run</span>: pip install -r requirements.txt
+      - <span class="k">run</span>: pytest
+      - <span class="k">run</span>: python evals/run.py --min-pass-rate 0.9   <span class="c"># 評估沒過就不部署</span></code></pre>
+
+<h2 id="sec-security"><small>SECTION 8</small>安全管理與維護</h2>
+<p>OWASP 在 2026 年 8 月發布了新版 LLM 應用十大風險。這一版除了社群投票，也納入實際事件資料來排序。若模型有工具、記憶與執行權，OWASP 建議同時參考 2025 年 12 月發布的 Agentic Applications Top 10。</p>
+<table>
+<tr><th>編號</th><th>風險</th><th>對策重點</th></tr>
+<tr><td>LLM01</td><td>Prompt Injection</td><td>外部內容一律當資料；限制工具權限；高風險動作需人確認</td></tr>
+<tr><td>LLM02</td><td>Sensitive Information Disclosure</td><td>金鑰不進 prompt；檢索依權限過濾；輸出遮蔽個資</td></tr>
+<tr><td>LLM03</td><td>Excessive Agency</td><td>最小權限、唯讀優先、步數與金額上限</td></tr>
+<tr><td>LLM04</td><td>Supply Chain</td><td>鎖定相依版本；只用可信來源的模型、套件與 MCP server</td></tr>
+<tr><td>LLM05</td><td>Data and Model Poisoning</td><td>管控誰能寫入訓練資料與知識庫；記錄來源</td></tr>
+<tr><td>LLM06</td><td>Unbounded Consumption</td><td>速率限制、token 上限、預算警示</td></tr>
+<tr><td>LLM07</td><td>Misinformation</td><td>要求引用出處；評估 faithfulness；重要決策由人覆核</td></tr>
+<tr><td>LLM08</td><td>Hidden Context Exposure</td><td>假設 system prompt 會被看到，不在裡面放秘密</td></tr>
+<tr><td>LLM09</td><td>Vector and Embedding Weaknesses</td><td>知識庫寫入審核；多租戶隔離</td></tr>
+<tr><td>LLM10</td><td>Improper Output Handling</td><td>模型輸出當成不可信輸入：轉義後才顯示，不直接拼進 SQL 或 shell</td></tr>
+</table>
+<h3>日常維護</h3>
+<ul>
+<li><b>觀測</b>：每個請求記錄 trace（輸入、檢索結果、工具呼叫、輸出、延遲、token、費用）。</li>
+<li><b>監控與警示</b>：錯誤率、延遲、費用、拒答率異常時通知。</li>
+<li><b>更新</b>：相依套件定期升級（Dependabot）；模型供應商棄用舊模型前，先在評估集上測新模型。</li>
+<li><b>事故流程</b>：金鑰外洩時如何輪替、誰負責、如何通知使用者，事先寫好。</li>
+</ul>
+
+<h2 id="sec-eval"><small>SECTION 9</small>Evaluation：如何知道系統是好的</h2>
+<p>傳統軟體用單元測試；LLM 應用的輸出每次不同、沒有唯一正解，所以需要 evals。Benchmark 是選模型時看一次；evals 是每次改動你的系統都要跑。</p>
+<table>
+<tr><th>類型</th><th>何時跑</th><th>做什麼</th></tr>
+<tr><td>離線評估</td><td>合併前、部署前（CI）</td><td>在固定的測試集上跑，抓回歸</td></tr>
+<tr><td>線上評估</td><td>上線後持續</td><td>抽樣真實 trace 評分；收集使用者回饋</td></tr>
+<tr><td>Guardrails</td><td>每次請求當下</td><td>即時攔截不合規的輸入或輸出</td></tr>
+</table>
+<h3>三種評分方式</h3>
+<div class="cols">
+<div><h4>程式檢查</h4><p>格式正確嗎？包含必要欄位嗎？有呼叫對的工具嗎？數值在範圍內嗎？便宜、確定，能用就優先用。</p></div>
+<div><h4>LLM-as-judge</h4><p>用另一個模型依評分規準打分。規準要寫成可觀察的行為（「必須引用至少一個來源」），並定期抽樣與人工評分比對校準。</p></div>
+<div><h4>人工評閱</h4><p>最準也最貴。用來建立黃金標準、校準 judge、分析失敗類型。</p></div>
+</div>
+<h3>建立評估的步驟</h3>
+<ol>
+<li><b>先看資料</b>：讀 50–100 筆真實或試用的 trace，把失敗歸類（檢索錯、幻覺、格式錯、拒答不當…）。</li>
+<li><b>做測試集</b>：每一類失敗都放幾個案例，加上正常案例與刻意刁難的案例。上線後持續把新的失敗案例加進來。</li>
+<li><b>為每類失敗寫 grader</b>，並訂出通過門檻。</li>
+<li><b>接進 CI</b>：改 prompt、換模型、調檢索，都要看分數變化。</li>
+<li><b>Agent 要多看過程</b>：除了最終答案，也評估工具選擇、步數、是否做了不該做的動作。</li>
+</ol>
+<div class="box w"><b class="t">常見誤區</b>
+<p>測試集通過率很高不代表系統好，可能只是量錯了東西。評估集要能區分「好版本」與「壞版本」；如果怎麼改分數都一樣，就該重新設計。</p></div>
+
+<h2><small>PROJECT · 5 月</small>實作：把 AI 模型整合成可使用的網站</h2>
+<p>把前幾個月的成果接起來：3 月的知識庫問答，或 1–2 月的預測／影像模型，擇一做成網站。</p>
+<table>
+<tr><th>週次</th><th>目標</th><th>產出</th></tr>
+<tr><td>第 1 週</td><td>TypeScript 與 React 基礎；用 Vite 建前端；FastAPI 建一個 <code>/api/health</code> 與 <code>/api/chat</code>（先回假資料）</td><td>前後端打通的骨架，進 Git</td></tr>
+<tr><td>第 2 週</td><td>接上模型（串流）；PostgreSQL 存對話；Alembic migration</td><td>可對話、重新整理後歷史還在</td></tr>
+<tr><td>第 3 週</td><td>登入與角色；每個端點加權限檢查；速率限制；寫 20 題 evals 接進 CI</td><td>兩種角色看到不同功能；CI 綠燈</td></tr>
+<tr><td>第 4 週</td><td>Dockerfile + compose；部署到一個環境；加上 trace 與基本監控</td><td>可分享的網址 + README（架構圖、如何啟動）</td></tr>
+</table>
+<div class="box"><b class="t">完成標準</b>
+<p>一位沒看過專案的人能用 <code>docker compose up</code> 在自己電腦啟動整套系統；repo 裡沒有任何金鑰；對照上面的 OWASP 表逐項寫下你的對策或「不適用的理由」。</p></div>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"為什麼不能讓瀏覽器直接呼叫模型供應商的 API？","o":["瀏覽器不支援 HTTPS","API 金鑰會暴露給所有使用者","速度一定比較慢","模型不接受 JSON"],"a":1,"e":"前端的任何內容使用者都看得到，金鑰必須留在後端。"},
+{"q":"LLM 逐字輸出時，最常用的前後端傳輸方式是？","o":["每秒輪詢一次 REST","Server-Sent Events","電子郵件","FTP"],"a":1,"e":"SSE 走一般 HTTP、單向串流，正好符合需求。"},
+{"q":"「使用者 A 能不能讀取對話 #123？」屬於？","o":["Authentication","Authorization","Encryption","Migration"],"a":1,"e":"認證確認身分；授權決定能做什麼。每個端點都要檢查資源歸屬。"},
+{"q":"把模型輸出直接拼進 SQL 字串執行，對應 OWASP 2026 的哪一項？","o":["LLM06 Unbounded Consumption","LLM10 Improper Output Handling","LLM04 Supply Chain","LLM07 Misinformation"],"a":1,"e":"模型輸出是不可信輸入，必須驗證並使用參數化查詢。"},
+{"q":"關於 evals，下列何者正確？","o":["上線前跑一次即可","公開 benchmark 分數高就不需要自己的 evals","每次改 prompt、模型或檢索都應重跑，並接進 CI","只能由人工評分"],"a":2,"e":"Evals 是持續的回歸測試；benchmark 只回答「選哪個模型」。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">官方</span><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/">OWASP GenAI LLM Top 10 2026</a>；<a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications</a></li>
+<li><span class="p2">整理</span><a href="https://www.picussecurity.com/resource/blog/owasp-llm-top-10-2026-what-every-security-team-should-know">Picus：OWASP LLM Top 10 (2026)</a>（十項清單與說明）；<a href="https://www.invicti.com/es/blog/web-security/owasp-llm-top-10-2026-whats-new">Invicti</a>（方法學變更）</li>
+<li><span class="p1">官方</span><a href="https://devblogs.microsoft.com/typescript/">TypeScript Blog</a>（6.0、7.0 發布）；<a href="https://react.dev/versions">React Versions</a></li>
+<li><span class="p1">官方</span><a href="https://fastapi.tiangolo.com/">FastAPI</a>；<a href="https://docs.claude.com/">Claude API Docs</a></li>
+<li><span class="p2">分析</span><a href="https://clerk.com/articles/authentication-trends-in-2026-passkeys-ai-agents-and-edge">Clerk：Authentication Trends in 2026</a>；<a href="https://workos.com/blog/ai-agent-auth-checklist">WorkOS：AI agent auth checklist</a></li>
+<li><span class="p2">實務</span><a href="https://langchain.com/articles/llm-evals">LangChain：LLM Evals</a>；<a href="https://langfuse.com/blog/2025-11-12-evals">Langfuse：LLM Evaluation</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>04 LLM & RAG｜AI 系統學習地圖</title>
+<meta name="description" content="理解 LLM 與 embedding 的運作，用向量資料庫與混合檢索建立知識庫，並學會分開評估「找得對不對」與「答得對不對」。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="rag">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>2027 · 3 月 · RETRIEVAL</span>
+<h1><span>04</span> LLM & RAG</h1>
+<p class="lead">理解 LLM 與 embedding 的運作，用向量資料庫與混合檢索建立知識庫，並學會分開評估「找得對不對」與「答得對不對」。</p>
+<div class="meta"><span>Embedding · 向量資料庫</span><span>Hybrid search · Rerank · RAG Evaluation</span><span>實作：醫學專業知識庫</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>LLM 的基本事實</h2>
+<ul>
+<li><b>Token</b>：模型讀寫的單位，計費與長度上限都以 token 計。中文一個字常是 1–2 個 token。</li>
+<li><b>Context window</b>：模型一次看得到的範圍（見 <a href="context.html">03 Context Engineering</a>）。</li>
+<li><b>知識截止日</b>：模型不知道訓練之後的事，也不知道你的內部文件。</li>
+<li><b>幻覺</b>：模型在沒有依據時仍會產生流暢但錯誤的內容。</li>
+</ul>
+<p>RAG（Retrieval-Augmented Generation）針對後兩點：回答前先從你的資料中<b>找出相關段落</b>，放進 context，再要求模型<b>根據這些段落</b>回答並標示出處。它不改變模型本身，資料更新也不需要重新訓練。</p>
+<div class="box"><b class="t">什麼時候不需要 RAG</b>
+<p>如果全部資料只有幾十頁，直接整份放進 context（配合 prompt caching）通常更簡單也更準。資料量大、常更新、需要權限控管或需要引用出處時，才值得建檢索系統。</p></div>
+
+<h2><small>SECTION 2</small>Embedding 與向量資料庫</h2>
+<p>Embedding 模型把一段文字轉成一個向量（幾百到幾千維）。語意相近的文字，向量的方向也相近，所以「找相關段落」變成「找最近的向量」，常用餘弦相似度衡量。</p>
+<div class="cols">
+<div><h4>選 embedding 模型</h4><p>看三件事：是否支援你的語言（繁中與英文醫學術語混用）、向量維度與成本、在<b>你自己的題目</b>上的檢索表現。公開排行榜只能當初選。</p></div>
+<div><h4>向量資料庫</h4><p>用 HNSW 等近似最近鄰索引加速搜尋。入門首選是 PostgreSQL + pgvector（資料與向量同一個資料庫）；也有 Qdrant、Milvus、Weaviate、Chroma 等專用系統。</p></div>
+<div><h4>metadata</h4><p>每個片段都要存來源文件、章節、頁碼、版本、權限。檢索時可以先過濾（例如只查某課程、某年版指引）。</p></div>
+</div>
+<pre><code><span class="k">CREATE EXTENSION IF NOT EXISTS</span> vector;
+
+<span class="k">CREATE TABLE</span> chunks (
+  id        bigserial <span class="k">PRIMARY KEY</span>,
+  doc_id    bigint <span class="k">REFERENCES</span> documents(id) <span class="k">ON DELETE CASCADE</span>,
+  section   text,
+  content   text <span class="k">NOT NULL</span>,
+  embedding vector(1024)              <span class="c">-- 維度需與 embedding 模型一致</span>
+);
+<span class="k">CREATE INDEX ON</span> chunks <span class="k">USING</span> hnsw (embedding vector_cosine_ops);
+
+<span class="c">-- 取最相近的 20 段（&lt;=&gt; 是 cosine distance）</span>
+<span class="k">SELECT</span> id, content <span class="k">FROM</span> chunks
+<span class="k">ORDER BY</span> embedding &lt;=&gt; $1 <span class="k">LIMIT</span> 20;</code></pre>
+
+<h2><small>SECTION 3</small>建庫流程：解析與切塊</h2>
+<ol>
+<li><b>解析</b>：PDF、投影片、網頁轉成乾淨文字，保留標題層級與表格。這一步的品質決定上限，掃描檔要 OCR，表格要特別處理。</li>
+<li><b>切塊（chunking）</b>：先依語意邊界（章節、段落）切，太長再細分；相鄰片段留一點重疊。</li>
+<li><b>補上脈絡</b>：片段單獨看常常語意不全（「該酵素的活性在此條件下降低」是哪個酵素？）。在每個片段前加上文件標題與章節，或用 LLM 產生一句定位說明再做 embedding（Anthropic 在 2024 年提出的 contextual retrieval）。</li>
+<li><b>embedding 並寫入索引</b>，同時建立關鍵字索引。</li>
+</ol>
+<div class="widget"><div class="wt">INTERACTIVE · 切塊大小</div>
+<div class="sl"><label>每塊字數</label><input type="range" id="cs" min="20" max="140" value="60" step="10"><span id="csv"></span></div>
+<div id="cso"></div>
+<p style="font-size:13px;color:var(--mut);margin:8px 0 0">固定長度切法會把句子切斷。塊太小語意不完整，太大則一塊混進多個主題、檢索變得不精準。</p>
+</div>
+
+<h2><small>SECTION 4</small>檢索：Hybrid search 與 Rerank</h2>
+<p>純向量檢索擅長語意相近的問法，但對<b>精確字串</b>很弱：基因名、藥物代碼、檢驗項目縮寫、條文編號。關鍵字檢索（BM25）正好相反。所以 2026 年的實務共識是把兩者並用當作預設基線，再用 reranker 精排：</p>
+<div class="flow"><div class="node on"><b>問題</b>必要時改寫</div><div class="node on"><b>BM25</b>關鍵字</div><div class="node on"><b>向量</b>語意</div><div class="node on"><b>RRF 融合</b>取前 50</div><div class="node on"><b>Rerank</b>取前 5</div><div class="node on"><b>LLM</b>附引用作答</div></div>
+<ul>
+<li><b>RRF（Reciprocal Rank Fusion）</b>：只用名次合併兩份結果，不必調整分數尺度。</li>
+<li><b>Reranker</b>：cross-encoder 模型把「問題 + 片段」一起讀，判斷相關性比向量比對準，但較慢，所以只用在候選名單上。</li>
+<li><b>中文注意</b>：PostgreSQL 內建的全文檢索不會做中文斷詞，需要加裝斷詞擴充或改用 bigram／trigram 索引。</li>
+</ul>
+<div class="widget"><div class="wt">INTERACTIVE · 迷你檢索器</div>
+<div class="row"><input class="q" id="rq" value="ALT 升高代表什麼"><button class="btn" id="rb">檢索</button></div>
+<div id="rr"></div>
+<p style="font-size:13px;color:var(--mut);margin:8px 0 0">這是簡化的關鍵字比對（字元 bigram + IDF 加權），用來體會「檢索 = 排序」。試試「肝功能異常」：沒有共同字詞就找不到，這正是需要向量檢索的原因。片段為教學示意文字。</p>
+</div>
+
+<h2><small>SECTION 5</small>進階架構：先有證據再加複雜度</h2>
+<table>
+<tr><th>做法</th><th>解決什麼</th><th>代價</th></tr>
+<tr><td>Query rewriting / 分解</td><td>口語、含糊或多重問題</td><td>多一次 LLM 呼叫</td></tr>
+<tr><td>Agentic RAG</td><td>需要多輪查找、跨來源比對的問題：由 agent 自己決定查什麼、查幾次、夠了沒</td><td>較慢、較貴、較難除錯</td></tr>
+<tr><td>GraphRAG</td><td>需要跨文件關係推理或全域摘要</td><td>建圖與維護成本高</td></tr>
+</table>
+<div class="box w"><b class="t">複雜度要用失敗案例換</b>
+<p>近期的比較研究指出，關鍵字檢索在專業領域仍然很有競爭力，「混合檢索 + rerank」是穩固的基線，而 agentic 系統建立在好的檢索之上時表現才好。順序應該是：先建基線與評估集 → 分析失敗案例 → 針對失敗類型加元件。</p></div>
+
+<h2><small>SECTION 6</small>RAG Evaluation</h2>
+<p>RAG 有兩個會壞的地方，要分開量。</p>
+<table>
+<tr><th>階段</th><th>指標</th><th>問的問題</th></tr>
+<tr><td rowspan="2">檢索</td><td>Recall@k、Hit rate</td><td>正確段落有沒有進入前 k 名？</td></tr>
+<tr><td>MRR、nDCG</td><td>正確段落排得夠前面嗎？</td></tr>
+<tr><td rowspan="3">生成</td><td>Faithfulness（groundedness）</td><td>答案的每個主張都有檢索內容支持嗎？</td></tr>
+<tr><td>Answer relevance / correctness</td><td>有回答到問題嗎？和標準答案一致嗎？</td></tr>
+<tr><td>引用正確率、拒答正確率</td><td>出處標對了嗎？查不到時有說「資料中沒有」嗎？</td></tr>
+</table>
+<ol>
+<li><b>建立評估集</b>：50–200 題，每題附標準答案與應命中的段落。題目要包含精確名詞題、口語題、跨段落題、以及「資料庫裡沒有答案」的題。</li>
+<li><b>檢索指標用程式算</b>；生成指標用 LLM-as-judge，但要先抽樣和人工評分對照，確認 judge 可信。</li>
+<li><b>每次改動都重跑</b>（換切塊、換模型、改 prompt），用數字決定，而不是看幾個例子的感覺。Ragas、DeepEval 等工具有現成的指標實作。</li>
+</ol>
+
+<h2><small>SECTION 7</small>安全與權限</h2>
+<ul>
+<li><b>權限過濾在檢索層做</b>：使用者無權看的文件不能被檢索出來，不能只靠 prompt 叫模型不要說。</li>
+<li><b>知識庫投毒與間接 prompt injection</b>：文件內容可能藏有給模型的指令。檢索內容一律視為資料。OWASP LLM Top 10（2026）把向量與 embedding 弱點列為 LLM09。</li>
+<li><b>個資</b>：含病人資訊的文件必須先去識別化，並確認資料能否送到外部 API。</li>
+</ul>
+
+<h2><small>PROJECT · 3 月</small>實作：醫學專業知識庫</h2>
+<table>
+<tr><th>週次</th><th>目標</th><th>產出</th></tr>
+<tr><td>第 1 週</td><td>選定範圍（例如一門課的講義，或一個主題的公開指引與綜述）；解析成 Markdown 並檢查品質</td><td>乾淨的文件集 + metadata 表</td></tr>
+<tr><td>第 2 週</td><td>切塊、embedding、pgvector；做出最基本的「檢索 → 回答 + 引用」</td><td>可問答的 CLI 或 notebook</td></tr>
+<tr><td>第 3 週</td><td>建立 100 題評估集；量 Recall@5 與 faithfulness；加入 hybrid search 與 rerank 並比較</td><td>各版本的指標對照表</td></tr>
+<tr><td>第 4 週</td><td>失敗案例分析；加上拒答機制與來源顯示</td><td>評估報告 + repo（5 月會接上網頁介面）</td></tr>
+</table>
+<div class="box"><b class="t">完成標準</b>
+<p>能用數字回答「加了 rerank 之後 Recall@5 從多少變成多少」，並且每個答案都能點回原始段落。</p></div>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"使用者查詢「HbA1c」這個縮寫時，哪種檢索最可靠地命中含有該字串的段落？","o":["純向量檢索","關鍵字檢索（BM25）","隨機抽樣","把問題翻成英文"],"a":1,"e":"精確字串是關鍵字檢索的強項，所以實務上會用混合檢索。"},
+{"q":"Reranker 通常放在流程的哪裡？","o":["切塊之前","對全部文件逐一評分","對初步檢索出的候選片段重新排序","生成答案之後"],"a":2,"e":"Reranker 準但慢，只用在幾十個候選上。"},
+{"q":"答案很流暢但內容在檢索片段中找不到依據，哪個指標會變差？","o":["Recall@k","Faithfulness","MRR","索引建立時間"],"a":1,"e":"Faithfulness 檢查答案的主張是否被檢索內容支持。"},
+{"q":"Recall@5 很低但 faithfulness 很高，應該先改善？","o":["生成用的 prompt","檢索階段（切塊、embedding、hybrid、rerank）","換更大的 LLM","增加輸出長度"],"a":1,"e":"正確段落根本沒被找到，問題在檢索。"},
+{"q":"要確保學生查不到未公開的考題文件，最正確的做法是？","o":["在 system prompt 寫「不要透露考題」","在檢索層依使用者權限過濾","把文件切得更小","降低 temperature"],"a":1,"e":"權限必須在資料存取層強制執行，prompt 不是安全邊界。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">一手</span><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic：Introducing Contextual Retrieval（2024）</a></li>
+<li><span class="p1">官方</span><a href="https://github.com/pgvector/pgvector">pgvector</a></li>
+<li><span class="p1">官方</span><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/">OWASP GenAI LLM Top 10 2026</a></li>
+<li><span class="p2">分析</span><a href="https://towardsdatascience.com/why-rag-complexity-should-be-earned/">Why RAG Complexity Should Be Earned（Towards Data Science）</a></li>
+<li><span class="p2">實務</span><a href="https://dev.to/nexmind_ai/rag-in-production-in-2026-beyond-naive-chunk-and-embed-3803">RAG in Production in 2026（DEV）</a></li>
+<li><span class="p2">方法</span><a href="https://arxiv.org/abs/2601.22025">Evaluation-Driven Iteration for LLM Applications（arXiv 預印本）</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const T='丙胺酸轉胺酶（ALT）主要存在於肝細胞的細胞質中。當肝細胞受損時，ALT 會釋放到血液，使血清活性上升。天門冬胺酸轉胺酶（AST）除了肝臟，也存在於心肌與骨骼肌，因此專一性較低。臨床上常同時觀察 AST 與 ALT 的比值來輔助判讀。';
+  const cs=$('#cs');const d=()=>{const n=+cs.value;$('#csv').textContent=n+' 字';let h='';for(let i=0,k=0;i<T.length;i+=n,k++)h+=`<div class="hit" style="border-left:3px solid ${['#5eead4','#60a5fa','#c084fc','#fbbf24'][k%4]}"><small>chunk ${k+1}</small><br>${esc(T.slice(i,i+n))}</div>`;$('#cso').innerHTML=h};cs.oninput=d;d();
+  const C=[['肝功能檢驗','ALT 主要存在於肝細胞，肝細胞受損時血清 ALT 活性升高，是肝臟損傷較專一的指標。'],['肝功能檢驗','AST 存在於肝臟、心肌與骨骼肌，升高時需搭配 ALT 判讀來源。'],['腎功能檢驗','血清肌酸酐由肌肉代謝產生並經腎絲球過濾，常用來估算 eGFR。'],['血糖','HbA1c 反映過去約二到三個月的平均血糖，不受單次進食影響。'],['脂質','LDL-C 可用 Friedewald 公式由總膽固醇、HDL-C 與三酸甘油酯估算。'],['品管','Westgard 多規則用於判斷品管結果是否失控，例如 1-3s 與 2-2s 規則。'],['酵素動力學','Km 是反應速率達到 Vmax 一半時的受質濃度，反映酵素對受質的親和力。'],['心臟標記','高敏感度 troponin 是診斷急性心肌梗塞的主要生化標記。']];
+  const bg=s=>{s=s.toLowerCase().replace(/[\s，。、（）()]/g,'');const o=new Set();(s.match(/[a-z0-9\-]+/g)||[]).forEach(w=>o.add(w));const z=s.replace(/[a-z0-9\-]+/g,' ');for(let i=0;i<z.length-1;i++){const b=z.slice(i,i+2);if(!b.includes(' '))o.add(b)}return o};
+  const docs=C.map(c=>bg(c[1])),df={};docs.forEach(s=>s.forEach(t=>df[t]=(df[t]||0)+1));
+  const run=()=>{const q=bg($('#rq').value);const sc=docs.map((s,i)=>{let v=0;q.forEach(t=>{if(s.has(t))v+=Math.log(1+C.length/df[t])});return[v,i]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
+    $('#rr').innerHTML=sc.length?sc.map(([v,i],r)=>`<div class="hit"><small>#${r+1} · ${C[i][0]} · score ${v.toFixed(2)}</small><br>${esc(C[i][1])}<div class="sc" style="width:${v/sc[0][0]*100}%"></div></div>`).join(''):'<div class="hit">沒有任何片段與問題共用字詞。關鍵字檢索在這裡失效，需要語意（向量）檢索。</div>'};
+  $('#rb').onclick=run;$('#rq').onkeydown=e=>{if(e.key==='Enter')run()};run();
+})();
+</script>
+
+</body>
+</html>

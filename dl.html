@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>02 Deep Learning｜AI 系統學習地圖</title>
+<meta name="description" content="用 PyTorch 理解張量、訓練迴圈與 CNN，再用 Transfer Learning 在少量標註的細胞影像上訓練出可用的分類模型。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="dl">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>2027 · 2 月 · PYTORCH</span>
+<h1><span>02</span> Deep Learning</h1>
+<p class="lead">用 PyTorch 理解張量、訓練迴圈與 CNN，再用 Transfer Learning 在少量標註的細胞影像上訓練出可用的分類模型。</p>
+<div class="meta"><span>PyTorch · CNN</span><span>Transfer Learning</span><span>實作：細胞影像分類模型</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>PyTorch 的三個核心概念</h2>
+<div class="cols">
+<div><h4>Tensor</h4><p>多維陣列，可放在 CPU 或 GPU。影像批次的形狀是 <code>[B, C, H, W]</code>。</p></div>
+<div><h4>Autograd</h4><p>前向計算時自動記錄運算圖，<code>loss.backward()</code> 算出每個參數的梯度。</p></div>
+<div><h4>nn.Module</h4><p>把層與參數包成物件；模型、損失函數都是 Module。</p></div>
+</div>
+<div class="box n"><b class="t">版本現況（2026-12 查證）</b>
+<p>PyTorch 目前為 2.15。2026 年起發版節奏從每季一次加快到約每兩個月一次。TorchScript 已自 2.10 起棄用，模型匯出改用 <code>torch.export</code>；裝置端推論的 ExecuTorch 在 2.13 併入核心；2.15 不再提供 Python 3.10 的安裝檔。舊教材若還在教 <code>torch.jit.script</code>，請改看新文件。</p></div>
+
+<h2><small>SECTION 2</small>訓練迴圈</h2>
+<p>所有深度學習訓練都是同一個五步驟迴圈。先把它背起來，之後換模型、換資料都只是改零件。</p>
+<pre><code><span class="k">import</span> torch
+<span class="k">from</span> torch <span class="k">import</span> nn
+
+device = <span class="s">"cuda"</span> <span class="k">if</span> torch.cuda.is_available() <span class="k">else</span> <span class="s">"cpu"</span>
+model = model.to(device)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
+loss_fn = nn.CrossEntropyLoss()
+
+<span class="k">for</span> epoch <span class="k">in</span> range(epochs):
+    model.train()
+    <span class="k">for</span> x, y <span class="k">in</span> train_loader:
+        x, y = x.to(device), y.to(device)
+        logits = model(x)              <span class="c"># 1. 前向</span>
+        loss = loss_fn(logits, y)      <span class="c"># 2. 算損失</span>
+        optimizer.zero_grad()          <span class="c"># 3. 清梯度</span>
+        loss.backward()                <span class="c"># 4. 反向傳播</span>
+        optimizer.step()               <span class="c"># 5. 更新參數</span>
+
+    model.eval()
+    <span class="k">with</span> torch.no_grad():              <span class="c"># 驗證時不算梯度</span>
+        ...</code></pre>
+<p>常忘的兩件事：驗證前要 <code>model.eval()</code>（關掉 dropout、固定 BatchNorm），以及用驗證集的 loss 決定 early stopping，不是訓練集。</p>
+
+<h2><small>SECTION 3</small>CNN：卷積在做什麼</h2>
+<p>卷積核（kernel）是一個小矩陣，在影像上滑動，每到一個位置就做加權總和。不同的權重會偵測不同的局部圖樣；CNN 的訓練就是讓網路自己學出這些權重。淺層學邊緣與顏色，深層學細胞核形狀、顆粒等複合特徵。</p>
+<div class="widget"><div class="wt">INTERACTIVE · 卷積</div>
+<div class="row" id="kb"></div>
+<div class="row" style="align-items:flex-start;margin-top:14px;gap:26px">
+<div><div style="font-size:13px;color:var(--mut)">輸入 8×8</div><div id="cin"></div></div>
+<div><div style="font-size:13px;color:var(--mut)">Kernel 3×3</div><div id="ck"></div></div>
+<div><div style="font-size:13px;color:var(--mut)">輸出 6×6（特徵圖）</div><div id="cout"></div></div>
+</div>
+<p style="font-size:14px;color:var(--mut);margin:10px 0 0">點輸入格子可以改圖。注意垂直邊緣 kernel 只在左右亮度有變化的地方有反應。</p>
+</div>
+<ul>
+<li><b>Pooling / stride</b>：降低解析度，擴大感受野。</li>
+<li><b>BatchNorm、殘差連接（ResNet）</b>：讓很深的網路訓練得動。</li>
+<li><b>Vision Transformer（ViT）</b>：把影像切成 patch 當成序列處理。目前多數視覺基礎模型是 ViT 架構。</li>
+</ul>
+
+<h2><small>SECTION 4</small>Transfer Learning</h2>
+<p>細胞影像的標註很貴，通常只有幾百到幾千張。從零訓練會嚴重過擬合，所以實務上都是拿在大資料上預訓練好的模型來改。</p>
+<table>
+<tr><th>策略</th><th>做法</th><th>適用</th></tr>
+<tr><td>Linear probing</td><td>凍結 backbone，只訓練最後的分類層</td><td>資料很少；先看預訓練特徵夠不夠用</td></tr>
+<tr><td>Fine-tuning</td><td>全部或後半段解凍，用較小的學習率訓練</td><td>資料數千張以上，或領域差距大</td></tr>
+<tr><td>LoRA 等參數高效微調</td><td>只訓練插入的低秩矩陣</td><td>大型 ViT 基礎模型，GPU 記憶體有限</td></tr>
+</table>
+<pre><code><span class="k">from</span> torchvision <span class="k">import</span> models
+<span class="k">from</span> torch <span class="k">import</span> nn
+
+weights = models.ConvNeXt_Tiny_Weights.DEFAULT
+model = models.convnext_tiny(weights=weights)
+preprocess = weights.transforms()          <span class="c"># 與預訓練一致的前處理</span>
+
+<span class="k">for</span> p <span class="k">in</span> model.parameters():             <span class="c"># 先凍結全部</span>
+    p.requires_grad = <span class="k">False</span>
+
+in_f = model.classifier[2].in_features
+model.classifier[2] = nn.Linear(in_f, num_classes)   <span class="c"># 換掉分類頭（新層預設可訓練）</span></code></pre>
+<div class="box n"><b class="t">目前的研究方向（預印本與已發表研究，尚非定論）</b>
+<p>自監督的視覺基礎模型（如 2025 年的 DINOv3）加上領域專用預訓練，是細胞影像近兩年的主流做法：血液細胞有 DinoBloom，骨髓細胞形態有以 LoRA 微調 DINOv3 的 CytoDINO（arXiv 預印本），螢光顯微影像也有研究顯示在顯微影像上預訓練的 DINO 比 ImageNet 預訓練更好。這些多為單一資料集上的結果，應視為「值得嘗試的起點」，不是保證。</p></div>
+
+<h2><small>SECTION 5</small>醫學影像特有的陷阱</h2>
+<ul>
+<li><b>以病人或玻片為單位切分</b>。同一張玻片裁出的細胞分到訓練與測試兩邊，是影像研究最常見的洩漏。</li>
+<li><b>染色與儀器差異</b>：不同批次、不同掃描器的顏色分布不同。用顏色增強（color jitter、stain augmentation）並盡量取得多來源資料。</li>
+<li><b>資料增強要合理</b>：細胞可以任意旋轉翻轉；但不要用會改變診斷特徵的增強（例如過度的顏色扭曲）。</li>
+<li><b>類別不平衡</b>：罕見細胞類別用加權損失或 focal loss，回報每類的 recall 與 macro-F1，不要只報 accuracy。</li>
+<li><b>可解釋性</b>：用 Grad-CAM 檢查模型看的是細胞還是背景、標記筆跡。</li>
+<li><b>速度</b>：開啟混合精度（<code>torch.autocast</code>）；模型穩定後可試 <code>torch.compile</code>。</li>
+</ul>
+
+<h2><small>PROJECT · 2 月</small>實作：細胞影像分類模型</h2>
+<table>
+<tr><th>週次</th><th>目標</th><th>產出</th></tr>
+<tr><td>第 1 週</td><td>PyTorch 基礎；用公開資料集起步（如周邊血球的 PBC dataset、Raabin-WBC，或 HEp-2 細胞資料）</td><td>Dataset / DataLoader、資料切分表（以病人或玻片為單位）</td></tr>
+<tr><td>第 2 週</td><td>預訓練 CNN 的 linear probing baseline</td><td>混淆矩陣、每類 recall</td></tr>
+<tr><td>第 3 週</td><td>Fine-tuning、資料增強、學習率排程；比較一個 ViT 基礎模型</td><td>實驗紀錄（用 MLflow 或 W&amp;B 追蹤）</td></tr>
+<tr><td>第 4 週</td><td>Grad-CAM、錯誤分析、用另一來源的資料測試泛化</td><td>報告 + 用 <code>torch.export</code> 匯出的模型</td></tr>
+</table>
+<div class="box"><b class="t">完成標準</b>
+<p>在「不同來源」的影像上回報表現下降多少，並討論原因。這個落差本身就是 6 月外部驗證單元的素材。</p></div>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"訓練迴圈中 optimizer.zero_grad() 的作用是？","o":["把模型參數歸零","清除上一步累積的梯度","停止訓練","把資料搬到 GPU"],"a":1,"e":"PyTorch 的梯度預設會累加，每一步都要先清掉。"},
+{"q":"只有 500 張標註細胞影像時，最合理的第一步是？","o":["從零訓練一個很深的 CNN","用預訓練模型做 linear probing 或 fine-tuning","直接放棄深度學習","把同一張圖複製十次"],"a":1,"e":"資料少時，預訓練特徵是最大的幫助。"},
+{"q":"同一張玻片裁出的細胞同時出現在訓練集與測試集，會造成？","o":["測試分數偏低","測試分數虛高（資料洩漏）","沒有影響","訓練變慢"],"a":1,"e":"同片細胞共享染色與背景特徵，模型可以靠這些捷徑得分。"},
+{"q":"驗證階段為何要呼叫 model.eval()？","o":["讓模型學得更快","關閉 dropout 並讓 BatchNorm 使用累積統計量","釋放 GPU 記憶體","清除梯度"],"a":1,"e":"eval 模式改變 dropout 與 BatchNorm 的行為；不算梯度則是 torch.no_grad() 的工作。"},
+{"q":"2026 年的 PyTorch 要匯出模型供部署，官方建議使用？","o":["torch.jit.script（TorchScript）","torch.export","pickle 整個模型物件","手動抄寫權重"],"a":1,"e":"TorchScript 已自 2.10 起棄用，改用 torch.export。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">官方</span><a href="https://pytorch.org/blog/pytorch-2.10-release/">PyTorch 2.10 Release Blog</a>、<a href="https://pytorch.org/blog/pytorch-2.11-release/">2.11</a>（發版節奏、TorchScript 棄用）</li>
+<li><span class="p1">官方</span><a href="https://pytorch.org/blog/pytorch-2-14-release/">PyTorch 2.14 Release Blog</a>；<a href="https://dev-discuss.pytorch.org/c/release-announcements/27">Release Announcements</a>（2.15、Python 3.10 支援移除）</li>
+<li><span class="p1">官方</span><a href="https://pytorch.org/vision/stable/models.html">torchvision models and pre-trained weights</a></li>
+<li><span class="p2">預印本</span><a href="https://arxiv.org/abs/2512.17930">CytoDINO：以 LoRA 微調 DINOv3 做骨髓細胞形態分類（arXiv）</a></li>
+<li><span class="p2">預印本</span><a href="https://arxiv.org/abs/2602.05527">顯微影像上預訓練的 DINO 特徵遷移研究（arXiv）</a></li>
+<li><span class="p2">預印本</span><a href="https://arxiv.org/abs/2603.19802">Evaluating Vision Foundation Models for Pixel and Object Classification in Microscopy（arXiv）</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const K={'垂直邊緣':[[-1,0,1],[-1,0,1],[-1,0,1]],'水平邊緣':[[-1,-1,-1],[0,0,0],[1,1,1]],'模糊（平均）':[[1,1,1],[1,1,1],[1,1,1]],'銳化':[[0,-1,0],[-1,5,-1],[0,-1,0]]};
+  let img=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>(r>=2&&r<=5&&c>=2&&c<=5)?1:0)),cur='垂直邊緣';
+  const cell=(v,bg,sz=26)=>`<div style="width:${sz}px;height:${sz}px;display:flex;align-items:center;justify-content:center;font:11px var(--mono);border-radius:4px;background:${bg};color:#fff">${v}</div>`;
+  const grid=(rows,f,n)=>`<div style="display:grid;grid-template-columns:repeat(${n},auto);gap:2px;margin-top:4px">${rows.map((r,i)=>r.map((v,j)=>f(v,i,j)).join('')).join('')}</div>`;
+  function draw(){
+    $('#kb').innerHTML=Object.keys(K).map(k=>`<button class="btn ${k===cur?'':'g'}" data-k="${k}">${k}</button>`).join('');
+    $$('#kb button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw()});
+    $('#cin').innerHTML=grid(img,(v,i,j)=>`<div data-r="${i}" data-c="${j}" style="width:26px;height:26px;border-radius:4px;cursor:pointer;background:${v?'#e6edf7':'#16223a'}"></div>`,8);
+    $$('#cin [data-r]').forEach(d=>d.onclick=()=>{img[d.dataset.r][d.dataset.c]^=1;draw()});
+    const k=K[cur];$('#ck').innerHTML=grid(k,v=>cell(v,v>0?'#1f6f63':v<0?'#7a2f3a':'#16223a'),3);
+    const out=[];let mx=1;for(let r=0;r<6;r++){out.push([]);for(let c=0;c<6;c++){let s=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=img[r+i][c+j]*k[i][j];out[r].push(s);mx=Math.max(mx,Math.abs(s))}}
+    $('#cout').innerHTML=grid(out,v=>cell(v,v>0?`rgba(94,234,212,${.15+.7*v/mx})`:v<0?`rgba(248,113,113,${.15+.7*-v/mx})`:'#16223a'),6);
+  }
+  draw();
+})();
+</script>
+
+</body>
+</html>

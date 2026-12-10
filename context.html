@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>03 Context Engineering｜AI 系統學習地圖</title>
+<meta name="description" content="模型每一次回答，只看得到 context window 裡的東西。Context engineering 就是決定「放什麼、何時放、放多少」的工程。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="context">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>3–4 月的共同基礎 · CONTEXT WINDOW</span>
+<h1><span>03</span> Context Engineering</h1>
+<p class="lead">模型每一次回答，只看得到 context window 裡的東西。Context engineering 就是決定「放什麼、何時放、放多少」的工程。</p>
+<div class="meta"><span>Write · Select · Compress · Isolate</span><span>Memory · Skills · Prompt caching</span><span>RAG 與 Agent 的前置觀念</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>從 Prompt 到 Context</h2>
+<p>Prompt engineering 問的是「這句話怎麼寫」。Context engineering 問的是「模型此刻需要知道什麼」。當應用從單次問答變成會跑幾十步、會呼叫工具的 agent，決定成敗的往往不是措辭，而是每一步送進模型的整包資訊：系統指示、工具定義、對話歷史、檢索到的文件、工具回傳的結果、長期記憶。</p>
+<p>Anthropic 在 2025 年 9 月的工程文章把它定義為：在有限的 context window 中，持續挑選該放進哪些資訊的技術。這個挑選不是一次性的，而是每一輪推論都要重做。</p>
+<div class="box n"><b class="t">產業現況（2026-12 查證）</b>
+<p>Thoughtworks Technology Radar 在 2025 年 11 月把 context engineering 列為 Assess，2026 年 4 月升到 Adopt，並把它描述為 AI 系統的基礎架構議題。這是顧問公司的評估，代表業界採用程度，不是實驗數據。</p></div>
+
+<h2><small>SECTION 2</small>Context window 裡有什麼</h2>
+<table>
+<tr><th>組成</th><th>內容</th><th>常見問題</th></tr>
+<tr><td>System prompt</td><td>角色、規則、輸出格式</td><td>太空泛沒有約束力；或寫成一長串 if-else 而變得脆弱</td></tr>
+<tr><td>工具定義</td><td>每個工具的名稱、說明、參數 schema</td><td>工具太多、功能重疊，光定義就吃掉大量 token</td></tr>
+<tr><td>範例</td><td>few-shot 示範</td><td>塞滿邊角案例，不如幾個有代表性的典型範例</td></tr>
+<tr><td>對話歷史</td><td>使用者與模型的來回</td><td>越聊越長，早期重點被稀釋</td></tr>
+<tr><td>檢索內容</td><td>RAG 取回的片段</td><td>不相關的片段變成干擾</td></tr>
+<tr><td>工具結果</td><td>API 回應、檔案內容、程式輸出</td><td>一次回傳數萬 token 的原始資料</td></tr>
+<tr><td>記憶</td><td>跨對話保存的筆記、偏好</td><td>過時或互相矛盾</td></tr>
+</table>
+<div class="box w"><b class="t">Context rot：放越多不等於越好</b>
+<p>context 越長，模型越難準確取用其中的每一段資訊。把 context 當成有限的「注意力預算」：目標是用最少、訊號最強的 token 達成任務，而不是把視窗填滿。</p></div>
+<div class="widget"><div class="wt">INTERACTIVE · CONTEXT 預算</div>
+<div id="cx"></div>
+<div class="stack" id="cxbar"></div>
+<div class="lg" id="cxlg"></div>
+<div class="stxt" id="cxmsg"></div>
+<div class="row"><button class="btn" id="cxc">Compaction：摘要歷史</button><button class="btn g" id="cxj">改成 just-in-time 檢索</button><button class="btn g" id="cxt">清掉舊的工具結果</button><button class="btn g" id="cxr">重設</button></div>
+<p style="font-size:13px;color:var(--mut);margin:10px 0 0">以 200K token 的視窗示意，數字為教學用假設值。</p>
+</div>
+
+<h2><small>SECTION 3</small>四個策略</h2>
+<div class="cols">
+<div><h4>Write · 寫到視窗外</h4><p>讓 agent 把進度、決策、待辦寫進檔案或記憶工具。視窗被重設後，讀回筆記就能接續。</p></div>
+<div><h4>Select · 需要時才取</h4><p>不預先塞入所有資料，只保留檔案路徑、ID、連結等「指標」，需要時用工具載入。RAG 就是一種 select。</p></div>
+<div><h4>Compress · 壓縮</h4><p>接近上限時把歷史摘要成重點再繼續（compaction）；或直接清掉已不需要的舊工具結果。</p></div>
+<div><h4>Isolate · 隔離</h4><p>把子任務交給有獨立 context 的 subagent，它探索數萬 token 後只回傳一小段結論。</p></div>
+</div>
+<h3>Compaction 要保留什麼</h3>
+<p>摘要時優先保留：已做的決定與理由、尚未解決的問題、關鍵檔案與識別碼、使用者明確提過的限制。可以丟掉：重複的工具輸出、已經被取代的中間版本。先求不漏（recall），再求精簡。</p>
+
+<h2><small>SECTION 4</small>System prompt 與工具的寫法</h2>
+<ul>
+<li><b>適當的高度</b>：太具體會變成寫死的規則表，太抽象又沒有指引。寫出「判斷原則 + 為什麼」，讓模型能推廣到沒列出的情況。</li>
+<li><b>分區</b>：用標題或 XML 標籤區分背景、指示、工具使用說明、輸出格式。</li>
+<li><b>工具要少而清楚</b>：如果人類工程師都無法判斷該用哪個工具，模型也不行。每個工具做一件事，回傳精簡的結果。</li>
+<li><b>從最小版本開始</b>：先用最短的 prompt 測試，依實際失敗案例補指示，而不是一開始就預想所有情況。</li>
+</ul>
+
+<h2><small>SECTION 5</small>漸進式揭露：Skills 與專案記憶檔</h2>
+<p>2025 年底起普及的兩個做法，都是「先放目錄，用到再載入全文」：</p>
+<ul>
+<li><b>Agent Skills</b>：一個資料夾加一份 <code>SKILL.md</code>。平常只有名稱與一行描述在 context 裡，任務相關時才讀入完整指示與附帶的腳本。因為是純文字 Markdown，領域專家不用寫程式也能調整 agent 的行為。</li>
+<li><b>專案記憶檔</b>（<code>AGENTS.md</code>、<code>CLAUDE.md</code>）：放在 repo 根目錄，記錄建置指令、程式風格、地雷。agent 每次進入專案自動讀取。原則是只記「agent 自己猜不到、而且錯過會出事」的事。</li>
+</ul>
+<pre><code>my-skill/
+├── SKILL.md          <span class="c"># 何時使用 + 步驟說明</span>
+├── scripts/qc.py     <span class="c"># 需要時才執行</span>
+└── reference/        <span class="c"># 需要時才讀</span></code></pre>
+
+<h2><small>SECTION 6</small>Prompt caching 與穩定前綴</h2>
+<p>多數模型 API 會快取「完全相同的前綴」，命中時又快又便宜。Agent 每一步都重送整段歷史，所以快取命中率直接決定成本。Manus 團隊在 2025 年 7 月分享的實務經驗可以整理成三條：</p>
+<ol>
+<li><b>前綴保持穩定</b>：不要在 system prompt 開頭放會變動的東西（例如精確到秒的時間戳）。</li>
+<li><b>只往後追加</b>：不回頭改寫先前的訊息；序列化要有固定順序。</li>
+<li><b>執行中不增刪工具定義</b>：工具定義位於前綴，一改動後面全部失效。</li>
+</ol>
+<p>另一條同樣來自實務的經驗：把失敗的工具呼叫與錯誤訊息留在 context 裡，模型看到才不會重蹈覆轍。</p>
+
+<h2><small>SECTION 7</small>檢核表</h2>
+<ul>
+<li>每一輪送出前，能說出 context 裡每一塊「為什麼在這裡」嗎？</li>
+<li>工具結果有沒有先過濾、截斷或摘要？</li>
+<li>長任務有沒有外部筆記，使 context 重設後可以接續？</li>
+<li>有沒有量測：token 用量、快取命中率、任務成功率隨 context 長度的變化？</li>
+<li>來自網頁、文件、工具的內容，有沒有被當成「資料」而不是「指令」？（見 <a href="system.html#sec-security">06 的安全章節</a>）</li>
+</ul>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Context engineering 與 prompt engineering 最主要的差別是？","o":["前者只適用於影像模型","前者管理每一輪送進模型的整體資訊，而不只是指令的措辭","前者不需要 system prompt","兩者完全相同"],"a":1,"e":"重點從「怎麼說」擴大到「讓模型看到什麼」。"},
+{"q":"Agent 跑了 80 步後 context 快滿了，下列哪一個做法屬於 Compress？","o":["把子任務交給 subagent","把歷史摘要成重點後繼續","把進度寫到檔案","新增更多工具"],"a":1,"e":"摘要歷史是 compaction；交給 subagent 是 isolate；寫檔是 write。"},
+{"q":"為了提高 prompt cache 命中率，應避免？","o":["把 system prompt 寫清楚","在前綴放每次都不同的時間戳","只在尾端追加新訊息","固定工具定義的順序"],"a":1,"e":"前綴只要有一個 token 不同，之後的快取就全部失效。"},
+{"q":"Agent Skills 採用的設計是？","o":["啟動時載入所有技能全文","平常只載入名稱與描述，相關時才讀入完整內容","把技能寫進模型權重","每次都由使用者貼上"],"a":1,"e":"這是漸進式揭露，避免用不到的指示佔用 context。"},
+{"q":"關於 context 長度，下列何者正確？","o":["視窗越滿模型表現越好","context 越長，模型精確取用資訊的能力可能下降","長度與表現無關","只有成本受影響"],"a":1,"e":"這個現象稱為 context rot，所以要把 context 當成有限預算。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">一手</span><a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic：Effective context engineering for AI agents（2025-09）</a></li>
+<li><span class="p1">一手</span><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Manus：Context Engineering for AI Agents（2025-07）</a></li>
+<li><span class="p2">評估</span><a href="https://www.thoughtworks.com/radar/techniques/context-engineering">Thoughtworks Technology Radar：Context engineering（2026-04 Adopt）</a></li>
+<li><span class="p2">綜述</span><a href="https://pub.towardsai.net/state-of-context-engineering-in-2026-cf92d010eab1">State of Context Engineering in 2026（Towards AI）</a></li>
+<li><span class="p2">綜述</span><a href="https://sourcegraph.com/blog/context-engineering">Sourcegraph：Context Engineering, A Practical Guide (2026)</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const W=200,parts=[['sys','System prompt','#5eead4',3,20],['tools','工具定義','#60a5fa',12,60],['hist','對話歷史','#c084fc',40,150],['docs','檢索文件','#fbbf24',35,120],['res','工具結果','#f87171',45,150]];
+  const init=()=>Object.fromEntries(parts.map(p=>[p[0],p[3]]));let v=init();
+  $('#cx').innerHTML=parts.map(p=>`<div class="sl"><label>${p[1]}</label><input type="range" min="0" max="${p[4]}" data-k="${p[0]}"><span></span></div>`).join('');
+  $('#cxlg').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[1]}</span>`).join('');
+  function draw(msg){
+    const tot=parts.reduce((s,p)=>s+v[p[0]],0),pct=tot/W*100;
+    $$('#cx input').forEach(i=>{i.value=v[i.dataset.k];i.nextElementSibling.textContent=v[i.dataset.k]+'K'});
+    $('#cxbar').innerHTML=parts.map(p=>`<div style="width:${Math.min(v[p[0]]/W*100,100)}%;background:${p[2]}"></div>`).join('');
+    let s=`已使用 <b>${tot}K / ${W}K</b>（${pct.toFixed(0)}%）。`;
+    if(pct>100)s+='<br><span style="color:var(--bad)">超過視窗上限：最舊的內容會被截掉或請求直接失敗。</span>';
+    else if(pct>70)s+='<br><span style="color:var(--warn)">超過 70%：該做 compaction 或清理工具結果了，別等到滿。</span>';
+    else s+='<br><span style="color:var(--ok)">還有餘裕。保持精簡，模型更容易抓到重點。</span>';
+    $('#cxmsg').innerHTML=(msg?msg+'<br>':'')+s}
+  $$('#cx input').forEach(i=>i.oninput=()=>{v[i.dataset.k]=+i.value;draw()});
+  $('#cxc').onclick=()=>{v.hist=Math.max(4,Math.round(v.hist*.25));draw('歷史被摘要成重點，保留決策與未解問題。')};
+  $('#cxj').onclick=()=>{v.docs=Math.max(3,Math.round(v.docs*.2));draw('只保留文件的路徑與標題，需要時才用工具讀取。')};
+  $('#cxt').onclick=()=>{v.res=Math.max(5,Math.round(v.res*.3));draw('舊的工具輸出被清除，只留最近幾次。')};
+  $('#cxr').onclick=()=>{v=init();draw()};draw();
+})();
+</script>
+
+</body>
+</html>

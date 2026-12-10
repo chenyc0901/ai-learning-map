@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050912">
+<title>09 Medical AI & MLOps｜AI 系統學習地圖</title>
+<meta name="description" content="模型在自己的資料上表現好只是起點。學會辨識資料洩漏、做外部驗證與校準，並把模型版本化、部署、監測，完成一個站得住腳的研究雛形。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-unit="medai">
+<header class="hero"><div class="in">
+<span class="tag"><i></i>2027 · 6 月 · VALIDATION</span>
+<h1><span>09</span> Medical AI & MLOps</h1>
+<p class="lead">模型在自己的資料上表現好只是起點。學會辨識資料洩漏、做外部驗證與校準，並把模型版本化、部署、監測，完成一個站得住腳的研究雛形。</p>
+<div class="meta"><span>資料洩漏 · 外部驗證 · 模型校準</span><span>TRIPOD+AI · MLOps · 部署</span><span>實作：醫療 AI 研究雛形</span></div>
+</div></header>
+<div class="lesson">
+<aside class="toc"></aside>
+<main class="body">
+<h2><small>SECTION 1</small>為什麼醫療 AI 需要另一套標準</h2>
+<p>預測模型的文獻長期存在同一個問題：開發時報告的表現很好，換一家醫院就明顯下降。原因通常不在演算法，而在研究設計：資料洩漏、樣本不具代表性、只報區辨力而沒有校準、沒有外部驗證。這個單元把 1–5 月做出的模型，用臨床研究的標準重新檢查一遍。</p>
+
+<h2><small>SECTION 2</small>資料洩漏（Data leakage）</h2>
+<p>洩漏是指訓練過程用到了「實際預測當下不可能取得」的資訊，或測試資料的資訊流進了訓練。結果是驗證分數虛高，上線後失效。</p>
+<table>
+<tr><th>類型</th><th>例子</th><th>防範</th></tr>
+<tr><td>標的洩漏</td><td>用「是否開立某治療藥物」預測該疾病；用出院診斷碼預測住院中事件</td><td>畫出時間軸，逐一確認每個特徵在預測時間點之前就已存在</td></tr>
+<tr><td>前處理洩漏</td><td>切分前先對全資料標準化、補值、特徵篩選、過採樣</td><td>全部放進 Pipeline，在每一摺內 fit</td></tr>
+<tr><td>群組洩漏</td><td>同一病人的多次檢驗、同一玻片的多個細胞分到兩邊</td><td>以病人／玻片／批次為單位切分</td></tr>
+<tr><td>時間洩漏</td><td>隨機切分，使模型用未來的資料預測過去</td><td>依時間切分；最後一段時間當測試</td></tr>
+<tr><td>重複資料</td><td>同一筆紀錄重複出現在訓練與測試</td><td>切分前去重</td></tr>
+<tr><td>捷徑特徵</td><td>影像上的醫院標記、掃描器型號、檢體編號規則與結果相關</td><td>SHAP、Grad-CAM 檢查；用不同來源驗證</td></tr>
+<tr><td>測試集重複使用</td><td>看了 test 分數後回頭調模型，反覆多次</td><td>test 只用一次；調整都在驗證集或 CV 中完成</td></tr>
+</table>
+<div class="box w"><b class="t">警訊</b>
+<p>AUROC 高得不合理（例如 0.99）、單一特徵的重要性遠高於其他、或模型在外部資料上表現大幅下滑，都應先懷疑洩漏。</p></div>
+
+<h2><small>SECTION 3</small>內部驗證與外部驗證</h2>
+<div class="cols">
+<div><h4>內部驗證</h4><p>用開發資料本身估計表現：交叉驗證、bootstrap。回答「模型在同一個母群體中是否過擬合」。</p></div>
+<div><h4>外部驗證</h4><p>在<b>不同但相關</b>的資料上評估已定型的模型：不同時期（temporal）、不同醫院或地區（geographic）、不同儀器或族群。回答「模型能不能搬到別處用」。</p></div>
+</div>
+<ul>
+<li>外部驗證時<b>模型完全凍結</b>：不重新訓練、不重選特徵、不重調閾值。</li>
+<li>驗證資料應能代表模型預定使用的對象與場域。</li>
+<li>除了整體表現，還要看<b>次群體</b>（年齡、性別、檢驗儀器、科別）是否有明顯落差。</li>
+<li>樣本數要足夠，特別是事件數；事件太少時信賴區間會寬到無法下結論。</li>
+<li>所有指標都要附 95% 信賴區間（bootstrap）。</li>
+</ul>
+
+<h2><small>SECTION 4</small>模型校準（Calibration）</h2>
+<p>區辨力（AUROC）回答「模型能否把高風險排在低風險前面」。校準回答「模型說 30% 風險的人，是否真的約有 30% 發生事件」。臨床決策依賴的是機率本身，所以校準不佳的模型即使 AUROC 高也可能造成傷害。</p>
+<div class="widget"><div class="wt">INTERACTIVE · 校準曲線</div>
+<div class="sl"><label>信心程度</label><input type="range" id="ck" min="40" max="250" value="100"><span id="ckv"></span></div>
+<div class="sl"><label>整體偏移</label><input type="range" id="cb" min="-150" max="150" value="0"><span id="cbv"></span></div>
+<svg id="cal" viewBox="0 0 320 320" style="width:100%;max-width:380px;display:block;margin:10px auto"></svg>
+<div class="stxt" id="calmsg"></div>
+</div>
+<table>
+<tr><th>層次</th><th>指標</th><th>理想值</th><th>意義</th></tr>
+<tr><td>Mean calibration</td><td>平均預測風險對比實際事件率（O/E ratio、calibration-in-the-large）</td><td>O/E = 1</td><td>整體是否高估或低估</td></tr>
+<tr><td>Weak calibration</td><td>Calibration slope</td><td>1</td><td>小於 1 表示預測太極端（過擬合的典型表現）</td></tr>
+<tr><td>Moderate calibration</td><td>校準曲線（平滑曲線優於只分 10 組）</td><td>貼近對角線</td><td>各風險區間是否都準</td></tr>
+<tr><td>整體</td><td>Brier score</td><td>越低越好</td><td>同時反映區辨與校準</td></tr>
+</table>
+<pre><code><span class="k">from</span> sklearn.calibration <span class="k">import</span> CalibrationDisplay, CalibratedClassifierCV
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> brier_score_loss
+
+p = model.predict_proba(X_ext)[:, 1]
+CalibrationDisplay.from_predictions(y_ext, p, n_bins=10, strategy=<span class="s">"quantile"</span>)
+<span class="k">print</span>(<span class="s">"Brier:"</span>, brier_score_loss(y_ext, p))
+<span class="k">print</span>(<span class="s">"O/E:"</span>, y_ext.mean() / p.mean())
+
+<span class="c"># 重新校準：以交叉驗證在訓練資料內完成，絕不使用測試資料</span>
+calibrated = CalibratedClassifierCV(model, method=<span class="s">"sigmoid"</span>, cv=5).fit(X_train, y_train)</code></pre>
+<ul>
+<li><b>Platt scaling（sigmoid）</b>適合資料較少時；<b>isotonic regression</b> 較彈性但需要較多資料。</li>
+<li>樹模型、經過重抽樣或類別加權的模型，以及深度神經網路，常見校準不佳。</li>
+<li>換場域後即使區辨力維持，校準也常因盛行率不同而跑掉，需要在當地資料上重新校準。</li>
+<li><b>臨床效用</b>：用 decision curve analysis 看在合理的閾值範圍內，使用模型是否比「全部處置」或「全部不處置」帶來更高的淨效益。</li>
+</ul>
+
+<h2><small>SECTION 5</small>報告規範與偏誤評估</h2>
+<table>
+<tr><th>工具</th><th>用途</th></tr>
+<tr><td>TRIPOD+AI（BMJ 2024）</td><td>預測模型研究的報告規範，27 項檢核表，迴歸與機器學習方法都適用；另有 13 項的摘要版</td></tr>
+<tr><td>PROBAST+AI（BMJ 2025）</td><td>評估預測模型研究的品質、偏誤風險與適用性</td></tr>
+<tr><td>TRIPOD-LLM（2025）</td><td>使用大型語言模型的研究報告規範</td></tr>
+<tr><td>CLAIM</td><td>醫學影像 AI 研究的檢核表</td></tr>
+<tr><td>STARD-AI、DECIDE-AI、CONSORT-AI</td><td>分別對應診斷準確度研究、早期臨床評估、隨機對照試驗</td></tr>
+</table>
+<p>做法是<b>在研究開始時</b>就下載對應的檢核表，當成設計清單使用，而不是投稿前才補填。各規範的最新版本請到 <a href="https://www.equator-network.org/">EQUATOR Network</a> 查詢。</p>
+<div class="box b"><b class="t">倫理與法規</b>
+<p>使用病人資料前需取得 IRB 核准並完成去識別化；資料是否可以離開院內、是否可以送到外部雲端 API，要依機構規定與個資法規確認。模型若要用於臨床決策，可能屬於醫療器材軟體，需符合主管機關的規範。這個單元的專題定位在<b>研究雛形</b>，不用於實際診療。</p></div>
+
+<h2><small>SECTION 6</small>MLOps：讓模型可重現、可維運</h2>
+<div class="cols">
+<div><h4>版本化三件事</h4><p>程式（Git）、資料（DVC 或資料快照 + 雜湊值）、模型（model registry）。任何一個結果都要能對應回這三者的版本。</p></div>
+<div><h4>實驗追蹤</h4><p>MLflow、Weights &amp; Biases 等工具自動記錄每次訓練的參數、指標、產物與環境。</p></div>
+<div><h4>環境</h4><p>Docker image 固定套件版本；固定亂數種子。</p></div>
+<div><h4>Model card</h4><p>一頁文件：用途與不適用範圍、訓練資料來源、各次群體的表現、已知限制、版本。</p></div>
+</div>
+<h3>部署</h3>
+<ul>
+<li>把模型包成 API（<a href="system.html">06</a>），回傳預測機率、<b>模型版本</b>與輸入檢查結果。</li>
+<li><b>輸入驗證</b>：單位、合理範圍、缺值比例；超出訓練分布的輸入要標示，不要默默給出預測。</li>
+<li><b>Shadow mode</b>：先讓模型在背景跑、不影響決策，累積前瞻性資料後再評估。</li>
+<li>每一筆預測都留下紀錄（輸入摘要、輸出、版本、時間），供日後稽核。</li>
+</ul>
+<h3>上線後的監測</h3>
+<table>
+<tr><th>監測項目</th><th>例子</th></tr>
+<tr><td>資料漂移</td><td>檢驗儀器或試劑更換後，數值分布改變；收案族群改變</td></tr>
+<tr><td>表現衰退</td><td>有了實際結果後定期重算 AUROC 與校準</td></tr>
+<tr><td>校準漂移</td><td>盛行率隨季節或政策改變</td></tr>
+<tr><td>系統健康</td><td>延遲、錯誤率、缺值比例</td></tr>
+</table>
+<p>事先訂好<b>何時重新校準、何時重新訓練、誰核准</b>。更新後的模型要重新走一次驗證流程，不能直接替換。</p>
+
+<h2><small>PROJECT · 6 月</small>實作：完成醫療 AI 研究雛形</h2>
+<p>拿 1 月的檢驗數據模型或 2 月的細胞影像模型，補上讓它成為一份完整研究所需的部分。</p>
+<table>
+<tr><th>週次</th><th>目標</th><th>產出</th></tr>
+<tr><td>第 1 週</td><td>對照 TRIPOD+AI 檢核表盤點缺口；做洩漏稽核（時間軸、切分單位、Pipeline）</td><td>填好的檢核表 + 洩漏稽核紀錄</td></tr>
+<tr><td>第 2 週</td><td>取得外部驗證資料（另一時期、另一來源或另一公開資料集）；凍結模型後評估</td><td>外部驗證結果表（含信賴區間與次群體）</td></tr>
+<tr><td>第 3 週</td><td>校準曲線、calibration slope、Brier；必要時重新校準；decision curve</td><td>校準圖與臨床效用圖</td></tr>
+<tr><td>第 4 週</td><td>MLflow 記錄、Docker 化、推論 API、model card；整理成論文初稿架構</td><td>可重現的 repo + model card + 方法與結果草稿</td></tr>
+</table>
+<div class="box"><b class="t">完成標準</b>
+<p>能清楚回答四個問題：模型預定給誰、在什麼時間點使用？外部資料上的區辨力與校準如何？在哪些次群體表現較差？如果明天儀器更換，你如何發現模型受到影響？</p></div>
+
+<h2><small>QUIZ</small>隨堂測驗</h2>
+<div id="quiz"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"用「是否已開立胰島素」當特徵來預測糖尿病診斷，屬於哪一種問題？","o":["類別不平衡","標的洩漏（target leakage）","欠擬合","校準不佳"],"a":1,"e":"該特徵是診斷之後才會出現的結果，預測當下不可能取得。"},
+{"q":"外部驗證時，下列哪一個做法是正確的？","o":["在外部資料上重新訓練後回報分數","依外部資料重新挑選特徵","凍結模型，直接在外部資料上評估","只回報表現最好的次群體"],"a":2,"e":"外部驗證評估的是已定型的模型；任何重新擬合都會讓它變成另一個模型的開發。"},
+{"q":"Calibration slope 明顯小於 1 代表？","o":["預測太保守，都集中在中間","預測太極端，高的過高、低的過低","區辨力不足","樣本數太多"],"a":1,"e":"slope 小於 1 是過擬合的典型表現。"},
+{"q":"模型搬到盛行率較低的醫院後 AUROC 幾乎不變，但預測風險普遍偏高。最合適的處理是？","o":["什麼都不用做","在當地資料上重新校準","把閾值調到 0","改用 accuracy 評估"],"a":1,"e":"區辨力維持、校準跑掉，是換場域的常見情況，需重新校準。"},
+{"q":"TRIPOD+AI 是什麼？","o":["一種深度學習架構","預測模型研究的報告規範，27 項檢核表","一個公開資料集","模型部署平台"],"a":1,"e":"2024 年發表於 BMJ，取代 TRIPOD 2015，迴歸與機器學習方法皆適用。"}
+]</script>
+
+<h2><small>SOURCES</small>資料來源</h2>
+<ul class="src">
+<li><span class="p1">規範</span><a href="https://doi.org/10.1136/bmj-2023-078378">Collins GS, et al. TRIPOD+AI statement. BMJ 2024</a>（<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11019967/">PMC 全文</a>）</li>
+<li><span class="p1">方法學</span><a href="https://doi.org/10.1136/bmj-2023-074820">Riley RD, et al. Evaluation of clinical prediction models (part 2): how to undertake an external validation study. BMJ 2024</a></li>
+<li><span class="p1">方法學</span><a href="https://pmc.ncbi.nlm.nih.gov/articles/11369751">臨床預測模型評估與校準層次（PMC）</a></li>
+<li><span class="p1">規範</span><a href="https://www.equator-network.org/">EQUATOR Network</a>（各報告規範的最新版本）；<a href="https://www.probast.org/">PROBAST</a></li>
+<li><span class="p1">官方</span><a href="https://scikit-learn.org/stable/modules/calibration.html">scikit-learn：Probability calibration</a>；<a href="https://mlflow.org/docs/latest/">MLflow Docs</a></li>
+</ul>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+
+<script>
+(function(){
+  const lg=p=>Math.log(p/(1-p)),sg=x=>1/(1+Math.exp(-x)),X=p=>40+p*260,Y=p=>290-p*260;
+  const ck=$('#ck'),cb=$('#cb');
+  function draw(){
+    const k=ck.value/100,b=cb.value/100;$('#ckv').textContent='×'+k.toFixed(2);$('#cbv').textContent=(b>=0?'+':'')+b.toFixed(2);
+    // true risk t; model predicts p = sigmoid(k*logit(t)+b). plot observed(t) vs predicted(p)
+    let pts=[];for(let t=.01;t<=.99;t+=.01){pts.push(X(sg(k*lg(t)+b)).toFixed(1)+','+Y(t).toFixed(1))}
+    let g='';for(let i=0;i<=4;i++){const v=i/4;g+=`<line x1="${X(v)}" y1="30" x2="${X(v)}" y2="290" stroke="#1d2a44"/><line x1="40" y1="${Y(v)}" x2="300" y2="${Y(v)}" stroke="#1d2a44"/><text x="${X(v)}" y="306" fill="#93a4bf" font-size="10" text-anchor="middle">${v}</text><text x="32" y="${Y(v)+3}" fill="#93a4bf" font-size="10" text-anchor="end">${v}</text>`}
+    $('#cal').innerHTML=g+`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#93a4bf" stroke-dasharray="4 4"/><polyline points="${pts.join(' ')}" fill="none" stroke="#5eead4" stroke-width="2.5"/><text x="170" y="318" fill="#93a4bf" font-size="11" text-anchor="middle">預測風險</text><text x="12" y="160" fill="#93a4bf" font-size="11" text-anchor="middle" transform="rotate(-90 12 160)">實際事件比例</text>`;
+    let m=`Calibration slope ≈ <b>${(1/k).toFixed(2)}</b>。`;
+    if(k>1.15)m+='模型<b>過度自信</b>：預測 0.9 的人實際發生率沒那麼高，預測 0.1 的人實際發生率沒那麼低。這是過擬合的典型樣貌。';
+    else if(k<.85)m+='模型<b>過度保守</b>：預測都擠在中間，實際的高低風險差距比模型說的更大。';
+    else m+='斜率接近 1。';
+    if(b>.2)m+=' 另外整體<b>高估</b>風險（曲線在對角線下方），常見於搬到盛行率較低的場域。';
+    else if(b<-.2)m+=' 另外整體<b>低估</b>風險（曲線在對角線上方）。';
+    else if(k>=.85&&k<=1.15)m+=' 曲線貼近對角線，校準良好。';
+    $('#calmsg').innerHTML=m}
+  ck.oninput=cb.oninput=draw;draw();
+})();
+</script>
+
+</body>
+</html>
